@@ -1,0 +1,131 @@
+// Local-first persistence. Everything lives on the student's device:
+// small state in localStorage, question banks in IndexedDB.
+import { useSyncExternalStore } from 'react'
+import { get as idbGet, set as idbSet } from 'idb-keyval'
+import type { Attempt, CourseId, Question, SkillState } from './types'
+
+export type Settings = {
+  apiKey: string
+  model: string
+  baseURL: string
+  aiMix: number // fraction of practice questions written fresh by Claude (when a key is set)
+  pencilOnly: boolean
+  theme: 'auto' | 'light' | 'dark'
+}
+export type Profile = {
+  name: string
+  course: CourseId
+  examDate: string // ISO date of HSC exam / next assessment
+  goal: number // target exam %
+  onboarded: boolean
+}
+export type Mistake = { qid: string; t: number; skill: string; note?: string; error?: string; resolved?: boolean }
+
+type State = {
+  settings: Settings
+  profile: Profile
+  skills: Record<string, SkillState>
+  attempts: Attempt[]
+  mistakes: Mistake[]
+}
+
+const DEFAULTS: State = {
+  settings: { apiKey: '', model: 'claude-opus-5-5', baseURL: '', aiMix: 0.25, pencilOnly: false, theme: 'auto' },
+  profile: { name: '', course: 'ME1', examDate: '2027-10-20', goal: 90, onboarded: false },
+  skills: {},
+  attempts: [],
+  mistakes: [],
+}
+
+const KEY = 'gradient.v1'
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return structuredClone(DEFAULTS)
+    const s = JSON.parse(raw)
+    return {
+      ...structuredClone(DEFAULTS),
+      ...s,
+      settings: { ...DEFAULTS.settings, ...s.settings },
+      profile: { ...DEFAULTS.profile, ...s.profile },
+    }
+  } catch {
+    return structuredClone(DEFAULTS)
+  }
+}
+
+let state: State = load()
+const listeners = new Set<() => void>()
+function emit() {
+  localStorage.setItem(KEY, JSON.stringify(state))
+  listeners.forEach((l) => l())
+}
+
+export const store = {
+  get: () => state,
+  subscribe(l: () => void) {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  },
+  update(fn: (s: State) => Partial<State>) {
+    state = { ...state, ...fn(state) }
+    emit()
+  },
+  setSettings(p: Partial<Settings>) {
+    store.update((s) => ({ settings: { ...s.settings, ...p } }))
+  },
+  setProfile(p: Partial<Profile>) {
+    store.update((s) => ({ profile: { ...s.profile, ...p } }))
+  },
+  exportJSON(): string {
+    const { settings, ...rest } = state
+    return JSON.stringify({ app: 'gradient-hsc', version: 1, exported: new Date().toISOString(), ...rest, settings: { ...settings, apiKey: '' } }, null, 2)
+  },
+  importJSON(text: string) {
+    const d = JSON.parse(text)
+    if (d.app !== 'gradient-hsc') throw new Error('Not a Gradient progress file')
+    state = {
+      ...state,
+      profile: { ...state.profile, ...d.profile },
+      skills: d.skills ?? {},
+      attempts: d.attempts ?? [],
+      mistakes: d.mistakes ?? [],
+    }
+    emit()
+  },
+  reset() {
+    const settings = state.settings
+    state = { ...structuredClone(DEFAULTS), settings }
+    emit()
+  },
+}
+
+export function useStore<T>(sel: (s: State) => T): T {
+  return useSyncExternalStore(store.subscribe, () => sel(state))
+}
+
+// ── Question bank (AI-generated and imported questions), IndexedDB
+const BANK = 'gradient.bank'
+let bankCache: Question[] | null = null
+const bankListeners = new Set<() => void>()
+export async function getBank(): Promise<Question[]> {
+  if (!bankCache) bankCache = ((await idbGet(BANK)) as Question[] | undefined) ?? []
+  return bankCache
+}
+export async function addToBank(qs: Question[]) {
+  const b = await getBank()
+  const ids = new Set(b.map((q) => q.id))
+  bankCache = [...b, ...qs.filter((q) => !ids.has(q.id))]
+  await idbSet(BANK, bankCache)
+  bankListeners.forEach((l) => l())
+}
+export async function removeFromBank(pred: (q: Question) => boolean) {
+  const b = await getBank()
+  bankCache = b.filter((q) => !pred(q))
+  await idbSet(BANK, bankCache)
+  bankListeners.forEach((l) => l())
+}
+export const onBankChange = (l: () => void) => {
+  bankListeners.add(l)
+  return () => bankListeners.delete(l)
+}

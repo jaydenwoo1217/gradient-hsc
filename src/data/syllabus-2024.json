@@ -1,0 +1,1785 @@
+{
+ "courses": [
+  {
+   "id": "MA",
+   "name": "Mathematics Advanced 11-12 (2024)",
+   "outcomes": [
+    {
+     "code": "MAO-WM-01",
+     "summary": "Working mathematically: develops understanding and fluency by exploring and connecting concepts, choosing and applying techniques, and communicating reasoning clearly"
+    },
+    {
+     "code": "MAV-11-01",
+     "summary": "Applies algebraic techniques and the laws of indices and surds to manipulate expressions and solve problems"
+    },
+    {
+     "code": "MAV-11-02",
+     "summary": "Uses functions and relations to model, analyse and solve problems"
+    },
+    {
+     "code": "MAV-11-03",
+     "summary": "Analyses and solves algebraic and graphical problems involving transformations of functions and relations"
+    },
+    {
+     "code": "MAV-11-04",
+     "summary": "Applies trigonometry to solve problems involving geometric shapes"
+    },
+    {
+     "code": "MAV-11-05",
+     "summary": "Uses periodic functions to solve trigonometric equations and prove trigonometric identities"
+    },
+    {
+     "code": "MAV-11-06",
+     "summary": "Interprets the meaning of the derivative and finds derivatives to solve problems"
+    },
+    {
+     "code": "MAV-11-07",
+     "summary": "Applies exponential and logarithmic laws to simplify expressions, solve equations and prove results"
+    },
+    {
+     "code": "MAV-11-08",
+     "summary": "Analyses graphs of exponential and logarithmic functions"
+    },
+    {
+     "code": "MAV-11-09",
+     "summary": "Solves problems involving probability in a variety of contexts"
+    },
+    {
+     "code": "MAV-11-10",
+     "summary": "Displays and analyses datasets using summary statistics and graphical representations"
+    },
+    {
+     "code": "MAV-12-01",
+     "summary": "Uses algebraic and graphical techniques to analyse trigonometric functions"
+    },
+    {
+     "code": "MAV-12-02",
+     "summary": "Models, analyses and solves practical problems involving functions and their transformations"
+    },
+    {
+     "code": "MAV-12-03",
+     "summary": "Uses arithmetic and geometric sequences and series to model and solve problems"
+    },
+    {
+     "code": "MAV-12-04",
+     "summary": "Selects and applies differentiation methods to solve problems"
+    },
+    {
+     "code": "MAV-12-05",
+     "summary": "Solves problems involving indefinite and definite integrals"
+    },
+    {
+     "code": "MAV-12-06",
+     "summary": "Applies calculus to graph functions and model and solve problems on optimisation, rates of change and motion in a line"
+    },
+    {
+     "code": "MAV-12-07",
+     "summary": "Solves problems involving discrete probability distributions, continuous random variables and the normal distribution"
+    },
+    {
+     "code": "MAV-12-08",
+     "summary": "Models and solves problems to make informed decisions about financial situations"
+    }
+   ],
+   "exam": {
+    "marks": 100,
+    "timeMinutes": 180,
+    "readingMinutes": 10,
+    "sections": [
+     {
+      "name": "Section I",
+      "marks": 10,
+      "format": "Objective-response (multiple choice) questions"
+     },
+     {
+      "name": "Section II",
+      "marks": 90,
+      "format": "Written-response questions, may contain parts; 37 to 42 items in the paper overall; at least two items worth 4 or 5 marks"
+     }
+    ],
+    "source": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/assessment/hsc-examinations",
+    "notes": "Based on Year 12 outcomes; Year 11 is assumed knowledge and may be examined. Reference sheet provided; NESA-approved calculators allowed. Exam covers the 2027 HSC onwards."
+   },
+   "focusAreas": [
+    {
+     "year": 11,
+     "name": "Working with functions",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-11-01",
+      "MAV-11-02"
+     ],
+     "groups": [
+      {
+       "name": "Algebraic techniques",
+       "points": [
+        "Use index laws to simplify expressions and solve problems with positive, negative, zero and fractional indices",
+        "Expand and simplify expressions involving surds",
+        "Simplify expressions involving surds",
+        "Expand and simplify products of surd expressions (including binomial products and conjugate pairs)",
+        "Identify the conjugate of a±b√c and rationalise denominators of forms a/(b±√c) and (a±d√b)/(b±√c) with positive rational a,b,c,d",
+        "Solve ax^2+bx+c=0 by factorising, completing the square and the quadratic formula (a,b,c real, a≠0)",
+        "Define the discriminant Δ=b^2-4ac and use it to determine number of real roots and conditions for roots equal, distinct, real or rational"
+       ]
+      },
+      {
+       "name": "Introduction to functions and relations",
+       "points": [
+        "Describe a relation between two sets as a connection between elements of one set and elements of the other",
+        "Define a real function f of a real variable x as a relation where each x in a set is associated with exactly one y",
+        "Recognise that a relation can be given as a formula, table of values, set of ordered pairs or graph",
+        "Use f(x) notation as the unique y associated with x (value of f at x)",
+        "Identify independent variable x and dependent variable y in y=f(x)",
+        "Substitute numeric and algebraic expressions into function formulas",
+        "Apply the vertical line test on a graph to decide whether a relation is a function",
+        "Define domain of f as the set of reals on which f is defined",
+        "Define range of f as the set of values f(x) over the domain",
+        "Define a zero of a function as a domain value where the function equals 0",
+        "Recognise x-intercepts of y=f(x) as zeroes (solutions of f(x)=0) and the y-intercept as f(0)"
+       ]
+      },
+      {
+       "name": "Linear functions",
+       "points": [
+        "Find equations of lines in gradient-intercept form y=mx+c",
+        "Find equations of lines in general form ax+by+c=0",
+        "Find the line through (x1,y1) with gradient m using y-y1=m(x-x1)",
+        "Find the line through two points using gradient m=(y2-y1)/(x2-x1)",
+        "Find x- and y-intercepts of a line from its equation",
+        "Choose appropriate techniques to graph a line from its equation",
+        "Find the equation of a line parallel or perpendicular to a given line",
+        "Solve linear inequalities and graph solutions on a number line"
+       ]
+      },
+      {
+       "name": "Quadratic and cubic functions",
+       "points": [
+        "Identify x-intercepts of a parabola given in factored form",
+        "Use the discriminant to find the number of x-intercepts and justify the parabola's position relative to the x-axis",
+        "Complete the square on y=ax^2+bx+c to show the axis of symmetry is x=-b/(2a)",
+        "Find the axis of symmetry and vertex of a parabola by completing the square",
+        "Graph y=ax^2+bx+c using intercepts, axis of symmetry x=-b/(2a) and vertex",
+        "Find the equation of a parabola from sufficient graphical features",
+        "Use that two quadratics are equal for all x iff corresponding coefficients are equal (equating coefficients)",
+        "Recognise that solving f(x)=k corresponds to intersecting y=f(x) with y=k",
+        "Solve simultaneous equations (linear and quadratic, or two quadratics) algebraically and graphically",
+        "Solve quadratic inequalities",
+        "Recognise and graph cubics f(x)=kx^3 and f(x)=k(x-a)(x-b)(x-c), k≠0"
+       ]
+      },
+      {
+       "name": "Reciprocal functions",
+       "points": [
+        "Graph f(x)=k/x (k≠0), identify hyperbola shape and asymptotes",
+        "Describe behaviour of f(x)=k/x as x→∞ and x→-∞"
+       ]
+      },
+      {
+       "name": "Constructing and using functions",
+       "points": [
+        "Construct and use linear functions to model real situations: identify variables, restrictions, justify conclusions in context",
+        "Use linear inequalities to model and solve real problems, justifying conclusions",
+        "Solve practical problems with pairs of simultaneous linear equations algebraically and graphically (with/without graphing apps)",
+        "Construct simultaneous linear equations for cost and revenue, identify the break-even point and justify conclusions",
+        "Model and solve practical problems involving quadratic functions and justify conclusions"
+       ]
+      },
+      {
+       "name": "Direct and inverse variation",
+       "points": [
+        "Develop models y=kx^n (k≠0) from descriptions of direct variation",
+        "Develop models y=k/x^n from descriptions of inverse variation",
+        "Find k given one pair of values and use the formula to find other values",
+        "Analyse and solve problems involving direct and inverse variation"
+       ]
+      },
+      {
+       "name": "Circles and semicircles",
+       "points": [
+        "Derive the equation of a circle of radius r centred at origin using Pythagoras",
+        "Graph circles x^2+y^2=r^2 from their equations",
+        "Find the equation of a circle x^2+y^2=r^2 from its graph",
+        "Identify and graph semicircles y=±√(r^2-x^2) and x=±√(r^2-y^2)"
+       ]
+      },
+      {
+       "name": "Properties of functions, relations and graphs",
+       "points": [
+        "Extend the definitions of domain and range to relations",
+        "Recognise domains and ranges given as graphs, inequalities and worded descriptions",
+        "Determine and describe domain and range using interval notation, inequalities or words",
+        "Define even functions (symmetric in y-axis) and odd functions (180° rotational symmetry about origin)",
+        "Use the tests f(-x)=f(x) (even) and f(-x)=-f(x) (odd)",
+        "Solve problems involving even and odd functions",
+        "Use composite functions f(g(x)) where output of g is input of f",
+        "Determine equations of composite functions"
+       ]
+      },
+      {
+       "name": "Piecewise-defined functions",
+       "points": [
+        "Interpret piecewise-defined functions (different rules on different parts of the domain)",
+        "Graph piecewise functions built from Advanced-course functions, test even/odd, find domain and range",
+        "Informally define continuity at a point (draw through without lifting pen)",
+        "Identify points where piecewise and other functions are not continuous",
+        "Informally define a discontinuity as a point where the function is not continuous"
+       ]
+      },
+      {
+       "name": "Absolute value functions",
+       "points": [
+        "Define |x| as the distance of x from the origin (magnitude)",
+        "Establish and use the piecewise definition |x| = x for x≥0, -x for x<0",
+        "Show numerically that √(x^2)=|x| and use it",
+        "Graph y=|x|, describe its symmetry, domain and range",
+        "Graph y=|ax+b| (with/without graphing apps) and identify symmetry, domain, range",
+        "Solve |ax+b|=k algebraically and graphically"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Trigonometry and measure of angles",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-11-04"
+     ],
+     "groups": [
+      {
+       "name": "Trigonometry with acute angles",
+       "points": [
+        "Use Pythagoras to find exact sin, cos, tan for 30°, 45°, 60°",
+        "Solve 2D right-angled triangle problems including angles of elevation/depression and bearings"
+       ]
+      },
+      {
+       "name": "Trigonometry with angles of any magnitude",
+       "points": [
+        "Represent angles of any magnitude as rays from the origin in the Cartesian plane; a ray represents infinitely many angles",
+        "Develop definitions cosθ=x/r, sinθ=y/r, tanθ=y/x for a point (x,y) on a circle radius r",
+        "Evaluate sin, cos, tan at multiples of 90° and identify where they are undefined",
+        "Extend these definitions to angles of any magnitude",
+        "Use the related (acute reference) angle to find trig values of any angle (excluding multiples of 90°)",
+        "Develop and use ratios for angles of form 180°±A and 360°-A (0<A<90°)",
+        "Establish and use cos(-θ)=cosθ, sin(-θ)=-sinθ, tan(-θ)=-tanθ",
+        "Examine proofs of the sine rule, cosine rule and area formula A=½ab sinC",
+        "Use graphing/geometric construction to examine the ambiguous case of the sine rule and its condition",
+        "Apply sine rule, cosine rule and area formula to problems with angles in degrees (or degrees and minutes), including bearings"
+       ]
+      },
+      {
+       "name": "Radians",
+       "points": [
+        "Recognise arc length/circumference and sector area/circle area both equal θ/(one revolution)",
+        "Define radian measure as arc length divided by radius",
+        "Explain 360°=2π rad and 1 rad=180°/π",
+        "Convert between degrees and radians; exact sin, cos, tan for integer multiples of π/6 and π/4",
+        "Graph y=sin x, cos x, tan x over domains in degrees or radians: intercepts, asymptotes, domain, range, period, amplitude, even/odd",
+        "Establish and use arc length l=rθ",
+        "Prove and use sector area A=½r^2θ",
+        "Solve problems involving arc lengths, areas of major/minor sectors and segments"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Trigonometric identities and equations",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-11-05"
+     ],
+     "groups": [
+      {
+       "name": "Reciprocal and related trigonometric functions",
+       "points": [
+        "Define sec θ, cosec θ, cot θ for acute angles via right-triangle ratios",
+        "Find exact sec, cosec, cot for 30°, 45°, 60°",
+        "Justify values of sec, cosec, cot at 0° and 90° by considering ratios as θ tends to 0° and 90°",
+        "Develop sec θ=r/x, cosec θ=r/y, cot θ=x/y using a circle of radius r",
+        "Establish reciprocal ratios secA=1/cosA, cosecA=1/sinA, cotA=1/tanA with excluded angles",
+        "Find exact sec, cosec, cot for integer multiples of π/6 and π/4 where they exist",
+        "Establish tanθ=sinθ/cosθ and cotθ=cosθ/sinθ with excluded angles",
+        "Prove complementary angle identities sin(90°-θ)=cosθ, cos(90°-θ)=sinθ, tan(90°-θ)=cotθ, cot(90°-θ)=tanθ, sec(90°-θ)=cosecθ, cosec(90°-θ)=secθ",
+        "Evaluate trig expressions using angles of any magnitude and complementary identities"
+       ]
+      },
+      {
+       "name": "Trigonometric equations and identities",
+       "points": [
+        "Solve trig equations involving ratios of angles (degrees or radians) on a restricted domain",
+        "Prove the Pythagorean identity cos^2x+sin^2x=1, and 1+tan^2x=sec^2x, 1+cot^2x=cosec^2x",
+        "Apply identities to simplify expressions and prove further identities by substitution and/or reduction to sin x and cos x",
+        "Solve trig equations on a restricted domain, including those reducing to quadratics"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Introduction to differentiation",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-11-06"
+     ],
+     "groups": [
+      {
+       "name": "Estimating change",
+       "points": [
+        "Define average rate of change Δy/Δx=(f(b)-f(a))/(b-a) over [a,b]; the gradient of the secant through (a,f(a)),(b,f(b))",
+        "Recognise speed as rate of change of distance with respect to time",
+        "Use average rate of change to find average speed from a distance-time graph",
+        "Distinguish average speed from instantaneous speed",
+        "Approximate instantaneous speed at t by average speed over a small later interval and explain how to improve it",
+        "Relate instantaneous speed to the gradient of the tangent on a distance-time graph",
+        "Estimate instantaneous speed from a distance-time graph",
+        "For linear models, the gradient is the (constant) rate of change in practical situations",
+        "For non-linear models, rate of change varies and equals the gradient of the tangent at each point",
+        "Estimate the rate of change of a non-linear function at a point from a graph of a practical situation"
+       ]
+      },
+      {
+       "name": "The derivative",
+       "points": [
+        "Examine the gradient of a curve at a point using graphing applications",
+        "Approximate the gradient of f(x)=x^n at P(c,f(c)) using secant through Q(c+h,f(c+h)) as h→0 (apps/spreadsheet)",
+        "Infer nx^(n-1) is the gradient function of x^n and verify with apps",
+        "Define f'(x) as the gradient of the tangent at (x,f(x)) when it exists and is not vertical",
+        "Call f'(x) the derivative, gradient function or derived function",
+        "Define differentiation as the process of finding the derivative",
+        "Differentiate constant and linear functions",
+        "Define the derivative from first principles f'(x)=lim h→0 (f(x+h)-f(x))/h",
+        "Use first principles to differentiate quadratics"
+       ]
+      },
+      {
+       "name": "Calculations with the derivative",
+       "points": [
+        "Use notation dy/dx, y', d/dx f(x), f'(x)",
+        "Use d/dx(x^n)=nx^(n-1) for all real n",
+        "Apply sum rule and constant multiple rule for derivatives",
+        "Use differentiation to find equations of tangents and normals at points on a curve",
+        "Find points on a curve where the tangent or normal has a given gradient",
+        "Relate angle of inclination θ of a line/tangent with positive x-axis to its gradient: tanθ=m",
+        "Apply the product rule",
+        "Apply the quotient rule",
+        "Apply the chain rule",
+        "Choose and apply product, quotient, chain rules (or combinations) as appropriate"
+       ]
+      },
+      {
+       "name": "Graphical applications of the derivative",
+       "points": [
+        "Interpret f as increasing at x=c when f'(c)>0 and decreasing when f'(c)<0",
+        "Describe stationary behaviour: tangent parallel to x-axis, f'(c)=0",
+        "Sketch y=f'(x) from a given graph of y=f(x)",
+        "Numerically estimate the derivative at a point on a graph of a power of x with and without digital tools",
+        "Find stationary points of a cubic, intervals of increase/decrease, using the derivative, and justify"
+       ]
+      },
+      {
+       "name": "The derivative as a rate of change",
+       "points": [
+        "Interpret f'(c) as the instantaneous rate of change of f at x=c",
+        "Distinguish displacement vs distance, and velocity vs speed",
+        "Use graphs of functions and their derivatives (without algebra) to describe physical phenomena",
+        "Use notation dx/dt or ẋ for velocity of a particle with displacement x(t)",
+        "Find velocity of a particle moving in a straight line given displacement as a function of time"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Exponential and logarithmic functions",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-11-07",
+      "MAV-11-08"
+     ],
+     "groups": [
+      {
+       "name": "Exponential functions",
+       "points": [
+        "Graph y=ka^x and y=ka^-x (a>0, a≠1, k≠0): asymptote, y-intercept, domain, range",
+        "Describe behaviour of y=ka^x and ka^-x as x→±∞",
+        "Examine the gradient of the tangent at the y-intercept of y=a^x for varying a; verify there is a unique number e≈2.71828 where the gradient of y=e^x at x=0 is 1",
+        "Examine the gradient function of y=a^x and see d/dx a^x=k·a^x for k depending only on a",
+        "Conclude e is the unique number with d/dx e^x=e^x"
+       ]
+      },
+      {
+       "name": "Logarithmic functions",
+       "points": [
+        "Define log_a y as the index to which a is raised to give y (y>0, a>0)",
+        "Use notation log_a y; define natural log ln a=log_e a",
+        "Use digital tools to find exact/approximate values of exponential and logarithmic expressions",
+        "Use equivalence y=a^x ⇔ x=log_a y to solve a^x=b",
+        "Use log_a(a^x)=x and a^(log_a x)=x",
+        "Derive log laws from index laws: log m+log n=log mn, log m-log n=log(m/n), log m^n=n log m",
+        "Justify log_a a=1, log_a 1=0, log_a(1/x)=-log_a x",
+        "Apply log laws to simplify, solve equations, prove results (with digital tools where needed)",
+        "Prove and use the change of base rule log_a x=log_b x/log_b a",
+        "Graph y=log_a x for a>0, a≠1",
+        "Identify y=a^x and y=log_a x as reflections in y=x for a>1 and 0<a<1"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Graph transformations",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-11-03"
+     ],
+     "groups": [
+      {
+       "name": "Transformations of graphs",
+       "points": [
+        "Replacing x by -x reflects the graph in the y-axis; replacing y by -y reflects in the x-axis",
+        "Replacing x by x-a translates horizontally by a; replacing y by y-b translates vertically by b (sign gives direction)",
+        "Describe horizontal dilation as stretch from the y-axis and vertical dilation as stretch from the x-axis",
+        "Replacing x by x/k dilates horizontally by factor k; replacing y by y/l dilates vertically by factor l; effect when factor is between 0 and 1",
+        "Replacing both x by x/k and y by y/k is an enlargement (k>1) or reduction (0<k<1)",
+        "Apply reflections, translations, dilations to functions in Advanced scope (excluding trig): find rule, graph, domain, range, intercepts, asymptotes and describe the transformations used",
+        "Use translations to find centre, radius, domain, range of circles (x-a)^2+(y-b)^2=r^2",
+        "Find centre and radius of x^2+y^2+ax+by+c=0 by completing the square",
+        "Graph circles from equations and find circle equations from graphs",
+        "Recognise that the order of transformations matters"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Probability and data",
+     "outcomes": [
+      "MAV-11-09",
+      "MAV-11-10"
+     ],
+     "groups": [
+      {
+       "name": "Sets and set notation",
+       "points": [
+        "Define a set and elements; use roster notation including infinite sets {0,2,4,6,...}",
+        "Use n(A) for number of elements of finite set A",
+        "Define empty set ∅",
+        "Use A-bar, A' or A^c for complement relative to universal set U",
+        "Define subset",
+        "Define intersection A∩B",
+        "Define union A∪B",
+        "Define disjoint sets (A∩B=∅)",
+        "Use Venn diagrams to represent and interpret sets in practical contexts",
+        "Establish and use n(A∪B)=n(A)+n(B)-n(A∩B)"
+       ]
+      },
+      {
+       "name": "Probability",
+       "points": [
+        "Define experiment/trial and sample space S",
+        "Identify an event A as a subset of S",
+        "Define P(outcome)=1/n(S) for equally likely outcomes and P(A)=n(A)/n(S)",
+        "Interpret complement (A does not occur), A∩B (both), A∪B (either) as events",
+        "Use Venn diagrams for events including mutually exclusive events",
+        "Establish and use P(A-bar)=1-P(A) and P(A∪B)=P(A)+P(B)-P(A∩B)",
+        "Use tables and arrays (e.g. two-way tables/sample space grids) to find outcomes and probabilities for compound events"
+       ]
+      },
+      {
+       "name": "Conditional probability",
+       "points": [
+        "Define conditional probability P(A|B)",
+        "Examine conditional probability by restricting sample space using Venn diagrams, two-way tables, tree diagrams and arrays",
+        "Establish P(A|B)=n(A∩B)/n(B) for equally likely outcomes, hence P(A|B)=P(A∩B)/P(B), P(B)≠0",
+        "Use the formula for P(A|B) to solve practical problems",
+        "Define independent events (occurrence of one doesn't change probability of the other)",
+        "Explain independence means P(A|B)=P(A) and P(B|A)=P(B); show one implies the other",
+        "Prove independence implies P(A∩B)=P(A)P(B) and conversely",
+        "Solve practical problems involving independent events"
+       ]
+      },
+      {
+       "name": "Data",
+       "points": [
+        "Define a random variable as a numerical variable whose value is the outcome of a random experiment",
+        "Compare discrete and continuous variables with practical examples",
+        "Organise finite datasets in tables/spreadsheets: values, frequency, relative frequency, cumulative frequency, cumulative relative frequency",
+        "Graph frequency, relative frequency, cumulative frequency and cumulative relative frequency (histograms/polygons/ogives); identify mode, median, quartiles etc. from graphs and tables",
+        "Use relative frequency to estimate probabilities of experimental results"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Further graph transformations and modelling",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-12-01",
+      "MAV-12-02"
+     ],
+     "groups": [
+      {
+       "name": "Transformations of trigonometric functions",
+       "points": [
+        "Use graphing apps to explore reflections, translations, dilations of sin x, cos x, tan x and confirm transformation principles hold",
+        "Apply transformation principles to graph transformed sin/cos/tan; describe transformations applied and find domain, range, translations, dilation factor, period, amplitude",
+        "Solve equations and graphical problems on transformed sin/cos/tan within a specified domain (apps or otherwise)"
+       ]
+      },
+      {
+       "name": "Modelling with functions",
+       "points": [
+        "Model periodic phenomena with transformed sin/cos/tan, without calculus",
+        "Model and solve practical problems with functions and transformations within Advanced scope using graphical and algebraic techniques",
+        "Recognise logarithmic scales suit quantities spanning a large range and explain when to use them",
+        "Use logarithmic scales for decibels (acoustics), earthquake seismic scales, star magnitudes and pH"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Sequences and series",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-12-03"
+     ],
+     "groups": [
+      {
+       "name": "Sequences and series",
+       "points": [
+        "Define a sequence as an ordered list; use a_n notation for the nth term",
+        "Distinguish finite and infinite sequences",
+        "Define nth partial sum S_n=a_1+...+a_n",
+        "Define a series as the sum of terms of an infinite sequence",
+        "Use sigma (summation) notation for sums of terms a_i to a_j"
+       ]
+      },
+      {
+       "name": "Arithmetic sequences and series",
+       "points": [
+        "Define an AP by constant common difference d",
+        "Develop and use a_n=a+(n-1)d",
+        "Recognise a_n is a linear function of n in an AP",
+        "Develop and use S_n=(n/2)(a+a_n)",
+        "Develop and use S_n=(n/2)(2a+(n-1)d)",
+        "Model growth/decay problems where the quantity is a linear function of time using AP formulas"
+       ]
+      },
+      {
+       "name": "Geometric sequences and series",
+       "points": [
+        "Define a GP by constant common ratio r (non-zero)",
+        "Develop and use a_n=ar^(n-1)",
+        "Recognise a_n is an exponential function of n in a GP",
+        "Prove by expansion (x-1)(x^(n-1)+...+x+1)=x^n-1",
+        "Develop and use S_n=a(1-r^n)/(1-r), r≠1",
+        "Examine behaviour of a_n and S_n as n→∞ when |r|<1",
+        "Develop and use limiting sum S_∞=a/(1-r) for |r|<1",
+        "Model growth/decay problems where the quantity is exponential in time using GP formulas"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Differential calculus",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-12-04"
+     ],
+     "groups": [
+      {
+       "name": "Differentiation with exponential functions",
+       "points": [
+        "Differentiate f(x)=ke^(ax)",
+        "Use the chain rule to prove d/dx e^(ax+b)=ae^(ax+b)",
+        "Prove and use d/dx a^x=(ln a)a^x for a>0",
+        "Differentiate e^(f(x)) by the chain rule"
+       ]
+      },
+      {
+       "name": "Differentiation with logarithmic functions",
+       "points": [
+        "Use chain rule on e^(ln x)=x to prove d/dx ln x=1/x (x>0)",
+        "Prove and use d/dx log_a x=1/(x ln a)",
+        "Differentiate ln f(x) by the chain rule"
+       ]
+      },
+      {
+       "name": "Differentiation with trigonometric functions",
+       "points": [
+        "Determine d/dx sin x=cos x and d/dx cos x=-sin x informally from graphs; verify with apps",
+        "Show d/dx tan x=sec^2 x using differentiation rules",
+        "Find derivatives of cosec x, sec x, cot x",
+        "Differentiate sin f(x), cos f(x), tan f(x) using the chain rule"
+       ]
+      },
+      {
+       "name": "Using derivatives",
+       "points": [
+        "Apply product, quotient and chain rules to f(x)g(x), f(x)/g(x), f(g(x)) for any Advanced-scope functions",
+        "Solve problems involving the derivative of such functions (including tangents, normals, rates and applications)"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Integral calculus",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-12-05"
+     ],
+     "groups": [
+      {
+       "name": "Primitive functions",
+       "points": [
+        "Define a primitive F of f as F'=f; integration is the reverse of differentiation",
+        "Recognise a function with zero derivative everywhere is constant",
+        "Prove by differentiation a primitive of x^n is x^(n+1)/(n+1), n≠-1",
+        "Prove primitives respect sums and constant multiples",
+        "Recognise primitives differ by a constant; general primitive F(x)+C",
+        "Find primitives of sums of kx^n terms (n≠-1)",
+        "Find primitives of (ax+b)^n, n≠-1",
+        "Use algebraic manipulation to put functions in a form suitable for finding primitives",
+        "Find f(x) given f'(x) and an initial condition f(a)=b"
+       ]
+      },
+      {
+       "name": "The definite integral",
+       "points": [
+        "Interpret the sum Σf(x)Δx over subintervals of [a,b] as an estimate of total change in a quantity whose rate of change is f",
+        "Consider definite integral as lim Δx→0 of Σf(x)Δx; it is negative when f≤0 on [a,b]",
+        "Define continuity on an interval informally",
+        "Graph the region between y=f(x) and the x-axis where f≥0 on [a,b]",
+        "Use graphing apps to compare area approximations by trapezia or rectangles of width Δx=(b-a)/n and see precision improve as n increases",
+        "Evaluate definite integrals by geometric area formulas when f≥0, f≤0 or changes sign"
+       ]
+      },
+      {
+       "name": "The Fundamental Theorem of Calculus",
+       "points": [
+        "Use graphing apps to see A(x)=∫_a^x f(t)dt is a primitive of f",
+        "Recognise the Fundamental Theorem: ∫_a^b f(x)dx=F(b)-F(a) for continuous f and any primitive F"
+       ]
+      },
+      {
+       "name": "Indefinite integrals",
+       "points": [
+        "Use ∫f(x)dx notation for the general primitive F(x)+C",
+        "Recognise integration as the process of finding the indefinite integral",
+        "Use ∫x^n dx=x^(n+1)/(n+1)+C, n≠-1",
+        "Use linearity: ∫(f+g)=∫f+∫g and ∫kf=k∫f",
+        "Prove and apply ∫f'(x)[f(x)]^n dx=[f(x)]^(n+1)/(n+1)+C, n≠-1"
+       ]
+      },
+      {
+       "name": "Integration with exponential functions",
+       "points": [
+        "Use ∫e^x dx=e^x+C",
+        "Use ∫e^(ax+b)dx=(1/a)e^(ax+b)+C, a≠0",
+        "Use ∫a^x dx=a^x/ln a+C, a>0",
+        "Use ∫f'(x)e^(f(x))dx=e^(f(x))+C",
+        "Find primitives of functions involving exponentials (including with manipulation)"
+       ]
+      },
+      {
+       "name": "Integration with logarithmic functions",
+       "points": [
+        "Derive and use ∫(1/x)dx=ln|x|+C, x≠0",
+        "Use ∫1/(ax+b) dx=(1/a)ln|ax+b|+C",
+        "Use ∫f'(x)/f(x) dx=ln|f(x)|+C where f≠0"
+       ]
+      },
+      {
+       "name": "Integration with trigonometric functions",
+       "points": [
+        "Use ∫sin x dx=-cos x+C, ∫cos x dx=sin x+C, ∫sec^2 x dx=tan x+C",
+        "Integrate f(ax+b) for f=sin, cos, sec^2",
+        "Integrate f'(x)sin f(x), f'(x)cos f(x), f'(x)sec^2 f(x)"
+       ]
+      },
+      {
+       "name": "Areas and the definite integral",
+       "points": [
+        "Apply ∫_a^b f=F(b)-F(a) to evaluate definite integrals and related theory problems",
+        "Area under y=f(x) above x-axis (f≥0) is ∫_a^b f dx",
+        "For f≤0 area is -∫_a^b f dx (the integral itself is negative)",
+        "Signed-area interpretation: integral = area above axis minus area below",
+        "Find areas bounded by curve, x-axis and x=a, x=b, including sign changes, with or without graph provided",
+        "Find areas bounded by curve, y-axis and y=a, y=b (integrating with respect to y), including sign changes",
+        "Use inverse relationship of y=a^x and y=log_a x (reflection in y=x) for areas involving exponential/log curves",
+        "Use additivity ∫_a^b+∫_b^c=∫_a^c",
+        "Use ∫_a^b f=-∫_b^a f",
+        "Use symmetry (even and odd functions) to simplify integrals",
+        "Use the trapezoidal rule to approximate integrals",
+        "Use online computational tools to evaluate definite/indefinite integrals within and beyond Advanced scope",
+        "Model and solve practical problems with integrals and areas bounded by curve and x-axis or y-axis"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Applications of calculus",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-12-06"
+     ],
+     "groups": [
+      {
+       "name": "Turning points, inflections and graphing",
+       "points": [
+        "Define differentiability at x=a via existence of lim (f(a+h)-f(a))/h (non-vertical tangent); differentiable implies continuous",
+        "Identify where a function is continuous but not differentiable from equation or graph",
+        "Find second derivatives f''(x), d^2y/dx^2, y''",
+        "Classify stationary points by sign of f' either side: local min, local max, horizontal point of inflection",
+        "Interpret y'' as gradient of y'; y''>0 concave up, y''<0 concave down",
+        "Define a point of inflection as where concavity changes",
+        "Test f'' either side of roots of f''=0 to identify inflections",
+        "Use second derivative test to classify stationary points",
+        "Graph a function using turning points, inflections (horizontal and non-horizontal), even/odd symmetry, domain, vertical asymptotes/discontinuities and end behaviour as x→±∞",
+        "Sketch y=f'(x) and y=f''(x) given only a graph of y=f(x)"
+       ]
+      },
+      {
+       "name": "Optimisation",
+       "points": [
+        "Define global maximum and minimum",
+        "Check discontinuities and domain endpoints as possible extrema",
+        "Model optimisation problems: define variables, note domain restrictions, build functions relating variables",
+        "Solve optimisation problems with calculus for local and global extrema, checking discontinuities of f' and endpoints",
+        "Formulate conclusions by evaluating solutions against domain constraints"
+       ]
+      },
+      {
+       "name": "Rates of change",
+       "points": [
+        "Find and interpret dQ/dt and d^2Q/dt^2 for practical quantities Q(t)",
+        "Use integration to solve rate-of-change problems from dQ/dt or d^2Q/dt^2 with initial conditions",
+        "Examine graphs where rate of change is proportional to the quantity",
+        "Explain dQ/dt=kQ: growth if k>0, decay if k<0",
+        "Verify by substitution that Q=Ae^(kt) satisfies dQ/dt=kQ with A the initial value",
+        "Recognise dQ/dt=kQ (Q>0) and Q=Ae^(kt) as exponential growth (k>0) and decay (k<0)",
+        "Graph Q=Ae^(kt) for k>0/k<0 and A>0/A<0, with asymptotes",
+        "Model growth and decay problems using dQ/dt=kQ, Q=Ae^(kt), t≥0, justifying conclusions",
+        "Find velocity and acceleration of a particle in a straight line from displacement x(t); notation d^2x/dt^2 or ẍ",
+        "Solve straight-line motion problems linking displacement, velocity, acceleration by differentiation and integration"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Random variables",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-12-07"
+     ],
+     "groups": [
+      {
+       "name": "Discrete random variables",
+       "points": [
+        "Estimate probabilities of a discrete random variable from relative frequencies; explain they sum to 1",
+        "Use notation P(X=x) or P(x)",
+        "Define a discrete probability distribution",
+        "Define a discrete uniform distribution and use it to model phenomena with finitely many equally likely values",
+        "Recognise mean/expected value μ=E(X) as a measure of centre",
+        "Generate and use E(X)=Σx P(x), Var(X)=Σ(x-μ)^2 P(x)=Σx^2 P(x)-μ^2; standard deviation σ",
+        "Recognise variance as an expected value: Var(X)=E[(X-μ)^2]",
+        "Generate a probability distribution for a discrete variable and show it graphically and in tables",
+        "Solve problems on probabilities, expectation and variance of discrete random variables"
+       ]
+      },
+      {
+       "name": "Continuous random variables",
+       "points": [
+        "Estimate probability a continuous variable falls in an interval from relative frequencies and histograms",
+        "Recognise P(X=a)=0 so inequality endpoints don't matter for continuous variables",
+        "Define the cumulative distribution function F(x)=P(X≤x); P(a≤X≤b)=F(b)-F(a)",
+        "Recognise F is non-decreasing; graph CDFs from formulas",
+        "Define PDF f(x)=F'(x); P(a<X<b)=∫_a^b f(x)dx",
+        "Properties of a PDF: f≥0 and total integral 1 over its domain (finite interval or all reals)",
+        "Apply PDF properties to solve problems and justify conclusions",
+        "Find the mode (maximum of PDF) from a PDF [glossary-linked term; interpretation: mode]",
+        "Obtain CDF using F(x)=∫_a^x f(t)dt",
+        "Determine and use the continuous uniform PDF f(x)=1/(b-a) on [a,b]",
+        "Use a CDF to calculate the median and quartiles of a continuous random variable",
+        "Find the PDF from a CDF",
+        "Generate E(X)=μ=∫_a^b x f(x)dx",
+        "Generate Var(X)=E(X^2)-μ^2=∫_a^b x^2 f(x)dx-μ^2",
+        "Evaluate expected value and variance requiring integration within Advanced scope",
+        "Evaluate expected value and variance requiring integration beyond scope using an online computational application"
+       ]
+      },
+      {
+       "name": "The normal distribution",
+       "points": [
+        "Identify the normal distribution as a continuous distribution modelling many natural phenomena",
+        "Normal curve (PDF graph) is a bell shape symmetric about the mean, which equals mode and median",
+        "Identify contexts approximately modelled by a normal distribution",
+        "Use notation X~N(μ,σ^2)",
+        "Represent probabilities as shaded areas under the normal curve, possibly extending to ±∞",
+        "Apply the empirical rule: ~68%, ~95%, ~99.7% within 1, 2, 3 standard deviations",
+        "Use graphing apps to graph PDF f(x)=(1/(σ√(2π)))e^(-(x-μ)^2/(2σ^2)), verify the empirical rule, graph the CDF",
+        "Recognise features of the normal curve including the maximum point and points of inflection (at μ±σ)",
+        "Distinguish standard normal (mean 0, SD 1) from non-standard normal",
+        "Define the z-score z=(x-μ)/σ",
+        "Interpret z as number of SDs above/below the mean",
+        "Use z-scores to compare scores from different datasets and justify conclusions",
+        "Use z-scores and standard normal tables to find probabilities of less/more extreme events",
+        "Find the mean or standard deviation of a normal variable given a probability",
+        "Use z-scores to make judgements about probabilities for datasets assumed normal"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Financial mathematics",
+     "outcomes": [
+      "MAO-WM-01",
+      "MAV-12-08"
+     ],
+     "groups": [
+      {
+       "name": "Reducing balance loans",
+       "points": [
+        "Recognise a reducing balance loan algebraically as a compound-interest loan with periodic repayments",
+        "Examine effect of varying interest rate and repayment amount on time to repay (digital tools or given formula)",
+        "Solve problems: total paid, periodic repayments, amount still owing, time to repay"
+       ]
+      },
+      {
+       "name": "Annuities",
+       "points": [
+        "Identify an annuity as an investment account with regular equal contributions and compounding at the end of each period, or a lump sum from which regular equal withdrawals are made",
+        "Define and model the future value of an annuity as the sum of all payments plus interest earned",
+        "Examine effects of initial amount, periodic payment, interest rate and duration on total value (digital tools)",
+        "Solve annuity problems with end-of-period payments, computing future value using the geometric series sum formula"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ME1",
+   "name": "Mathematics Extension 1 11-12 (2024)",
+   "outcomes": [
+    {
+     "code": "MAO-WM-01",
+     "summary": "Working mathematically (as for Advanced)"
+    },
+    {
+     "code": "ME1-11-01",
+     "summary": "Solves problems involving inequalities, functions and their inverses, graphical relationships between functions, and parametric equations"
+    },
+    {
+     "code": "ME1-11-02",
+     "summary": "Applies the remainder and factor theorem and sums and products of zeroes to solve problems involving polynomials"
+    },
+    {
+     "code": "ME1-11-03",
+     "summary": "Solves 3D trigonometry problems and simplifies, proves and solves problems involving compound angles using trig identities"
+    },
+    {
+     "code": "ME1-11-04",
+     "summary": "Uses permutations and combinations to solve counting, ordering and probability problems"
+    },
+    {
+     "code": "ME1-11-05",
+     "summary": "Uses the binomial theorem to solve problems and prove identities"
+    },
+    {
+     "code": "ME1-12-01",
+     "summary": "Uses mathematical induction to prove results involving sums and divisibility"
+    },
+    {
+     "code": "ME1-12-02",
+     "summary": "Operates with 2D and 3D vectors and uses 2D vectors for motion in two dimensions"
+    },
+    {
+     "code": "ME1-12-03",
+     "summary": "Solves problems involving inverse trigonometric functions"
+    },
+    {
+     "code": "ME1-12-04",
+     "summary": "Selects and applies differentiation and integration techniques to solve problems"
+    },
+    {
+     "code": "ME1-12-05",
+     "summary": "Applies calculus to polynomials, further rates of change, areas and volumes and differential equations"
+    },
+    {
+     "code": "ME1-12-06",
+     "summary": "Solves problems involving binomial distributions, sampling distribution of the mean and the central limit theorem"
+    }
+   ],
+   "exam": {
+    "marks": 70,
+    "timeMinutes": 120,
+    "readingMinutes": 10,
+    "sections": [
+     {
+      "name": "Section I",
+      "marks": 10,
+      "format": "Objective-response (multiple choice) questions"
+     },
+     {
+      "name": "Section II",
+      "marks": 60,
+      "format": "Written-response questions, may contain parts; 23 to 28 items in the paper overall; at least one item worth 4 or 5 marks"
+     }
+    ],
+    "source": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-extension-1-11-12-2024/assessment/hsc-examinations",
+    "notes": "Based on Year 12 ME1 outcomes; Advanced course and ME1 Year 11 assumed knowledge; ME1 Year 11 may be examined. Students also sit Advanced or Extension 2 paper per enrolment. Reference sheet provided; NESA-approved calculators allowed."
+   },
+   "focusAreas": [
+    {
+     "year": 11,
+     "name": "Further work with functions",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-11-01"
+     ],
+     "groups": [
+      {
+       "name": "Graphical relationships",
+       "points": [
+        "Relate graphs of y=f(x) and y=1/f(x) (apps); sketch 1/f from f, identifying vertical and horizontal asymptotes of both",
+        "Graph y=sec x, cosec x, cot x in radians and degrees with asymptotes, period, domain, range, symmetry; compare with reciprocal graphs",
+        "Relate y=f(x) to y=|f(x)| and y=f(|x|); graph them from algebraic or graphical f",
+        "Relate f and g to f+g and f-g; sketch sum and difference from algebraic or graphical forms",
+        "Find domains and ranges of sums and differences of functions, verify with apps",
+        "Apply graphical relationships to solve problems, justifying conclusions in context"
+       ]
+      },
+      {
+       "name": "Inverse functions",
+       "points": [
+        "Describe a function as one-to-one if each range element corresponds to exactly one domain element",
+        "Establish reflection in y=x swaps coordinates",
+        "Define inverse function f^-1 informally as undoing f; exists for one-to-one functions",
+        "Find f^-1(x) by interchanging x and y",
+        "Compare graphs of f and f^-1 as reflections in y=x",
+        "Domain of f^-1 is range of f and vice versa; use to solve problems",
+        "Graph the inverse of a one-to-one function",
+        "Use horizontal line test (reflection swaps horizontal and vertical lines) to decide if inverse is a function",
+        "Restrict the domain of a non-one-to-one function to obtain an inverse",
+        "Define formally f(f^-1(x))=x and f^-1(f(x))=x and use to solve problems",
+        "Solve function/inverse problems algebraically and graphically, including intersection points of f and f^-1"
+       ]
+      },
+      {
+       "name": "Parametric form of a function or relation",
+       "points": [
+        "Recognise curves given by parametric equations x(t), y(t) and possibly a Cartesian equation",
+        "Express lines, parabolas and circles in parametric form",
+        "Convert linear and quadratic functions and circles from parametric to Cartesian form",
+        "Graph linear and quadratic functions and circles given parametrically"
+       ]
+      },
+      {
+       "name": "Inequalities",
+       "points": [
+        "Solve cubic inequalities where the cubic is a product of linear factors",
+        "Solve inequalities involving rational functions with the variable in the denominator",
+        "Solve absolute value inequalities |ax+b| ≥, ≤, <, > k algebraically, graphically, or via distance-from-origin interpretation"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Further trigonometry",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-11-03"
+     ],
+     "groups": [
+      {
+       "name": "Trigonometry in three dimensions",
+       "points": [
+        "Interpret 3D contexts given as diagrams",
+        "Interpret 3D contexts given in written form",
+        "Apply trigonometry to 3D problems where a diagram is given"
+       ]
+      },
+      {
+       "name": "Further trigonometric identities",
+       "points": [
+        "Derive sum/difference formulas: sin(A±B), cos(A±B), tan(A±B)",
+        "Use the sum/difference formulas to solve problems and prove results",
+        "Derive double angle formulas sin2A=2sinAcosA, cos2A=cos^2A-sin^2A=2cos^2A-1=1-2sin^2A, tan2A=2tanA/(1-tan^2A)",
+        "Use the double angle formulas to solve problems and prove results"
+       ]
+      },
+      {
+       "name": "Further trigonometric equations",
+       "points": [
+        "Solve trig equations using factorisation and/or identities over restricted domains",
+        "Examine a cosx+b sinx as R cos(x±α) or R sin(x±α) (a,b≠0), with and without graphing apps",
+        "Apply the R-form to graph functions, solve a cosx+b sinx=c on restricted domains, and model problems",
+        "Interpret solutions of trig equations graphically",
+        "Model and solve practical problems using trig equations and analyse solutions in context"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Polynomials",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-11-02"
+     ],
+     "groups": [
+      {
+       "name": "Language and graphs of polynomials",
+       "points": [
+        "Define polynomial P(x) of degree n (non-negative integer) with real coefficients, a_n≠0",
+        "Define leading term, leading coefficient, constant term",
+        "Define a monic polynomial (leading coefficient 1)",
+        "Define the zero polynomial (no degree, no leading term, constant term 0)",
+        "Find the degree of a sum P+Q of non-zero polynomials",
+        "Use leading coefficient and degree to determine end behaviour (y→±∞ as x→±∞)",
+        "Define zeroes of P and roots of P(x)=0; every real is a zero of the zero polynomial",
+        "Define repeated/multiple zeroes and single zeroes via factor (x-α)",
+        "Define a zero of multiplicity m via P=(x-α)^m Q(x), Q(α)≠0",
+        "State multiplicity of each root from factored form",
+        "Find zeroes of a product of linear factors, their multiplicities, and graph the polynomial"
+       ]
+      },
+      {
+       "name": "Remainder and factor theorems",
+       "points": [
+        "Examine polynomial division by analogy with integer division with remainder (dividend, divisor, quotient, remainder)",
+        "Write P(x)=A(x)Q(x)+R(x), with R=0 or deg R<deg A",
+        "Write P/A=Q+R/A",
+        "Division by x-α gives P=(x-α)Q+r with constant r; x-α is a factor iff r=0",
+        "Prove and apply the remainder theorem: remainder is P(α)",
+        "Prove and apply the factor theorem: P(α)=0 iff (x-α) is a factor",
+        "Use the factor theorem to find all integer linear factors, then divide to find remaining factor"
+       ]
+      },
+      {
+       "name": "Sums and products of zeroes of polynomials",
+       "points": [
+        "Prove for quadratics: α+β=-b/a, αβ=c/a",
+        "Prove for cubics: Σα=-b/a, Σαβ=c/a, αβγ=-d/a",
+        "Prove for quartics: Σα=-b/a, Σαβ=c/a, Σαβγ=-d/a, αβγδ=e/a",
+        "Use the sums/products formulas to solve problems on zeroes and coefficients of quadratics, cubics and quartics"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "Permutations and combinations",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-11-04"
+     ],
+     "groups": [
+      {
+       "name": "Counting, permutations and combinations",
+       "points": [
+        "Use factorial notation n! for positive integers",
+        "Use n!=n(n-1)! and 0!=1 in calculations and algebraic simplification",
+        "Establish and use the multiplication principle",
+        "Explain n! ways to order n distinct objects in a line",
+        "Define a permutation as an ordered selection of some or all of n distinct objects",
+        "Use nPr notation; nPn=n!, nP0=1",
+        "Establish nPr=n(n-1)...(n-r+1)=n!/(n-r)!",
+        "Solve permutation problems including objects not all distinct",
+        "Solve permutation problems with restrictions on placement of objects",
+        "Explain (n-1)! circular arrangements of n distinct objects",
+        "Solve circular arrangement problems with or without restrictions",
+        "Define combination nCr (binomial coefficient), order unimportant",
+        "Establish and use nCr=n!/(r!(n-r)!)",
+        "Show nCn=nC0=1 and nC1=nC(n-1)=n",
+        "Show nCr=nC(n-r) by selection/exclusion argument",
+        "Prove nCr=(n-1)C(r-1)+(n-1)Cr algebraically and combinatorially (1≤r≤n-1)",
+        "Solve combination problems with or without restrictions",
+        "Solve problems mixing permutations and combinations including case analysis",
+        "Solve probability problems involving permutations and combinations"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 11,
+     "name": "The binomial theorem",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-11-05"
+     ],
+     "groups": [
+      {
+       "name": "Binomial expansions and identities",
+       "points": [
+        "Recognise a binomial (two terms) and a binomial expansion (power of a binomial)",
+        "Examine coefficient symmetry in (x+y)^n for n=0..5 and build Pascal's triangle",
+        "Recognise coefficient of x^(n-r)y^r in (x+y)^n is nCr",
+        "Use Pascal's triangle patterns to confirm nCr=(n-1)C(r-1)+(n-1)Cr and nCr=nC(n-r)",
+        "Derive the binomial theorem (x+y)^n=Σ nCr x^(n-r) y^r for positive integer n",
+        "Apply it to expand and simplify (x+y)^n expressions",
+        "Find the coefficient of a specified power or the constant term in an expansion",
+        "Use identities nC0=nCn=1, Pascal recurrence and symmetry to simplify binomial coefficient expressions",
+        "Prove identities involving binomial coefficients by substituting values, comparing coefficients or combinatorial arguments",
+        "Apply given or proven identities to prove further identities, without calculus"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Proof by mathematical induction",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-12-01"
+     ],
+     "groups": [
+      {
+       "name": "Mathematical induction",
+       "points": [
+        "Examine the nature of inductive proof: statement to prove, base case, inductive step",
+        "Prove results for sums using induction",
+        "Prove divisibility results using induction",
+        "Identify errors in false 'proofs by induction' (e.g. only one of the two required steps holds)"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Introduction to vectors",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-12-02"
+     ],
+     "groups": [
+      {
+       "name": "Vector representation and notation",
+       "points": [
+        "Define a vector as a quantity with magnitude and direction",
+        "Associate vectors with directed line segments; many segments represent one vector",
+        "Use notation a, underlined a and AB→ in 2D and 3D",
+        "Use |a|, |AB→| for magnitude",
+        "Describe a position vector as one with its tail at the origin",
+        "Represent vectors graphically with and without graphing apps",
+        "Recognise equal vectors have same magnitude and direction"
+       ]
+      },
+      {
+       "name": "Introduction to 2D and 3D vectors",
+       "points": [
+        "Use Cartesian coordinates for points in 2D and 3D",
+        "Use the midpoint and distance formulas in 2D and 3D",
+        "Recognise coordinate planes in 3D (z=0 for xy-plane, etc.) and their equations",
+        "Define the zero vector",
+        "Define unit vectors (magnitude 1); notation â",
+        "Define standard unit vectors i, j (2D) and i, j, k (3D)",
+        "Express 2D vectors as xi+yj, (x,y) and column vectors",
+        "Find AB→=(u-x, v-y) for A(x,y), B(u,v)",
+        "Express 3D vectors as xi+yj+zk, (x,y,z) and column vectors",
+        "Find AB→=(u-x, v-y, w-z) for A, B in 3D"
+       ]
+      },
+      {
+       "name": "Operating with vectors",
+       "points": [
+        "Define scalar multiples; represent geometrically in 2D and 3D",
+        "Multiply vectors by scalars in component form",
+        "Establish a=kb as the parallel condition and justify parallelism",
+        "Identify vectors perpendicular to (a,b) with equal magnitude: (-b,a) and (b,-a)",
+        "Add and subtract vectors in components; verify geometrically via triangle or parallelogram rule",
+        "Calculate magnitude |xi+yj|=√(x^2+y^2) and 3D equivalent √(x^2+y^2+z^2)",
+        "Find unit vector â=a/|a| in 2D and 3D"
+       ]
+      },
+      {
+       "name": "Further operations with vectors",
+       "points": [
+        "Define 2D scalar (dot) product a·b=x1x2+y1y2 and use it to solve problems",
+        "Define 3D dot product x1x2+y1y2+z1z2 and use it",
+        "Use a·b=|a||b|cosθ (0°≤θ≤180°) in 2D and 3D",
+        "Verify equivalence of geometric and algebraic dot product definitions",
+        "Derive a·a=|a|^2 so |a|=√(a·a)",
+        "Find the angle between vectors via cosθ=a·b/(|a||b|)",
+        "Perpendicular test: a·b=0",
+        "Parallel test: a·b=±|a||b|",
+        "Define projection proj_b a (vector component of a along b)",
+        "Examine proof of proj_b a=(a·b/|b|^2)b=(a·b̂)b̂ and use it",
+        "Component of a perpendicular to b is a-proj_b a"
+       ]
+      },
+      {
+       "name": "Motion in vector form in two dimensions",
+       "points": [
+        "Describe an object's position in 2D by a vector",
+        "Express position as function of time r(t)=x(t)i+y(t)j",
+        "Recognise x(t), y(t) as parametric equations of the path",
+        "Find the Cartesian equation of a path that is a line, parabola or circle",
+        "Express change of position as a displacement vector; its magnitude is distance between points",
+        "Solve motion problems with constant velocity using vectors",
+        "Solve relative velocity problems with constant crosswind/cross-current using vector diagrams, describing direction",
+        "Find velocity v=ẋi+ẏj and acceleration a=ẍi+ÿj by differentiation",
+        "Find position and velocity vectors by integrating given acceleration",
+        "Solve motion problems with non-constant velocity using vectors"
+       ]
+      },
+      {
+       "name": "Projectile motion",
+       "points": [
+        "Treat gravity as constant downward acceleration near Earth's surface",
+        "Model projectile as a point mass with negligible air resistance, only gravity acting",
+        "Represent projectile motion with vectors",
+        "Separate horizontal and vertical components of motion",
+        "Derive and use vector equations of motion of a projectile (horizontal/vertical components)",
+        "Find the Cartesian equation of the projectile path from parametric components",
+        "Find time of flight, maximum height, range, instantaneous velocity and impact velocity",
+        "Solve problems where initial velocity and/or angle of projection are unknown, in varied contexts"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Inverse trigonometric functions",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-12-03"
+     ],
+     "groups": [
+      {
+       "name": "Definitions of inverse trigonometric functions",
+       "points": [
+        "Graph sin, cos, tan on [-2π,2π] with apps; note they fail the horizontal line test",
+        "Examine domain restrictions needed to get inverses",
+        "Define sin^-1 x (arcsin) as inverse of sin restricted to [-π/2,π/2]; find domain and range",
+        "Define cos^-1 x (arccos) as inverse of cos restricted to [0,π]; find domain and range",
+        "Define tan^-1 x (arctan) as inverse of tan restricted to (-π/2,π/2); find domain and range",
+        "Evaluate, simplify and prove results using the definitions"
+       ]
+      },
+      {
+       "name": "Graphs of inverse trigonometric functions",
+       "points": [
+        "Graph sin^-1 x by reflecting restricted sin in y=x",
+        "Graph cos^-1 x by reflecting restricted cos in y=x",
+        "Graph tan^-1 x by reflecting restricted tan in y=x",
+        "Classify sin^-1, cos^-1, tan^-1 as odd, even or neither",
+        "Examine and prove sin^-1(-x)=-sin^-1 x, cos^-1(-x)=π-cos^-1 x, tan^-1(-x)=-tan^-1 x, cos^-1 x+sin^-1 x=π/2",
+        "Use these properties to solve problems, simplify and prove",
+        "Graph sin(sin^-1 x), cos(cos^-1 x), tan(tan^-1 x) using domain and range",
+        "Find x-values where sin(sin^-1 x)=x etc. hold and apply",
+        "Graph sin^-1(sin x), cos^-1(cos x), tan^-1(tan x) using domain and range",
+        "Find x-values where sin^-1(sin x)=x etc. hold and apply",
+        "Explore reflections, translations, dilations of inverse trig functions with apps",
+        "Apply transformation principles to inverse trig functions: rule, graph, domain, range, intercepts and asymptotes"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Further calculus skills",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-12-04"
+     ],
+     "groups": [
+      {
+       "name": "Further derivatives of functions",
+       "points": [
+        "Find dy/dx for parametric functions using the chain rule (dy/dx=(dy/dt)/(dx/dt))",
+        "Solve problems involving derivatives of parametric functions",
+        "Verify via chain rule that (f^-1)'(x)=1/f'(f^-1(x))",
+        "Solve problems involving derivatives of inverse functions",
+        "Examine proofs of derivatives of sin^-1 x, cos^-1 x, tan^-1 x",
+        "Show d/dx sin^-1 f(x)=f'/√(1-f^2), d/dx cos^-1 f(x)=-f'/√(1-f^2), d/dx tan^-1 f(x)=f'/(1+f^2) and apply",
+        "Apply product, quotient, chain rules to combos of Advanced-scope functions and inverse trig functions"
+       ]
+      },
+      {
+       "name": "Techniques of integration",
+       "points": [
+        "Integrate 1/√(a^2-x^2) and a/(a^2+x^2) (indefinite and definite)",
+        "Use integration by substitution (definite and indefinite) with a given substitution, either expressed as function of x or x as subject",
+        "Prove and use sin^2 nx=½(1-cos2nx) and cos^2 nx=½(1+cos2nx) to integrate sin^2 nx and cos^2 nx"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Further applications of calculus",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-12-05"
+     ],
+     "groups": [
+      {
+       "name": "Multiplicity of zeroes of polynomial functions",
+       "points": [
+        "Use the product rule to prove a zero of multiplicity m>1 of P is a zero of multiplicity m-1 of P'",
+        "Prove behaviour at a zero of multiplicity m: m=1 crosses axis; m even (>1) tangent without crossing; m odd (>1) horizontal inflection",
+        "Graph factored-form polynomials with turning points, inflections and end behaviour, verified with apps"
+       ]
+      },
+      {
+       "name": "Further rates of change",
+       "points": [
+        "Develop models where a rate can be expressed via a composition of functions (chain rule)",
+        "Solve related rates problems using the chain rule for area, surface area or volume formulas given",
+        "Examine situations where rate of change is proportional to Q-P",
+        "Explain dQ/dt=k(Q-P)",
+        "Verify Q=P+Ae^(kt) satisfies it; Q=P when A=0",
+        "Graph Q=P+Ae^(kt) for k>0/k<0 and A>0/A<0, with asymptotes",
+        "Model with dQ/dt=k(Q-P) where a limiting value exists, incl. Newton's Law of Cooling and ecosystem carrying capacity"
+       ]
+      },
+      {
+       "name": "Areas between curves and volumes of solids of revolution",
+       "points": [
+        "Find areas between curves in real-life and abstract contexts",
+        "Examine solids of revolution formed by rotating a function arc about the x- or y-axis",
+        "Calculate volumes of solids of revolution about the x- or y-axis",
+        "Calculate volumes when the region between two curves is rotated about the x- or y-axis"
+       ]
+      },
+      {
+       "name": "Differential equations",
+       "points": [
+        "Define a differential equation and its order",
+        "A first-order DE's solutions are functions; infinitely many in general",
+        "Recognise solutions graphically via slope fields, useful when no closed form is easy",
+        "Unique solution given initial conditions (initial value problem)",
+        "Graph solutions given a slope field and pick the solution through initial conditions",
+        "Explore practical slope field problems and justify conclusions",
+        "Form slope fields using graphing apps",
+        "Recognise features of slope fields matching DEs and vice versa",
+        "Solve dy/dx=f(x)",
+        "Solve dy/dx=g(y), with y as subject where possible",
+        "Solve exponential growth/decay DEs dQ/dt=kQ and dQ/dt=k(Q-P)",
+        "Solve dy/dx=f(x)g(y) by separation of variables",
+        "Graph DE solutions with apps; effect of constant of integration and initial conditions",
+        "Solve dP/dt=kP(1-P/C) using partial fractions to get the logistic function",
+        "Model and solve DEs in chemistry, biology and economics"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "The binomial distribution and sampling distribution of the mean",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME1-12-06"
+     ],
+     "groups": [
+      {
+       "name": "Bernoulli distributions",
+       "points": [
+        "Define Bernoulli trial: two-outcome model (success/failure)",
+        "Model with X=1 (prob p) and X=0 (prob q=1-p)",
+        "Define Bernoulli distribution as the distribution of a Bernoulli random variable",
+        "Establish E(X)=p and Var(X)=p(1-p)",
+        "Identify contexts suitable for Bernoulli modelling",
+        "Solve practical Bernoulli problems"
+       ]
+      },
+      {
+       "name": "Binomial distributions",
+       "points": [
+        "Define binomial random variable: number of successes in n independent identical Bernoulli trials (fixed n)",
+        "Identify contexts suited to binomial modelling",
+        "Define binomial experiment",
+        "Use notation X~Bin(n,p)",
+        "Recognise nCr counts ways of r successes in n trials",
+        "Use P(X=r)=nCr p^r (1-p)^(n-r)",
+        "Compute expected frequency n×P(X=r)",
+        "Use E(X)=np and Var(X)=np(1-p)",
+        "Solve practical binomial problems with/without online computational tools (no normal approximation to binomial)"
+       ]
+      },
+      {
+       "name": "Sampling distribution of the mean and the central limit theorem",
+       "points": [
+        "Define population and sample",
+        "A sample statistic approximates well if sample is random and large enough (typically n≥30)",
+        "Population distribution and parameters are generally unknown",
+        "A large random sample's distribution tends to resemble the population's",
+        "Define sample mean X̄=(1/n)ΣXi",
+        "Sample means vary between repeated samples of the same size",
+        "Define the sampling distribution of the mean for samples of size n",
+        "X̄ is a random variable estimating μ; uses in politics, finance, agriculture, biology",
+        "State the central limit theorem: for n≥30, X̄ is approximately N(μ, σ^2/n)",
+        "Recognise CLT applies to non-normal populations",
+        "Use E(X̄)=μ and Var(X̄)=σ^2/n",
+        "Examine effect of sample size on variance of sample means with digital tools",
+        "Apply the CLT to estimate probability that sample mean lies within given bounds"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ME2",
+   "name": "Mathematics Extension 2 11-12 (2024)",
+   "outcomes": [
+    {
+     "code": "MAO-WM-01",
+     "summary": "Working mathematically (as for Advanced)"
+    },
+    {
+     "code": "ME2-12-01",
+     "summary": "Selects and applies the language, notation and methods of proof to prove results"
+    },
+    {
+     "code": "ME2-12-02",
+     "summary": "Uses vectors to model lines and curves, solve problems, and prove results involving geometry and coordinate geometry"
+    },
+    {
+     "code": "ME2-12-03",
+     "summary": "Uses algebraic and geometric representations of complex numbers to prove results and model and solve problems"
+    },
+    {
+     "code": "ME2-12-04",
+     "summary": "Selects and uses techniques of integration to solve problems"
+    },
+    {
+     "code": "ME2-12-05",
+     "summary": "Uses mechanics to model and solve practical problems"
+    }
+   ],
+   "exam": {
+    "marks": 100,
+    "timeMinutes": 180,
+    "readingMinutes": 10,
+    "sections": [
+     {
+      "name": "Section I",
+      "marks": 10,
+      "format": "Objective-response (multiple choice) questions"
+     },
+     {
+      "name": "Section II",
+      "marks": 90,
+      "format": "Written-response questions, may contain parts; 37 to 42 items in the paper overall; at least two items worth 4 or 5 marks"
+     }
+    ],
+    "source": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-extension-2-11-12-2024/assessment/hsc-examinations",
+    "notes": "As stated on NESA page (note ME1 paper is separate: 70 marks / 2 hours). Advanced and ME1 are assumed knowledge. Students also sit the ME1 paper. Reference sheet provided; NESA-approved calculators allowed."
+   },
+   "focusAreas": [
+    {
+     "year": 12,
+     "name": "The nature of proof",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME2-12-01"
+     ],
+     "groups": [
+      {
+       "name": "The language and notation of proof",
+       "points": [
+        "Use the formal vocabulary of proof/logic (e.g. statement, implication, converse, contrapositive, equivalence, negation, quantifier, contradiction) [some terms are glossary-linked on the page]",
+        "Define a statement/proposition as a sentence that is true or false but not both",
+        "Use P∧Q (and) and P∨Q (or)",
+        "Use negation ¬P (~P)",
+        "Define implication P⇒Q ('if P then Q')",
+        "Use quantifiers ∀ (for all) and ∃ (there exists) in statements",
+        "Negate statements: ¬¬P=P; ¬(P⇒Q)=P∧¬Q; ¬(P∧Q)=¬P∨¬Q; ¬(P∨Q)=¬P∧¬Q; and P⇒Q is equivalent to ¬P∨Q",
+        "Define the converse (Q⇒P)",
+        "Recognise the converse of a true implication may or may not be true",
+        "Define equivalence P⇔Q (P iff Q) as both P⇒Q and Q⇒P",
+        "Define the contrapositive ¬Q⇒¬P",
+        "Recognise an implication is equivalent to its contrapositive and use it to prove results"
+       ]
+      },
+      {
+       "name": "Illustrations of proofs",
+       "points": [
+        "Use proof by contradiction [likely wording; term glossary-linked] to prove statements",
+        "Use examples and counterexamples to test statements",
+        "Prove results involving number properties (e.g. integers, divisibility, rationality) [glossary-linked term, details not shown]"
+       ]
+      },
+      {
+       "name": "Proof of inequalities",
+       "points": [
+        "Prove inequalities from the definition a>b iff a-b>0",
+        "Prove inequalities using non-negativity of squares, e.g. (a±b)^2≥0",
+        "Prove and use order properties: a>b ⇒ a±c>b±c; a>b>0 ⇒ 1/b>1/a>0 (and converse); a>b ⇒ a^2>b^2 (as stated, with converse); transitivity; adding inequalities; multiplying by positive c preserves, by negative c reverses",
+        "Prove and use the triangle inequality |a+b|≤|a|+|b| and interpret geometrically",
+        "Establish and use AM-GM for two non-negative numbers: (a+b)/2≥√(ab)",
+        "Prove inequalities using previously known/proven inequalities",
+        "Prove inequalities involving geometry",
+        "Prove results using the squeeze theorem",
+        "Prove inequalities using graphical or calculus techniques or a combination"
+       ]
+      },
+      {
+       "name": "Further proof by mathematical induction",
+       "points": [
+        "Prove trigonometric, logarithmic, exponential, algebraic or other identities (including [glossary-linked, e.g. De Moivre-type]) by induction",
+        "Prove inequality/divisibility-type results by induction [glossary-linked term; page says 'prove [G] results using mathematical induction']",
+        "Prove results in calculus by induction (e.g. derivative/integral formulas)",
+        "Explain a recursive formula (recurrence relation) defining each term of a sequence from a preceding term",
+        "Prove results involving first-order recursive formulas by induction",
+        "Prove geometric results by induction"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Further work with vectors",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME2-12-02"
+     ],
+     "groups": [
+      {
+       "name": "Vector equations of lines and curves",
+       "points": [
+        "Define a direction vector of a line; PQ→ is a direction vector for the line through P and Q (2D and 3D)",
+        "Relate gradient m of a 2D line to its direction vector",
+        "Use r=a+λb as the vector equation of a line in 2D and 3D",
+        "Use r=p+λ(q-p), equivalently r=λq+(1-λ)p, for the line through P and Q; relate λ to position along the line",
+        "Convert between y=mx+c form and vector form in 2D",
+        "Determine when two lines in vector form are parallel (2D and 3D)",
+        "Test whether a point lies on a vector line",
+        "Test whether three points are collinear using vectors (2D and 3D)",
+        "Find the intersection of two non-parallel vector lines in 2D",
+        "Decide whether two distinct 3D lines intersect, find λ1 or λ2 and the point of intersection",
+        "Define skew lines in 3D and test for skewness using vectors",
+        "Recognise parametric curves in 2D/3D as vector equations r=(x(t),y(t)) or (x(t),y(t),z(t))",
+        "Identify curves given as vector equations using graphing apps",
+        "Identify the vector equation of a curve from its Cartesian equation (glossary-linked term)",
+        "Recognise r=r cosθ i + r sinθ j and |r|=r as a circle radius r at the origin",
+        "Recognise r=(r cosθ+x_C)i+(r sinθ+y_C)j and |r-c|=r as a circle with centre C",
+        "Recognise |r-c|=r as a sphere in 3D with centre C",
+        "Use circle and sphere equations to solve problems",
+        "Find the Cartesian equation of a 2D curve from its vector equation and graph it (within syllabus scope)"
+       ]
+      },
+      {
+       "name": "Vectors and geometry",
+       "points": [
+        "Use dot product properties: commutative, distributive over addition, compatible with scalar multiplication",
+        "Use i·i=j·j=k·k=1 and i·j=j·k=k·i=0",
+        "Prove and use the Cauchy-Schwarz inequality |a·b|≤|a||b|",
+        "Define medians, altitudes, angle bisectors and perpendicular bisectors of a triangle and express them using vectors",
+        "Solve problems and prove geometric results in 2D and 3D with vectors"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Introduction to complex numbers",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME2-12-03"
+     ],
+     "groups": [
+      {
+       "name": "Arithmetic of complex numbers",
+       "points": [
+        "Define i by i^2=-1",
+        "Solve x^2+k=0 for k>0 using i",
+        "Define C as numbers a+ib with a, b real",
+        "Express roots of ax^2+bx+c=0 with real coefficients and Δ<0 using complex numbers",
+        "Define real part Re(z) and imaginary part Im(z)",
+        "Classify numbers into N, Z, Q, R, C (each extends the previous)",
+        "Equality: z1=z2 iff real parts and imaginary parts are equal",
+        "Add, subtract, multiply complex numbers (with/without digital tools)",
+        "Define conjugate z̄=a-ib and use it",
+        "Define modulus |z|=√(z z̄)=√(a^2+b^2)",
+        "Establish Re z=(z+z̄)/2, Im z=(z-z̄)/(2i), 1/z=z̄/|z|^2 (z≠0) and use them",
+        "Divide complex numbers, giving the result as a+ib",
+        "Find the two square roots of a+ib"
+       ]
+      },
+      {
+       "name": "Geometric representation of complex numbers",
+       "points": [
+        "Plot z=a+ib on the complex (Argand) plane",
+        "Define arg(z)=θ with sinθ=b/|z|, cosθ=a/|z|; multiple values differing by 2π",
+        "Define principal argument Arg(z) in (-π, π]",
+        "Define polar (modulus-argument) form z=r(cosθ+i sinθ) and represent on the plane",
+        "Use multiplication, division and powers in polar form and interpret geometrically",
+        "Convert between Cartesian and polar form and solve problems",
+        "Prove and use |z1z2|=|z1||z2|, |z1/z2|=|z1|/|z2|, |z^n|=|z|^n (integer n)",
+        "Prove and use arg(z1z2)=arg z1+arg z2, arg(z1/z2)=arg z1-arg z2, arg(z^n)=n arg z",
+        "Prove and use conjugate identities: conj(z1+z2)=z̄1+z̄2, conj(z1z2)=z̄1z̄2",
+        "Prove and use the triangle inequality |z1+z2|≤|z1|+|z2|"
+       ]
+      },
+      {
+       "name": "Solving equations with complex numbers",
+       "points": [
+        "Solve quadratics ax^2+bx+c=0 with complex coefficients",
+        "Roots of real-coefficient quadratics are conjugate pairs; use this to solve problems",
+        "Prove the complex conjugate root theorem for real-coefficient polynomials",
+        "Solve problems involving conjugate roots of real-coefficient polynomial equations"
+       ]
+      },
+      {
+       "name": "Powers and roots of complex numbers",
+       "points": [
+        "Prove de Moivre's theorem (cosθ+i sinθ)^n=cos nθ+i sin nθ for positive integers by induction",
+        "Prove it for negative integers n",
+        "Use it to find any integer power of a complex number",
+        "Use it to derive trigonometric identities",
+        "Find nth roots of ±1 in polar form and locate them on the unit circle",
+        "Illustrate the geometric relationship among nth roots of ±1",
+        "Find nth roots of complex numbers and locate them on the plane",
+        "Represent a complex number as a vector (magnitude from modulus, direction from argument)",
+        "Use addition and subtraction of complex numbers as vectors on the plane",
+        "Use the geometric interpretation of multiplication (rotation and dilation/scaling) on the plane",
+        "Prove geometric results using complex numbers as vectors",
+        "Solve problems and prove results using nth roots of complex numbers"
+       ]
+      },
+      {
+       "name": "Describing lines, curves and regions",
+       "points": [
+        "Graph Re z=c and Im z=k",
+        "Graph |z-z1|=|z-z2| (perpendicular bisector) and describe it geometrically",
+        "Graph circles |z|=r and |z-z1|=r",
+        "Graph rays arg(z)=θ and arg(z-z1)=θ",
+        "Graph regions defined by lines, rays and circles, describing curves/regions geometrically and using circle geometry theorems where needed"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Further integration",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME2-12-04"
+     ],
+     "groups": [
+      {
+       "name": "Trigonometric integrals and identities",
+       "points": [
+        "Derive product-to-sum identities: cosAcosB=½[cos(A-B)+cos(A+B)], sinAsinB=½[cos(A-B)-cos(A+B)], sinAcosB=½[sin(A+B)+sin(A-B)], cosAsinB=½[sin(A+B)-sin(A-B)]",
+        "Use them to solve problems and prove results",
+        "Solve trig equations using product-to-sum formulas over restricted domains",
+        "Integrate sin mx cos nx, sin mx sin nx, cos mx cos nx using these identities",
+        "Derive the t-formulas sinA=2t/(1+t^2), cosA=(1-t^2)/(1+t^2), tanA=2t/(1-t^2) with t=tan(A/2) and use them to solve trig equations on restricted domains"
+       ]
+      },
+      {
+       "name": "Integration techniques",
+       "points": [
+        "Find indefinite and evaluate definite integrals by substitution, with the substitution given or not given",
+        "Decompose rational functions into partial fractions: denominators with distinct linear factors, distinct irreducible quadratic factors, and repeated (perfect-square) factors",
+        "Integrate such rational functions via partial fractions",
+        "Integrate rational functions by completing the square in a quadratic denominator",
+        "Integrate rational functions where numerator degree is at least denominator degree (division first)",
+        "Integrate by algebraic manipulation of the integrand into a suitable form",
+        "Derive the integration by parts method (from the product rule)",
+        "Find indefinite/definite integrals by parts, including repeated applications",
+        "Derive and use reduction formulas involving integration by parts",
+        "Solve theoretical problems involving multiple integration techniques",
+        "Solve practical problems involving multiple integration techniques"
+       ]
+      }
+     ]
+    },
+    {
+     "year": 12,
+     "name": "Applications of calculus to mechanics",
+     "outcomes": [
+      "MAO-WM-01",
+      "ME2-12-05"
+     ],
+     "groups": [
+      {
+       "name": "Forces and further motion in a straight line",
+       "points": [
+        "Derive expressions for acceleration: dv/dt (v as function of t), and v dv/dx = d/dx(½v^2) (v as function of x)",
+        "Solve problems with velocity and acceleration expressed in terms of displacement, and acceleration in terms of velocity",
+        "Examine Newton's three laws including inertia/mass, acceleration, action and reaction under constant and non-constant force",
+        "Use F=mẍ to find acceleration",
+        "Treat forces as vectors: resolve concurrent forces into perpendicular components and use vector projections to find how much of a force acts in a direction (2D and 3D)"
+       ]
+      },
+      {
+       "name": "Simple harmonic motion",
+       "points": [
+        "Define SHM as ẍ=-n^2(x-c), acceleration proportional to and opposing displacement from centre c",
+        "Recognise F(x) as a restoring force toward the centre causing oscillation",
+        "Verify x=A sin(nt+α)+c is a solution, equivalently x=A cos(nt+β)+c or x=C sin nt + D cos nt + c",
+        "Describe SHM via displacement, velocity, acceleration, force, period and amplitude (glossary-linked terms)",
+        "Prove motion is SHM by deriving ẍ=-n^2(x-c) from given acceleration, velocity or displacement",
+        "Graph x, ẋ, ẍ against t for x=A cos(nt+α)+c or A sin(nt+α)+c",
+        "Determine SHM equations given a graph/equation of acceleration, velocity or displacement in terms of time",
+        "Derive v^2=n^2[A^2-(x-c)^2]",
+        "Find x(t) and v(t) for given ẍ=-n^2(x-c) and initial conditions",
+        "Model and solve SHM problems using formulas and graphs (including period T=2π/n)"
+       ]
+      },
+      {
+       "name": "Modelling motion without resistance",
+       "points": [
+        "Derive equations of motion for straight-line motion without resistance with constant and variable acceleration and solve problems",
+        "Analyse motion on a smooth inclined plane by resolving forces",
+        "Solve problems with a single smooth pulley and a smooth inclined plane, with a body hanging vertically or on a smooth horizontal/inclined plane"
+       ]
+      },
+      {
+       "name": "Rectilinear resisted motion",
+       "points": [
+        "From ΣF=mẍ derive acceleration for straight-line motion where the only external force is a resistance opposing motion with magnitude proportional to a power of speed",
+        "Derive v as a function of t for such motion",
+        "Derive v as a function of x",
+        "Derive x as a function of t",
+        "Solve resisted straight-line problems (excluding pulley systems)"
+       ]
+      },
+      {
+       "name": "Vertical resisted motion",
+       "points": [
+        "Derive acceleration for vertical motion in a resistive medium under constant gravity with resistance proportional to speed or speed squared",
+        "Derive velocity as function of time and of displacement for this motion",
+        "Derive displacement as function of time",
+        "Define terminal velocity (constant velocity when resistance balances gravity)",
+        "Determine terminal velocity from the equation of motion for linear or quadratic resistance",
+        "Solve vertical resisted problems: maximum height and time to reach it for upward projection, time to return to starting level, terminal velocity"
+       ]
+      },
+      {
+       "name": "Projectiles and resisted motion",
+       "points": [
+        "Contrast the path of a projectile under gravity with negligible resistance and one subject to resistance proportional to speed",
+        "Establish and use acceleration equations for a projectile launched at an angle to the horizontal under gravity with resistance proportional to speed, to solve problems"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "All content pages were fetched directly as HTML from curriculum.nsw.edu.au and parsed to text; maths formulas were reconstructed from flattened text and may have small notation differences from the official syllabus. Paraphrased, not verbatim.",
+  "Glossary-linked terms rendered as 'Loading' in the fetched HTML (e.g. 'domain', 'cosine rule' ambiguous case names, 'mode', 'proof by contradiction' etc.) were inferred from context; affected points are marked '[glossary-linked ...]' in ME2 'nature of proof' and a few others. Treat those as lower confidence.",
+  "Focus-area counts: MA Y11 7, MA Y12 7, ME1 Y11 5, ME1 Y12 6, ME2 Y12 5 (all fetched). Focus-area ids: MA11 fa3d488ed2 fa0b724fc5 faa07be39c fa6bc41678 fa576d8dce fae9d6fbd3 fa829162c5; MA12 fa3b2bda67 fa8db67617 fa4d003480 fa41f9f88f fa383c9104 fa4579cc54 fa4572a048; ME1-11 fafd6dbe16 fa788a073e fa858a6f68 fa40471150 fa00679960; ME1-12 fa0cde2f55 fa682e9b47 fa8f1cef28 fab9c2c5a7 faed7f98f9 fab1724c5e; ME2 fa9ab552db(vectors) fa0be3067b(complex) fa812ef8f0(integration) fa86b7acff(mechanics) faabcfa8e0(proof).",
+  "Exam specifications are from NESA's curriculum.nsw.edu.au '/assessment/hsc-examinations' pages for each 2024 syllabus. They say ME2 is a 100-mark, 3 hour paper (ME1 is 70 marks, 2 hours). No 2027 sample paper/specification document beyond these pages was checked.",
+  "Assessment pages (performance band descriptions) were fetched but not summarised in the JSON. School-based assessment weightings were not captured.",
+  "Implementation: teaching of new syllabuses starts for Year 12 in Term 4 2026; first HSC 2027.",
+  "Within each focus area page, 'outcomes' lists those shown on that page; MAO-WM-01 applies to all."
+ ]
+}
