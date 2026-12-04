@@ -144,7 +144,7 @@ export function Library() {
             </label>
           </div>
           <button className="primary" disabled={!aiAvailable() || !!busy} onClick={write}>
-            ✨ Write questions
+            Write questions
           </button>
         </div>
       </div>

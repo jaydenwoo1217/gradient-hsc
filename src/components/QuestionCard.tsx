@@ -10,6 +10,12 @@ import { AnswerField } from './AnswerField'
 import { InkCanvas, type InkHandle } from './InkCanvas'
 import { Tex } from './Tex'
 import { Tutor } from './Tutor'
+import { Icon } from './Icon'
+import { recogniseLine, type Progress } from '../lib/ocr'
+import { checkWorking } from '../lib/stepcheck'
+
+type ReadLine = { latex: string; y0: number; y1: number }
+type ReadState = { status: 'idle' | 'loading' | 'reading' | 'done'; pct?: number; lines: ReadLine[] }
 
 type Props = {
   q: Question
@@ -36,6 +42,9 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
   const [score, setScore] = useState<number | null>(null)
   const [tutorOpen, setTutorOpen] = useState(false)
   const [delta, setDelta] = useState<{ before: number; after: number } | null>(null)
+  const [read, setRead] = useState<ReadState>({ status: 'idle', lines: [] })
+  const [editing, setEditing] = useState<number | null>(null)
+  const [solStep, setSolStep] = useState(0)
   const ink = useRef<InkHandle>(null)
   const t0 = useRef(Date.now())
   const recorded = useRef(false)
@@ -51,6 +60,9 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
     setErr('')
     setScore(null)
     setDelta(null)
+    setRead({ status: 'idle', lines: [] })
+    setEditing(null)
+    setSolStep(0)
     t0.current = Date.now()
     recorded.current = false
     ink.current?.clear()
@@ -75,7 +87,7 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
     setScore(s)
     if (recorded.current) return
     recorded.current = true
-    const penalty = showSol ? 0 : Math.max(0.4, 1 - 0.15 * hints)
+    const penalty = showSol ? 0 : Math.max(0.3, 1 - 0.15 * hints - (q.solution.length ? (0.6 * solStep) / q.solution.length : 0))
     const before = mastery(getState(q.skill, store.get().skills))
     recordAttempt(q, s * penalty, mode, { ms: Date.now() - t0.current, error })
     const after = mastery(getState(q.skill, store.get().skills))
@@ -122,6 +134,48 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
     }
   }
 
+  // Free, on-device: read each handwritten line, then check every step against the one before
+  const report = useMemo(() => (read.lines.length ? checkWorking(read.lines.map((l) => l.latex), q.fields) : null), [read.lines, q.fields])
+  const readWorking = async () => {
+    const lines = ink.current?.exportLines() ?? []
+    if (!lines.length) {
+      setErr('Write your working first, one step per line.')
+      return
+    }
+    setErr('')
+    setMark(null)
+    const onP: Progress = (p) => setRead((r) => ({ ...r, status: p.stage === 'download' ? 'loading' : 'reading', pct: p.total ? p.loaded / p.total : undefined }))
+    setRead({ status: 'reading', lines: [] })
+    try {
+      const out: ReadLine[] = []
+      for (const l of lines) {
+        const latex = await recogniseLine(l.canvas, onP)
+        setRead((r) => ({ ...r, status: 'reading' }))
+        out.push({ latex, y0: l.y0, y1: l.y1 })
+      }
+      const rep = checkWorking(out.map((l) => l.latex), q.fields)
+      // Put the final answer into the answer box so Check marks it exactly
+      const gf = q.fields.findIndex((f) => f.kind !== 'proof' && f.kind !== 'text' && f.kind !== 'mcq')
+      if (rep.final && gf >= 0 && !inputs[gf]?.trim()) setField(gf, rep.final)
+      setRead({ status: 'done', lines: out })
+    } catch (e) {
+      setRead({ status: 'idle', lines: [] })
+      setErr((e as Error).message)
+    }
+  }
+  const editLine = (i: number, latex: string) => setRead((r) => ({ ...r, lines: r.lines.map((l, j) => (j === i ? { ...l, latex } : l)) }))
+  const localNotes =
+    report && !mark
+      ? report.lines
+          .map((l, i) => ({ l, r: read.lines[i] }))
+          .filter(({ l }) => l.verdict === 'ok' || l.verdict === 'error' || l.verdict === 'unread')
+          .map(({ l, r }) => ({
+            y: (r.y0 + r.y1) / 2,
+            verdict: (l.verdict === 'unread' ? 'unclear' : l.verdict) as 'ok' | 'error' | 'unclear',
+            comment: l.verdict === 'error' ? 'Check this step' : l.verdict === 'unread' ? 'Unclear' : ' ',
+          }))
+      : null
+
   const done = score !== null
   const pct = (x: number) => `${Math.round(x * 100)}%`
 
@@ -139,16 +193,59 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
       {q.image && <img className="qimg" src={q.image} alt="question diagram" />}
 
       <div className="mode-toggle">
-        <button className={input === 'type' ? 'on' : ''} onClick={() => setInputMode('type')}>⌨️ Type</button>
-        <button className={input === 'write' ? 'on' : ''} onClick={() => setInputMode('write')}>✍️ Write</button>
+        <button className={input === 'type' ? 'on' : ''} onClick={() => setInputMode('type')}><Icon name="keyboard" /> Type</button>
+        <button className={input === 'write' ? 'on' : ''} onClick={() => setInputMode('write')}><Icon name="pen" /> Write</button>
       </div>
 
       {input === 'write' && (
         <InkCanvas
           ref={ink}
-          notes={mark?.lines.map((l) => ({ y: l.y, verdict: l.verdict, comment: l.comment }))}
-          noteBox={noteBox}
+          notes={localNotes ?? mark?.lines.map((l) => ({ y: l.y, verdict: l.verdict, comment: l.comment }))}
+          noteBox={localNotes ? { y: 0, h: 1 } : noteBox}
         />
+      )}
+
+      {input === 'write' && !examMode && read.status !== 'idle' && (
+        <div className="readout">
+          {read.status === 'loading' && (
+            <div className="readout-progress">
+              <span>Downloading the handwriting model (one time, about 120 MB). After this it works offline.</span>
+              <div className="bar"><div style={{ width: `${Math.round((read.pct ?? 0) * 100)}%` }} /></div>
+            </div>
+          )}
+          {read.status === 'reading' && <div className="muted">Reading your working…</div>}
+          {read.status === 'done' && report && (
+            <>
+              <div className="readout-head">
+                <strong>Step check</strong>
+                <span className="muted small">
+                  {report.firstError >= 0
+                    ? `First slip on line ${report.firstError + 1}.`
+                    : report.lines.some((l) => l.verdict === 'ok')
+                      ? 'Every step we could check follows on.'
+                      : 'Tap a line to fix how it was read.'}
+                  {report.finalOk === true && ' Final answer is right.'}
+                  {report.finalOk === false && ' Final answer doesn’t match.'}
+                </span>
+              </div>
+              <ol className="readlines">
+                {report.lines.map((l, i) => (
+                  <li key={i} className={l.verdict}>
+                    <span className="rl-mark">{l.verdict === 'ok' ? '✓' : l.verdict === 'error' ? '✗' : l.verdict === 'unread' ? '?' : '·'}</span>
+                    {editing === i ? (
+                      <input autoFocus className="rl-edit" value={read.lines[i].latex} onChange={(e) => editLine(i, e.target.value)} onBlur={() => setEditing(null)} onKeyDown={(e) => e.key === 'Enter' && setEditing(null)} />
+                    ) : (
+                      <button className="rl-tex" title="Tap to fix how this line was read" onClick={() => setEditing(i)}>
+                        <Tex src={`$${l.latex || '\\text{(blank)}'}$`} block={false} />
+                      </button>
+                    )}
+                    {l.verdict === 'error' && <span className="rl-note">doesn’t follow from the line above</span>}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </div>
       )}
 
       <div className="fields">
@@ -173,9 +270,14 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
             {examMode ? (input === 'write' ? 'Save working' : 'Save answer') : 'Check'}
           </button>
         )}
+        {!done && !examMode && input === 'write' && (
+          <button onClick={readWorking} disabled={read.status === 'loading' || read.status === 'reading'}>
+            <Icon name="lines" /> {read.status === 'loading' || read.status === 'reading' ? 'Reading…' : read.status === 'done' ? 'Re-check working' : 'Check my working'}
+          </button>
+        )}
         {!done && !examMode && aiAvailable() && (
           <button className={onlyProof ? 'primary' : ''} onClick={aiMark} disabled={marking}>
-            {marking ? 'Marking…' : input === 'write' ? '✨ Mark my working' : '✨ Mark with AI'}
+            {marking ? 'Marking…' : 'Mark with Claude'}
           </button>
         )}
         {!done && !examMode && onlyProof && !aiAvailable() && (
@@ -187,13 +289,18 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
           </>
         )}
         {!examMode && q.hints && hints < q.hints.length && !done && (
-          <button onClick={() => setHints((h) => h + 1)}>💡 Hint {q.hints.length > 1 ? `${hints + 1}/${q.hints.length}` : ''}</button>
+          <button onClick={() => setHints((h) => h + 1)}><Icon name="bulb" /> Hint {q.hints.length > 1 ? `${hints + 1}/${q.hints.length}` : ''}</button>
+        )}
+        {!examMode && !showSol && !done && solStep < q.solution.length && (
+          <button onClick={() => setSolStep((n) => n + 1)} title="Reveal the worked solution one step at a time">
+            <Icon name="steps" /> {solStep ? `Next step ${solStep + 1}/${q.solution.length}` : 'Next step'}
+          </button>
         )}
         {!examMode && (
           <button onClick={() => setShowSol((s) => !s)}>{showSol ? 'Hide solution' : 'Solution'}</button>
         )}
-        {!examMode && (
-          <button onClick={() => setTutorOpen((t) => !t)}>🧑‍🏫 Tutor</button>
+        {!examMode && aiAvailable() && (
+          <button onClick={() => setTutorOpen((t) => !t)}>Tutor</button>
         )}
         <span className="grow" />
         {(done || examMode) && onNext && (
@@ -211,7 +318,7 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
       {hints > 0 && !examMode && (
         <div className="hints">
           {q.hints!.slice(0, hints).map((h, i) => (
-            <Tex key={i} src={`💡 ${h}`} />
+            <Tex key={i} src={h} />
           ))}
         </div>
       )}
@@ -244,6 +351,15 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
               {mark.nextStep && <Tex src={`**Next:** ${mark.nextStep}`} />}
             </div>
           )}
+        </div>
+      )}
+
+      {!showSol && solStep > 0 && !(done && score! < 0.999) && !examMode && (
+        <div className="solution partial">
+          <div className="sol-title">Step by step</div>
+          {q.solution.slice(0, solStep).map((s, i) => (
+            <Tex key={i} src={s} />
+          ))}
         </div>
       )}
 

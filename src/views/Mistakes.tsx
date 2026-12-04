@@ -39,7 +39,7 @@ export function Mistakes() {
       <label className="check">
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show cleared mistakes too
       </label>
-      {!list.length && <div className="card center muted">No mistakes to review. 🎉</div>}
+      {!list.length && <div className="card center muted">No mistakes to review.</div>}
       <div className="card list">
         {list.map((m) => (
           <div key={m.qid + m.t} className={`row static ${m.resolved ? 'faded' : ''}`}>

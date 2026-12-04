@@ -19,6 +19,10 @@ export type Profile = {
   goal: number // target exam %
   onboarded: boolean
 }
+export type PaperLog = { score?: number; outOf?: number; t: number; note?: string }
+export type PackItem = { id: string; title: string; folder?: string; course: 'MA' | 'ME1' | 'ME2' | 'ALL'; kind: string; url: string; modified?: string }
+export type Pack = { name: string; created?: string; items: PackItem[] }
+export type RecallCard = { box: number; due: number; seen: number; right: number }
 export type Mistake = { qid: string; t: number; skill: string; note?: string; error?: string; resolved?: boolean }
 
 type State = {
@@ -27,14 +31,20 @@ type State = {
   skills: Record<string, SkillState>
   attempts: Attempt[]
   mistakes: Mistake[]
+  paperLog: Record<string, PaperLog>
+  packs: Pack[]
+  recall: Record<string, RecallCard>
 }
 
 const DEFAULTS: State = {
-  settings: { apiKey: '', model: 'claude-opus-5-5', baseURL: '', aiMix: 0.25, pencilOnly: false, theme: 'auto' },
+  settings: { apiKey: '', model: 'claude-opus-5-5', baseURL: '', aiMix: 0.25, pencilOnly: false, theme: 'dark' },
   profile: { name: '', course: 'ME1', examDate: '2027-10-20', goal: 90, onboarded: false },
   skills: {},
   attempts: [],
   mistakes: [],
+  paperLog: {},
+  packs: [],
+  recall: {},
 }
 
 const KEY = 'gradient.v1'
@@ -90,12 +100,15 @@ export const store = {
       skills: d.skills ?? {},
       attempts: d.attempts ?? [],
       mistakes: d.mistakes ?? [],
+      paperLog: d.paperLog ?? state.paperLog,
+      recall: d.recall ?? state.recall,
+      packs: d.packs ?? state.packs,
     }
     emit()
   },
   reset() {
     const settings = state.settings
-    state = { ...structuredClone(DEFAULTS), settings }
+    state = { ...structuredClone(DEFAULTS), settings, packs: state.packs }
     emit()
   },
 }

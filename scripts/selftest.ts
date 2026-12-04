@@ -8,7 +8,8 @@
 // Run: npm run selftest
 import { GENS } from '../src/gen/index'
 import { R } from '../src/lib/rng'
-import { checkField, math } from '../src/lib/check'
+import { checkField, math, sameExpr } from '../src/lib/check'
+import { CARDS } from '../src/data/recall'
 import type { Difficulty, Field } from '../src/lib/types'
 
 const SEEDS = Number(process.env.SEEDS ?? 80)
@@ -101,5 +102,30 @@ for (const g of GENS) {
   gFails = failures - before
   console.log(`${gFails ? '✗' : '✓'} ${g.id.padEnd(18)} (${g.skill})${gFails ? `  ${gFails} failures` : ''}`)
 }
+// ── Recall formula cards: every answer is checked against an independent form
+let cardFails = 0
+const before2 = failures
+const SC: Record<string, number> = { a: 1.7, b: 0.6, n: 2.3, c: 0.9, d: 1.3 }
+for (const c of CARDS) {
+  if (c.kind === 'self' || !c.value) continue
+  const f: Field = { kind: c.kind, value: c.value, vars: c.vars }
+  if (!checkField(f, c.value).ok) fail(`recall ${c.id}: own answer rejected`)
+  if (c.kind === 'num' && !Number.isFinite(math.evaluate(c.value))) fail(`recall ${c.id}: not a number`)
+  if (c.mode === 'eq' && c.verify && !sameExpr(c.value, c.verify, c.vars ?? ['x'], 'eq')) fail(`recall ${c.id}: ${c.value} != ${c.verify}`)
+  if (c.mode === 'deriv' || c.mode === 'int') {
+    const [F, f2] = c.mode === 'deriv' ? [c.verify!, c.value] : [c.value, c.verify!]
+    for (const x of [0.37, 0.81, 1.23]) {
+      const e = (s: string, xx: number) => math.evaluate(s, { ...SC, x: xx }) as number
+      const want = e(f2, x)
+      const got = (e(F, x + 1e-5) - e(F, x - 1e-5)) / 2e-5
+      if (!Number.isFinite(want) || Math.abs(want - got) > 1e-4 * Math.max(1, Math.abs(want))) {
+        fail(`recall ${c.id}: derivative check failed at x=${x} (${got} vs ${want})`)
+        break
+      }
+    }
+  }
+}
+cardFails = failures - before2
+console.log(`${cardFails ? '✗' : '✓'} recall cards       (${CARDS.length} cards, ${CARDS.filter((c) => c.kind !== 'self').length} auto-checked)`)
 console.log(`\n${GENS.length} generators, ${checks} questions built, ${failures} failures`)
 process.exit(failures ? 1 : 0)

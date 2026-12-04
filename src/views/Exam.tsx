@@ -5,6 +5,7 @@ import { COURSES, areaById, skillById, skillsForStudent } from '../data/syllabus
 import { randomQuestion, toMCQ } from '../gen'
 import { scoreQuestion } from '../lib/check'
 import { aiAvailable, markWork } from '../lib/ai'
+import { examFactor } from '../lib/analysis'
 import { recordAttempt } from '../lib/session'
 import { useStore } from '../lib/store'
 import { R, newSeed } from '../lib/rng'
@@ -22,10 +23,13 @@ function buildPaper(course: CourseId, frac: number, seed: number): Question[] {
   const r = new R(seed)
   const pool = skillsForStudent(course).filter((s) => hasGenerator(s.id))
   // Weight toward the course's own content (Ext papers examine Ext content most)
+  // Spread marks across topics the way recent HSC papers do (share of marks per focus area)
+  const perArea = new Map<string, number>()
+  for (const s of pool) perArea.set(s.area, (perArea.get(s.area) ?? 0) + 1)
   const weightOf = (id: string) => {
     const s = skillById.get(id)!
     const own = areaById.get(s.area)!.course === course ? 1 : 0.2
-    return (s.weight ?? 1) * own
+    return ((s.weight ?? 1) * own * examFactor(s.area)) / perArea.get(s.area)!
   }
   const pickSkill = (used: Map<string, number>) => {
     const ws = pool.map((s) => weightOf(s.id) / (1 + 2 * (used.get(s.id) ?? 0)))

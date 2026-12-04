@@ -6,17 +6,21 @@ Gradient is a free, open-source practice app for **NSW HSC Mathematics Advanced 
 
 ## What it does
 
-- **Adaptive practice.** An item-response model estimates your ability on every dot point. It picks the questions that will lift your predicted mark the most, at the difficulty where you learn fastest (about 70% success). Spaced repetition brings topics back before you forget them, and weak prerequisites are fixed first.
-- **Unlimited verified questions.** 87 question generators cover the syllabus at four difficulty levels, from D1 (routine) up to D4 (last-question style). Every generator is machine-checked: `npm run selftest` builds 27,840 questions and checks each one. Derivatives are verified numerically, integrals by Simpson's rule, antiderivatives by differentiating back, and wrong answers must be rejected.
-- **A smart answer checker.** Any algebraically equivalent answer is accepted: `2/(x+1)`, `2(x+1)^-1` and `\frac{2}{x+1}` all pass. It also understands "+C", sets of solutions and complex numbers. Rounding and unrationalised answers get flagged when an exact form is required.
-- **Handwriting and AI marking.** Write your working with an Apple Pencil (with palm rejection, pressure, an eraser and undo). Claude marks the whole solution like an HSC marker and pins a comment to each line where something went wrong.
-- **An AI tutor** that guides you through a problem with hints instead of just giving the answer. You can attach your handwriting or a photo.
-- **Mock exams** in HSC format: Section I multiple choice, then Section II, which gets harder as you go. The exam is timed and gives a report by topic at the end.
-- **A predicted HSC mark** with a confidence range for each course.
-- **A syllabus map** showing every focus area and dot point, coloured by your mastery.
-- **Your own paper library.** Import trial papers you have (PDF or photos). Claude splits each one into tagged questions with worked solutions, and they stay **on your device only**.
-- **A mistake log** with "redo" and "try a similar question" buttons. It also tracks your error patterns (for example, algebra slips compared with method errors).
-- **Shareable questions.** Every generated question has a link that recreates exactly the same question for a friend.
+Everything below is **free, needs no account and no API key**, and works offline once loaded.
+
+- **Adaptive practice.** An item-response model estimates your ability on every dot point. It picks the questions that will lift your predicted mark the most, weighted by how many marks each topic actually gets in the HSC, at the difficulty where you learn fastest (about 70% success). Spaced repetition brings topics back before you forget them.
+- **Unlimited verified questions.** 87 generators cover the syllabus at four levels, D1 (routine) to D4 (last-question style). `npm run selftest` builds 27,840 questions and machine-checks every answer.
+- **Handwriting with a line-by-line check.** Write your working with an Apple Pencil, then tap *Check my working*. An on-device recogniser ([pix2text-mfr](https://huggingface.co/breezedeus/pix2text-mfr), MIT) reads each line, and the checker marks every step against the one above it: equal expressions, equivalent equations, valid derivatives and integrals. It shows the first line where the working breaks. It is a one-time 120 MB download, then nothing leaves your device.
+- **A smart answer checker.** Any equivalent form passes: `2/(x+1)`, `2(x+1)^-1`, `\frac{2}{x+1}`, `2sinxcosx`, `ln|x|`, `log_a x`.
+- **Papers.** Every NESA HSC paper 2020–2025 with marking guidelines and marker feedback, plus 4,100+ past HSC papers, trials and assessment tasks from THSC Online. You can search by school and year, filter to papers with solutions, and log your marks.
+- **Insights.** Every question from six years of HSC papers, mapped to the syllabus. It shows where the marks go, a year-by-topic heatmap, and which topics are worth the most marks to *you* right now.
+- **Recall.** 115 formula cards (reference sheet and beyond) with Leitner spaced repetition. Type the missing part and any equivalent form counts. Missed cards come back within the session.
+- **Step-by-step solutions** revealed one line at a time, plus hints.
+- **Mock exams** in HSC format, with topics weighted like the real paper, timed, and with a report by topic.
+- **A predicted HSC mark** with a confidence range, a **syllabus map**, a **mistake log**, and **shareable question links**.
+
+### Optional: Claude
+If you have an Anthropic API key (Settings → Optional: Claude), you also get proof marking in the style of an HSC marker, a tutor chat, AI-written questions and paper importing. The key stays in your browser.
 
 ## Install on iPad, iPhone or Mac
 
@@ -25,16 +29,12 @@ Gradient is a free, open-source practice app for **NSW HSC Mathematics Advanced 
    **Mac:** in Safari choose File → **Add to Dock**. In Chrome, use the install icon in the address bar instead.
 3. Launch it from the Home Screen or Dock. It runs full-screen and works offline.
 
-## AI features (optional)
-
-Handwriting marking, the tutor, AI-written questions and paper importing use Claude. The app has no server, so each person adds their own Anthropic API key under **Settings**. You can get a key at [console.anthropic.com](https://console.anthropic.com/settings/keys). The key is stored only in your browser and is sent only to Anthropic. Everything else, including all generated questions, the checker, the adaptive engine, exams and progress tracking, works with no key and no internet.
-
-If a teacher wants to share one key with a class, they can run a small proxy that adds the key on the server side, and students enter the proxy's URL under Settings → Advanced.
-
 ## Privacy and copyright
 
 - Your progress lives in your browser's storage. Nothing is collected. You can export and import it under Settings to move it between devices.
-- The app does **not** include past HSC or trial papers. Those belong to NESA and to the schools that wrote them. You can import papers you have access to, and they stay private on your device.
+- Gradient **links to** past papers where NESA and THSC Online host them. It does not copy or redistribute them; the papers belong to NESA and the schools that wrote them.
+- Resource packs (for example, links to your own Google Drive) are imported under Settings and stay on your device.
+- Topic weightings come from NESA's published marking-guideline mapping grids (2020–2025).
 - The syllabus summaries are paraphrased from the NSW 2024 Mathematics syllabuses. Gradient is an independent project and is not affiliated with NESA.
 
 ## Development
@@ -57,7 +57,12 @@ Every push to `main` is built and deployed to GitHub Pages by `.github/workflows
 | `src/gen/` | Seeded question generators (`ma.ts`, `me1.ts`, `me2.ts`) |
 | `src/lib/check.ts` | Answer equivalence checker (mathjs, numeric sampling) |
 | `src/lib/adaptive.ts` | IRT ability model, difficulty targeting, spaced repetition, mark prediction |
-| `src/lib/ai.ts` | Claude: marking, question writing, paper extraction, tutor |
+| `src/lib/ocr.ts` | On-device handwriting recognition (onnxruntime-web, pix2text-mfr) |
+| `src/lib/stepcheck.ts` | Line-by-line working checker |
+| `src/lib/analysis.ts` + `src/data/hsc-analysis.json` | HSC marks by topic, 2020–2025 |
+| `src/data/thsc-papers.json`, `nesa-papers.json` | Paper catalogue (links only) |
+| `src/data/recall.ts` | Formula cards (verified by the self-test) |
+| `src/lib/ai.ts` | Optional Claude features |
 | `src/components/InkCanvas.tsx` | Apple Pencil handwriting canvas |
 | `scripts/selftest.ts` | Generator verification |
 

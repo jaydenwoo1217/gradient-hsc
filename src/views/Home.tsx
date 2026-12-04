@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useStore } from '../lib/store'
 import { AREAS, COURSES } from '../data/syllabus'
 import { areaMastery, predict, priorities, streakDays } from '../lib/adaptive'
-import { aiAvailable } from '../lib/ai'
+import { Icon } from '../components/Icon'
 import { go } from '../lib/router'
 import type { CourseId } from '../lib/types'
 
@@ -39,62 +39,83 @@ export function PredictionCard({ course }: { course: CourseId }) {
   )
 }
 
+function greeting() {
+  const h = new Date().getHours()
+  return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+}
+
+const ACTIONS = [
+  { to: 'practice', icon: 'practice', title: 'Smart practice', sub: 'Picked for your weakest, highest-value topics' },
+  { to: 'exam', icon: 'exam', title: 'Mock exam', sub: 'HSC format, timed, weighted like the real paper' },
+  { to: 'recall', icon: 'recall', title: 'Recall formulas', sub: 'Reference sheet and beyond, spaced out' },
+  { to: 'papers', icon: 'papers', title: 'Past papers', sub: 'Every HSC paper plus 4,000+ trials' },
+]
+
 export function Home() {
   const profile = useStore((s) => s.profile)
   const skills = useStore((s) => s.skills)
   const attempts = useStore((s) => s.attempts)
   const mistakes = useStore((s) => s.mistakes)
-  const pri = useMemo(() => priorities(profile.course, skills).slice(0, 6), [profile.course, skills])
+  const recall = useStore((s) => s.recall)
+  const pri = useMemo(() => priorities(profile.course, skills).slice(0, 5), [profile.course, skills])
   const today = attempts.filter((a) => new Date(a.t).toDateString() === new Date().toDateString())
   const last50 = attempts.slice(-50)
   const acc = last50.length ? last50.reduce((a, b) => a + b.score, 0) / last50.length : 0
   const days = Math.ceil((new Date(profile.examDate).getTime() - Date.now()) / 86400000)
   const courses = COURSES[profile.course].includes.slice().reverse()
   const openMistakes = mistakes.filter((m) => !m.resolved).length
+  const dueCards = Object.values(recall).filter((r) => r.due <= Date.now()).length
+  const streak = streakDays(attempts)
 
   return (
-    <div className="page">
-      <header className="hello">
-        <div>
-          <h1>{profile.name ? `Hi ${profile.name}` : 'Welcome'} 👋</h1>
-          <p className="muted">
-            {COURSES[profile.course].name} · {days > 0 ? `${days} days until your HSC exam` : 'Exam date passed: update it in Settings'}
-          </p>
-        </div>
+    <div className="page home">
+      <header className="greet">
+        <h1>
+          {greeting()}
+          {profile.name ? `, ${profile.name}` : ''}.
+        </h1>
+        <p className="muted">
+          {COURSES[profile.course].name}
+          {days > 0 ? ` · ${days} days to the HSC` : ''}
+          {streak > 1 ? ` · ${streak}-day streak` : ''}
+        </p>
       </header>
 
-      <div className="hero card">
-        <div>
-          <h2>Smart practice</h2>
-          <p className="muted">Questions picked for you, targeting the dot points that will lift your mark most, at the difficulty where you learn fastest.</p>
-        </div>
-        <button className="primary big" onClick={() => go('practice')}>
-          Start →
-        </button>
+      <div className="actions-grid">
+        {ACTIONS.map((a) => (
+          <button key={a.to} className="action" onClick={() => go(a.to)}>
+            <Icon name={a.icon} size={22} />
+            <span className="action-title">{a.title}</span>
+            <span className="action-sub muted">{a.sub}</span>
+            {a.to === 'recall' && dueCards > 0 && <span className="badge">{dueCards} due</span>}
+          </button>
+        ))}
       </div>
 
       <div className="stats">
-        <div className="card stat">
-          <div className="stat-n">{streakDays(attempts)}🔥</div>
-          <div className="muted small">day streak</div>
-        </div>
-        <div className="card stat">
+        <div className="stat">
           <div className="stat-n">{today.length}</div>
           <div className="muted small">questions today</div>
         </div>
-        <div className="card stat">
+        <div className="stat">
           <div className="stat-n">{last50.length ? `${Math.round(acc * 100)}%` : '—'}</div>
           <div className="muted small">recent accuracy</div>
         </div>
-        <button className="card stat link" onClick={() => go('mistakes')}>
+        <button className="stat link" onClick={() => go('mistakes')}>
           <div className="stat-n">{openMistakes}</div>
           <div className="muted small">mistakes to redo</div>
+        </button>
+        <button className="stat link" onClick={() => go('insights')}>
+          <div className="stat-n">
+            <Icon name="insights" size={20} />
+          </div>
+          <div className="muted small">what the HSC tests</div>
         </button>
       </div>
 
       <div className="grid2">
         <section>
-          <h3>Your priorities</h3>
+          <h3>Up next for you</h3>
           <div className="card list">
             {pri.map((p) => (
               <button key={p.skill.id} className="row" onClick={() => go(`practice?skill=${p.skill.id}`)}>
@@ -108,17 +129,10 @@ export function Home() {
           </div>
         </section>
         <section>
-          <h3>Predicted HSC exam marks</h3>
+          <h3>Predicted HSC mark</h3>
           {courses.map((c) => (
             <PredictionCard key={c} course={c} />
           ))}
-          {!aiAvailable() && (
-            <div className="card tip">
-              <strong>Unlock AI features</strong>
-              <p className="muted small">Add a Claude API key in Settings to get handwriting marking, a step-by-step tutor, unlimited AI-written HSC-style questions and paper importing.</p>
-              <button onClick={() => go('settings')}>Open Settings</button>
-            </div>
-          )}
         </section>
       </div>
 
@@ -127,7 +141,7 @@ export function Home() {
         {AREAS.filter((a) => COURSES[profile.course].includes.includes(a.course)).map((a) => (
           <button key={a.id} className="card area-chip" onClick={() => go(`map?area=${a.id}`)}>
             <div className="small muted">
-              {a.course} · Y{a.year}
+              {a.course} · Year {a.year}
             </div>
             <div className="area-name">{a.name}</div>
             <Bar v={areaMastery(a.id, skills)} />

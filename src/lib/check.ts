@@ -23,6 +23,7 @@ export function normalise(raw: string): string {
   let s = raw.trim()
   s = s.replace(/^\$+|\$+$/g, '')
   // LaTeX
+  s = s.replace(/\\[dt]?frac\s*(\d)\s*(\d)/g, '(($1)/($2))')
   for (let i = 0; i < 4; i++) {
     s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '(($1)/($2))')
     s = s.replace(/\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}/g, 'nthRoot(($2),($1))')
@@ -53,6 +54,15 @@ export function normalise(raw: string): string {
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
     .replace(/⁻¹/g, '^-1')
+    .replace(/μ/g, 'mu')
+    .replace(/σ/g, 'sigma')
+    .replace(/α/g, 'alpha')
+    .replace(/β/g, 'beta')
+    .replace(/γ/g, 'gamma')
+    .replace(/λ/g, 'lambda')
+    .replace(/ω/g, 'omega')
+  // log_a x  ->  log(x)/log(a)
+  s = s.replace(/\blog_\s*\(?([a-z0-9.]+)\)?\s*(\([^()]*\)|[a-z0-9.]+)/gi, '(log($2)/log($1))')
   // sin^-1 x  -> arcsin
   s = s.replace(/\b(sin|cos|tan)\s*\^\s*\(?-1\)?/g, 'arc$1')
   // "sin x" -> "sin(x)" for single-token arguments
@@ -65,7 +75,38 @@ export function normalise(raw: string): string {
   }
   // remove trailing "+ C"
   s = s.replace(/\+\s*[cC]\s*$/, '')
+  // |x| -> abs(x), ln|x| -> ln(abs(x))
+  s = s.replace(/(ln|log)\s*\|([^|]+)\|/g, '$1(abs($2))')
+  s = s.replace(/\|([^|]+)\|/g, 'abs($1)')
+  s = splitGlued(s)
+  // sin^2 x -> (sin(x))^2
+  s = s.replace(/\b(sin|cos|tan|sec|cosec|csc|cot)\s*\^\s*\(?(\d+)\)?\s*(\([^()]*\)|[0-9.]*[a-z]+)/gi, '($1($3))^$2')
+  // a single letter before a bracket is multiplication: p(1-p), x(x+1)  (f, g, h stay as function notation)
+  s = s.replace(/(^|[^a-zA-Z_])([a-ei-zA-Z])\s*\(/g, '$1$2*(')
   return s.trim()
+}
+
+const NAMES = ['Infinity', 'arcsin', 'arccos', 'arctan', 'nthRoot', 'lambda', 'cosec', 'theta', 'sigma', 'alpha', 'gamma', 'omega', 'sqrt', 'beta', 'sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'log', 'exp', 'abs', 'ln', 'mu', 'pi']
+const FNS = new Set(['arcsin', 'arccos', 'arctan', 'nthRoot', 'cosec', 'sqrt', 'sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'log', 'exp', 'abs', 'ln'])
+/** Split glued letters the way they're handwritten: 2sinxcosx -> 2 sin(x) cos(x), np -> n p */
+function splitGlued(s: string): string {
+  return s.replace(/[a-zA-Z]+/g, (run) => {
+    if (run.length === 1 || NAMES.includes(run) || run in math) return run
+    const toks: string[] = []
+    for (let i = 0; i < run.length; ) {
+      const n = NAMES.find((nm) => run.startsWith(nm, i))
+      toks.push(n ?? run[i])
+      i += n ? n.length : 1
+    }
+    const out: string[] = []
+    for (let k = 0; k < toks.length; k++) {
+      if (FNS.has(toks[k]) && k + 1 < toks.length && !FNS.has(toks[k + 1])) {
+        out.push(`${toks[k]}(${toks[k + 1]})`)
+        k++
+      } else out.push(toks[k])
+    }
+    return out.join(' ')
+  })
 }
 
 type Val = number | { re: number; im: number }
@@ -87,7 +128,7 @@ function toVal(v: unknown): Val | null {
   return null
 }
 
-function evalAt(expr: string, scope: Record<string, number> = {}): Val | null {
+export function evalAt(expr: string, scope: Record<string, number> = {}): Val | null {
   try {
     const v = math.evaluate(expr, { ...scope })
     return toVal(v)
@@ -117,7 +158,7 @@ export function evalNumber(s: string): Val | null {
 // still get enough valid evaluations.
 const SAMPLE = [0.37, 0.81, 1.23, 1.71, 2.29, 2.83, -0.63, -1.37, 0.13, -0.17, 0.071, -0.093, 0.031, -0.043, 3.7, -2.6, 5.9, -4.3, 7.3, -6.1, 11.3, -9.7, 13.7, -15.1, 19.3, 29.7, -23.9]
 
-function sameExpr(user: string, ans: string, vars: string[], mode: 'eq' | 'const'): boolean {
+export function sameExpr(user: string, ans: string, vars: string[], mode: 'eq' | 'const'): boolean {
   let valid = 0
   let offset: number | null = null
   for (let i = 0; i < SAMPLE.length && valid < 8; i++) {

@@ -12,7 +12,10 @@ export type InkHandle = {
   isEmpty: () => boolean
   clear: () => void
   height: () => number
+  /** Split the writing into lines (top to bottom) and render each as a PNG for recognition */
+  exportLines: () => InkLine[]
 }
+export type InkLine = { canvas: HTMLCanvasElement; y0: number; y1: number }
 export type Note = { y: number; verdict: 'ok' | 'error' | 'unclear'; comment: string }
 
 const COLORS = ['#111827', '#1d4ed8', '#b91c1c']
@@ -131,7 +134,8 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
     if (ignore(e)) return
     if (tool === 'eraser' && e.buttons) return eraseAt(pos(e))
     if (!cur.current) return
-    const evs = (e.nativeEvent as PointerEvent).getCoalescedEvents?.() ?? [e.nativeEvent]
+    const co = (e.nativeEvent as PointerEvent).getCoalescedEvents?.()
+    const evs = co && co.length ? co : [e.nativeEvent]
     for (const ce of evs) cur.current.pts.push(pos(ce))
     draw()
     // grow the page when writing near the bottom
@@ -156,6 +160,55 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
       redo.current = []
       draw()
       force((n) => n + 1)
+    },
+    exportLines: () => {
+      type G = { ss: Stroke[]; t: number; b: number; l: number; r: number }
+      const boxes = strokes.current
+        .filter((st) => st.pts.length)
+        .map((st) => {
+          const ys = st.pts.map((p) => p.y)
+          const xs = st.pts.map((p) => p.x)
+          return { st, t: Math.min(...ys), b: Math.max(...ys), l: Math.min(...xs), r: Math.max(...xs) }
+        })
+        .sort((a, b) => a.t - b.t)
+      const groups: G[] = []
+      for (const bx of boxes) {
+        const g = groups[groups.length - 1]
+        // A new line starts when the stroke begins clearly below everything so far
+        // (fractions and exponents stay with their line because they overlap or nearly touch it)
+        if (g && bx.t < g.b + 10) {
+          g.ss.push(bx.st)
+          g.b = Math.max(g.b, bx.b)
+          g.l = Math.min(g.l, bx.l)
+          g.r = Math.max(g.r, bx.r)
+        } else groups.push({ ss: [bx.st], t: bx.t, b: bx.b, l: bx.l, r: bx.r })
+      }
+      return groups
+        .filter((g) => g.b - g.t > 4 || g.r - g.l > 12)
+        .map((g) => {
+          const pad = 14
+          const w = g.r - g.l + pad * 2
+          const h = g.b - g.t + pad * 2
+          const scale = Math.min(3, 900 / w, 300 / h)
+          const out = document.createElement('canvas')
+          out.width = Math.max(32, Math.round(w * scale))
+          out.height = Math.max(32, Math.round(h * scale))
+          const ctx = out.getContext('2d')!
+          ctx.fillStyle = '#fff'
+          ctx.fillRect(0, 0, out.width, out.height)
+          ctx.scale(scale, scale)
+          ctx.translate(-g.l + pad, -g.t + pad)
+          ctx.lineCap = 'round'
+          ctx.lineJoin = 'round'
+          ctx.strokeStyle = '#000'
+          for (const st of g.ss) {
+            ctx.beginPath()
+            st.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+            ctx.lineWidth = Math.max(2, st.w * 1.2)
+            ctx.stroke()
+          }
+          return { canvas: out, y0: g.t, y1: g.b }
+        })
     },
     exportImage: () => {
       if (!strokes.current.length) return null

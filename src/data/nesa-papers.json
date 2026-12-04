@@ -1,0 +1,146 @@
+[
+{
+"c": "MA",
+"y": 2025,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-10/2025-hsc-maths-advanced.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-11/2025-hsc-maths-adv-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-12/2025-hsc-maths-adv-marking-feedback-section-ii.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-advanced/2025"
+},
+{
+"c": "MA",
+"y": 2024,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-maths-adv.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-maths-adv-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-mathematics-adv-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-advanced/2024"
+},
+{
+"c": "MA",
+"y": 2023,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-maths-adv.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-maths-adv-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-mathematics-adv-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-advanced/2023"
+},
+{
+"c": "MA",
+"y": 2022,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-hsc-mathematics-advanced.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-hsc-mathematics-advanced-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-mathematics-advanced-hsc-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-advanced/2022"
+},
+{
+"c": "MA",
+"y": 2021,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-mathematics-advanced.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-mathematics-advanced-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-mathematics-advanced-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-advanced/2021"
+},
+{
+"c": "MA",
+"y": 2020,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-hsc-mathematics-advanced.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-hsc-mathematics-advanced-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-mathematics-advanced-hsc-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-advanced/2020"
+},
+{
+"c": "ME1",
+"y": 2025,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-10/2025-hsc-maths-extension-1.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-11/2025-hsc-maths-extension-1-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-12/2025-hsc-maths-ext-1-marking-feedback-section-ii.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-1/2025"
+},
+{
+"c": "ME1",
+"y": 2024,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-maths-ext-1.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-maths-ext-1-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-mathematics-ext1-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-1/2024"
+},
+{
+"c": "ME1",
+"y": 2023,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-maths-ext-1.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-maths-ext-1-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-mathematics-ext1-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-1/2023"
+},
+{
+"c": "ME1",
+"y": 2022,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-hsc-mathematics-extension-1.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-hsc-maths-ext-1-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-hsc-mathematics-ext1-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-1/2022"
+},
+{
+"c": "ME1",
+"y": 2021,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-mathematics-extension-1.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-maths-ext-1-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-mathematics-extension-1-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-1/2021"
+},
+{
+"c": "ME1",
+"y": 2020,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-hsc-mathematics-extension-1.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-hsc-mathematics-ext-1-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-mathematics-extension-1-hsc-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-1/2020"
+},
+{
+"c": "ME2",
+"y": 2025,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-10/2025-hsc-maths-extension-2.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-11/2025-hsc-maths-extension-2-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-12/2025-hsc-maths-ext-2-marking-feedback-section-ii.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-2/2025"
+},
+{
+"c": "ME2",
+"y": 2024,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-maths-ext-2.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-maths-ext-2-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2024-hsc-mathematics-ext2-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-2/2024"
+},
+{
+"c": "ME2",
+"y": 2023,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-maths-ext-2.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-maths-ext-2-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2023-hsc-mathematics-ext2-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-2/2023"
+},
+{
+"c": "ME2",
+"y": 2022,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-hsc-mathematics-extension-2.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-hsc-maths-ext-2-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2022-mathematics-extension-2-hsc-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-2/2022"
+},
+{
+"c": "ME2",
+"y": 2021,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-mathematics-extension-2.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-maths-ext-2-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2021-hsc-mathematics-extension-2-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-2/2021"
+},
+{
+"c": "ME2",
+"y": 2020,
+"paper": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-hsc-mathematics-extension-2.pdf",
+"mg": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-hsc-mathematics-ext-2-mg.pdf",
+"feedback": "https://www.nsw.gov.au/sites/default/files/noindex/2025-05/2020-mathematics-extension-2-hsc-marking-feedback.pdf",
+"pack": "https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/mathematics-extension-2/2020"
+}
+]

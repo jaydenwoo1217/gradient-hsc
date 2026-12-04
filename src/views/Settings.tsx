@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { store, useStore } from '../lib/store'
+import { useEffect, useState } from 'react'
+import { store, useStore, type Pack } from '../lib/store'
+import { loadRecogniser, modelCached } from '../lib/ocr'
 import { MODELS } from '../lib/ai'
 import { COURSES } from '../data/syllabus'
 import type { CourseId } from '../lib/types'
@@ -9,6 +10,31 @@ export function Settings() {
   const profile = useStore((s) => s.profile)
   const [showKey, setShowKey] = useState(false)
   const [msg, setMsg] = useState('')
+  const packs = useStore((s) => s.packs)
+  const [model, setModel] = useState<'checking' | 'missing' | 'ready' | number | string>('checking')
+  useEffect(() => {
+    modelCached().then((ok) => setModel(ok ? 'ready' : 'missing'))
+  }, [])
+  const getModel = async () => {
+    setModel(0)
+    try {
+      await loadRecogniser((p) => p.stage === 'download' && setModel(p.loaded / p.total))
+      setModel('ready')
+    } catch (e) {
+      setModel((e as Error).message)
+    }
+  }
+  const importPack = async (f: File) => {
+    try {
+      const d = JSON.parse(await f.text())
+      if (d.app !== 'gradient-pack' || !Array.isArray(d.items)) throw new Error('That file isn’t a Gradient resource pack.')
+      const pack: Pack = { name: String(d.name ?? f.name), created: d.created, items: d.items }
+      store.update((st) => ({ packs: [...st.packs.filter((p) => p.name !== pack.name), pack] }))
+      setMsg(`Added “${pack.name}” (${pack.items.length} files). Find them under Papers → My Drive.`)
+    } catch (e) {
+      setMsg((e as Error).message)
+    }
+  }
 
   const exportData = () => {
     const blob = new Blob([store.exportJSON()], { type: 'application/json' })
@@ -54,42 +80,47 @@ export function Settings() {
       </div>
 
       <div className="card form">
-        <h3>Claude AI</h3>
+        <h3>Handwriting recognition</h3>
         <p className="muted small">
-          Handwriting marking, the tutor, AI-written questions and paper importing use Claude. Gradient is a static app with no server, so each person uses their own key from{' '}
-          <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">
-            console.anthropic.com
-          </a>
-          . The key is stored only in this browser and sent only to Anthropic. Everything else works offline without a key.
+          “Check my working” reads your handwriting on this device and checks every line. It’s free, needs no account, and nothing you write leaves the device. The recogniser is a one-time download of about 120 MB, then it works offline.
         </p>
-        <label>
-          API key
-          <div className="row static">
-            <input type={showKey ? 'text' : 'password'} value={settings.apiKey} onChange={(e) => store.setSettings({ apiKey: e.target.value.trim() })} placeholder="sk-ant-…" autoComplete="off" spellCheck={false} />
-            <button type="button" onClick={() => setShowKey((x) => !x)}>
-              {showKey ? 'Hide' : 'Show'}
+        <div className="row static">
+          <span className="grow">
+            {model === 'checking' && 'Checking…'}
+            {model === 'missing' && 'Not downloaded yet (it downloads the first time you check your working).'}
+            {model === 'ready' && <span className="okc">Ready, works offline</span>}
+            {typeof model === 'number' && (
+              <span className="bar inline">
+                <span style={{ width: `${Math.round(model * 100)}%` }} />
+              </span>
+            )}
+            {typeof model === 'string' && !['checking', 'missing', 'ready'].includes(model) && <span className="bad">{model}</span>}
+          </span>
+          {model !== 'ready' && typeof model !== 'number' && <button onClick={getModel}>Download now</button>}
+        </div>
+      </div>
+
+      <div className="card form">
+        <h3>Resource packs</h3>
+        <p className="muted small">
+          A pack is a list of links to your own papers and booklets (for example, your Google Drive). Import one and it shows under Papers → My Drive. Packs stay on this device and are never uploaded.
+        </p>
+        {packs.map((p) => (
+          <div key={p.name} className="row static">
+            <span className="grow">
+              {p.name} <span className="muted small">· {p.items.length} files</span>
+            </span>
+            <button className="ghost" onClick={() => store.update((st) => ({ packs: st.packs.filter((x) => x.name !== p.name) }))}>
+              Remove
             </button>
           </div>
-        </label>
-        <label>
-          Model
-          <select value={settings.model} onChange={(e) => store.setSettings({ model: e.target.value })}>
-            {MODELS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          AI-written share of practice questions: {Math.round(settings.aiMix * 100)}%
-          <input type="range" min={0} max={1} step={0.05} value={settings.aiMix} onChange={(e) => store.setSettings({ aiMix: Number(e.target.value) })} />
-        </label>
-        <details>
-          <summary className="small">Advanced: proxy URL</summary>
-          <p className="muted small">For a teacher or school sharing one key: point this at a proxy that adds the key server-side, and leave the API key blank.</p>
-          <input value={settings.baseURL} onChange={(e) => store.setSettings({ baseURL: e.target.value.trim() })} placeholder="https://your-proxy.example.com" />
-        </details>
+        ))}
+        <div className="actions">
+          <label className="button">
+            Import a pack
+            <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importPack(e.target.files[0])} />
+          </label>
+        </div>
       </div>
 
       <div className="card form">
@@ -137,9 +168,50 @@ export function Settings() {
       </div>
 
       <div className="card form">
+        <details open={!!settings.apiKey}>
+        <summary><h3>Optional: Claude</h3></summary>
+        <p className="muted small">
+          Everything in Gradient is free and works without this. If you have an Anthropic API key, you can also turn on Claude for marking proofs like an HSC marker, a tutor chat, AI-written questions and importing your own papers as questions. Get a key at{' '}
+          <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">
+            console.anthropic.com
+          </a>
+          . It is stored only in this browser and sent only to Anthropic.
+        </p>
+        <label>
+          API key
+          <div className="row static">
+            <input type={showKey ? 'text' : 'password'} value={settings.apiKey} onChange={(e) => store.setSettings({ apiKey: e.target.value.trim() })} placeholder="sk-ant-…" autoComplete="off" spellCheck={false} />
+            <button type="button" onClick={() => setShowKey((x) => !x)}>
+              {showKey ? 'Hide' : 'Show'}
+            </button>
+          </div>
+        </label>
+        <label>
+          Model
+          <select value={settings.model} onChange={(e) => store.setSettings({ model: e.target.value })}>
+            {MODELS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          AI-written share of practice questions: {Math.round(settings.aiMix * 100)}%
+          <input type="range" min={0} max={1} step={0.05} value={settings.aiMix} onChange={(e) => store.setSettings({ aiMix: Number(e.target.value) })} />
+        </label>
+        <details>
+          <summary className="small">Advanced: proxy URL</summary>
+          <p className="muted small">For a teacher or school sharing one key: point this at a proxy that adds the key server-side, and leave the API key blank.</p>
+          <input value={settings.baseURL} onChange={(e) => store.setSettings({ baseURL: e.target.value.trim() })} placeholder="https://your-proxy.example.com" />
+        </details>
+        </details>
+      </div>
+
+      <div className="card form">
         <h3>About</h3>
         <p className="muted small">
-          Gradient is an independent study tool, not affiliated with NESA or any other app. Syllabus content is paraphrased from the NSW 2024 Mathematics Advanced, Extension 1 and Extension 2 syllabuses. Generated questions are original and every one is checked by an automated verifier. No past papers are distributed with the app; papers you import stay on your device.
+          Gradient is an independent study tool, not affiliated with NESA or any other app. Syllabus content is paraphrased from the NSW 2024 Mathematics Advanced, Extension 1 and Extension 2 syllabuses. Generated questions are original and every one is checked by an automated verifier. Past papers are linked where NESA and THSC Online host them, not copied. Exam weightings come from NESA's published marking-guideline mapping grids. Handwriting recognition uses the open pix2text-mfr model (MIT licence).
         </p>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { skillById, skillsForStudent, areaById } from '../data/syllabus'
 import { aiAvailable } from '../lib/ai'
 import type { Difficulty, Question } from '../lib/types'
 import { go, type Route } from '../lib/router'
+import { Icon } from '../components/Icon'
 
 const SESSION = 10
 
@@ -68,7 +69,7 @@ export function Practice({ route }: { route: Route }) {
     return (
       <div className="page narrow">
         <div className="card center">
-          <h2>Session complete 🎉</h2>
+          <h2>Session complete</h2>
           <div className="big-number">{Math.round(avg * 100)}%</div>
           <p className="muted">across {SESSION} questions</p>
           <div className="list">
@@ -93,11 +94,30 @@ export function Practice({ route }: { route: Route }) {
   }
 
   return (
-    <div className="page narrow">
-      <div className="practice-bar">
+    <div className="page narrow practice">
+      <div className="practice-top">
+        <span className="muted small">
+          {skill ? (skill.includes(',') ? areaById.get(skillById.get(skill.split(',')[0])?.area ?? '')?.name : skillById.get(skill)?.name) : 'Smart mix'} · question {(scores.length % SESSION) + 1} of {SESSION}
+        </span>
+        <div className="progress">
+          <div style={{ width: `${((scores.length % SESSION) / SESSION) * 100}%` }} />
+        </div>
+      </div>
+      {err && (
+        <div className="card error">
+          {err} <button onClick={() => load()}>Try again</button>
+        </div>
+      )}
+      {loading && !q && <div className="card skeleton">Choosing your next question…</div>}
+      {q && (
+        <div className={loading ? 'fading' : ''}>
+          <QuestionCard q={q} onDone={onDone} onNext={onNext} />
+        </div>
+      )}
+      <div className="cmdbar">
         <select value={skill ?? ''} onChange={(e) => { setSkill(e.target.value || undefined); go(e.target.value ? `practice?skill=${e.target.value}` : 'practice') }}>
-          <option value="">🎯 Smart mix (adaptive)</option>
-          {skill?.includes(',') && <option value={skill}>📚 {areaById.get(skillById.get(skill.split(',')[0])?.area ?? '')?.name ?? 'This focus area'}</option>}
+          <option value="">Smart mix (adaptive)</option>
+          {skill?.includes(',') && <option value={skill}>{areaById.get(skillById.get(skill.split(',')[0])?.area ?? '')?.name ?? 'This focus area'}</option>}
           {options.map((s) => (
             <option key={s.id} value={s.id}>
               {areaById.get(s.area)!.course} · {s.name}
@@ -113,28 +133,13 @@ export function Practice({ route }: { route: Route }) {
         </select>
         {aiAvailable() && (
           <button onClick={() => load({ preferAI: true })} disabled={loading} title="Have Claude write a fresh HSC-style question">
-            ✨ AI question
+            Claude question
           </button>
         )}
-        <span className="grow" />
-        <span className="muted small">
-          {scores.length % SESSION}/{SESSION}
-        </span>
+        <button className="go" onClick={() => load()} disabled={loading} title="New question">
+          <Icon name="chevron" size={20} />
+        </button>
       </div>
-      <div className="progress">
-        <div style={{ width: `${((scores.length % SESSION) / SESSION) * 100}%` }} />
-      </div>
-      {err && (
-        <div className="card error">
-          {err} <button onClick={() => load()}>Try again</button>
-        </div>
-      )}
-      {loading && !q && <div className="card skeleton">Choosing your next question…</div>}
-      {q && (
-        <div className={loading ? 'fading' : ''}>
-          <QuestionCard q={q} onDone={onDone} onNext={onNext} />
-        </div>
-      )}
     </div>
   )
 }

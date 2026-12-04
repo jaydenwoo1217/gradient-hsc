@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useRoute, type Route } from './lib/router'
 import { useStore } from './lib/store'
-import { COURSES } from './data/syllabus'
 import { Home } from './views/Home'
 import { Practice } from './views/Practice'
 import { MapView } from './views/MapView'
@@ -10,18 +9,26 @@ import { Library } from './views/Library'
 import { Mistakes } from './views/Mistakes'
 import { Settings } from './views/Settings'
 import { Onboarding, SharedQuestion, TutorPage } from './views/Misc'
+import { Papers } from './views/Papers'
+import { Insights } from './views/Insights'
+import { Recall } from './views/Recall'
+import { Icon } from './components/Icon'
+import { aiAvailable } from './lib/ai'
 
-const NAV = [
-  { path: 'home', icon: '⌂', label: 'Home' },
-  { path: 'practice', icon: '✎', label: 'Practice' },
-  { path: 'exam', icon: '⏱', label: 'Exam' },
-  { path: 'map', icon: '◎', label: 'Syllabus' },
-  { path: 'tutor', icon: '💬', label: 'Tutor' },
-  { path: 'library', icon: '📚', label: 'Library' },
-  { path: 'mistakes', icon: '↺', label: 'Mistakes' },
-  { path: 'settings', icon: '⚙', label: 'Settings' },
+const NAV: { path: string; label: string; ai?: boolean; bottom?: boolean }[] = [
+  { path: 'home', label: 'Home' },
+  { path: 'practice', label: 'Practice' },
+  { path: 'papers', label: 'Papers' },
+  { path: 'exam', label: 'Exam' },
+  { path: 'recall', label: 'Recall' },
+  { path: 'insights', label: 'Insights' },
+  { path: 'map', label: 'Syllabus' },
+  { path: 'mistakes', label: 'Mistakes' },
+  { path: 'tutor', label: 'Tutor', ai: true },
+  { path: 'library', label: 'Library', ai: true },
+  { path: 'settings', label: 'Settings', bottom: true },
 ]
-const MOBILE = ['home', 'practice', 'exam', 'map', 'settings']
+const MOBILE = ['home', 'practice', 'papers', 'recall', 'settings']
 
 function View({ route }: { route: Route }) {
   switch (route.path) {
@@ -31,6 +38,12 @@ function View({ route }: { route: Route }) {
       return <MapView route={route} />
     case 'exam':
       return <Exam />
+    case 'papers':
+      return <Papers />
+    case 'insights':
+      return <Insights />
+    case 'recall':
+      return <Recall />
     case 'library':
       return <Library />
     case 'mistakes':
@@ -49,7 +62,7 @@ function View({ route }: { route: Route }) {
 export default function App() {
   const route = useRoute()
   const onboarded = useStore((s) => s.profile.onboarded)
-  const course = useStore((s) => s.profile.course)
+  useStore((s) => s.settings.apiKey + s.settings.baseURL) // re-render when Claude is switched on/off
   const theme = useStore((s) => s.settings.theme)
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -60,17 +73,13 @@ export default function App() {
   return (
     <div className="shell">
       <nav className="side">
-        <a className="brand" href="#/home">
+        <a className="brand" href="#/home" title="Gradient">
           <span className="logo">∇</span>
-          <span>
-            Gradient
-            <small>{COURSES[course].short}</small>
-          </span>
         </a>
-        {NAV.map((n) => (
-          <a key={n.path} href={`#/${n.path}`} className={route.path === n.path ? 'on' : ''}>
-            <span className="ni">{n.icon}</span>
-            {n.label}
+        {NAV.filter((n) => !n.ai || aiAvailable()).map((n) => (
+          <a key={n.path} href={`#/${n.path}`} className={`${route.path === n.path ? 'on' : ''} ${n.bottom ? 'bottom' : ''}`} title={n.label}>
+            <Icon name={n.path} size={20} />
+            <span className="nl">{n.label}</span>
           </a>
         ))}
       </nav>
@@ -80,7 +89,7 @@ export default function App() {
       <nav className="tabbar">
         {NAV.filter((n) => MOBILE.includes(n.path)).map((n) => (
           <a key={n.path} href={`#/${n.path}`} className={route.path === n.path ? 'on' : ''}>
-            <span className="ni">{n.icon}</span>
+            <Icon name={n.path} size={22} />
             <span>{n.label}</span>
           </a>
         ))}

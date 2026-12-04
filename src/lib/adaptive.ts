@@ -14,6 +14,7 @@
 import { COURSES, SKILLS, skillById, skillsForCourse, skillsForStudent, type Skill } from '../data/syllabus'
 import type { Attempt, CourseId, Difficulty, SkillState } from './types'
 import { R } from './rng'
+import { examFactor } from './analysis'
 
 export const B: Record<Difficulty, number> = { 1: -1.4, 2: -0.4, 3: 0.6, 4: 1.6 }
 export const sigmoid = (z: number) => 1 / (1 + Math.exp(-z))
@@ -83,7 +84,8 @@ export function priorities(course: CourseId, states: Record<string, SkillState>,
     const unc = 1 / Math.sqrt(1 + st.n)
     const due = st.n > 0 && now - st.last > st.interval * DAY
     // extension courses weight their own content higher than assumed Advanced content
-    const w = sk.weight ?? 1
+    // ...and topics the HSC gives more marks to (NESA papers 2020–25) count for more
+    const w = (sk.weight ?? 1) * (0.5 + 0.5 * examFactor(sk.area))
     let score = w * (1 - m) * (0.7 + 0.6 * unc)
     if (due) score += 0.25 * w
     let reason = st.n === 0 ? 'Not started yet' : due ? `Due for review (${Math.round(m * 100)}%)` : `Mastery ${Math.round(m * 100)}%`
