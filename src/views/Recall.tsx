@@ -181,14 +181,19 @@ export function Recall() {
   }
 
   if (deck) {
+    const total = stats.right + stats.wrong
     return (
       <div className="page narrow recall">
-        <div className="card center">
+        <div className="session-done">
+          <Icon name="recall" size={28} />
           <h2>Session done</h2>
-          <div className="big-number">
-            {stats.right}/{stats.right + stats.wrong}
+          <div className="session-score">
+            <span className="big-number">
+              {stats.right}/{total || 0}
+            </span>
+            <span className="muted small">first-time recalls</span>
           </div>
-          <p className="muted">first-time recalls. Missed cards come back sooner, known ones less often.</p>
+          <p className="muted small session-hint">Missed cards come back sooner; known ones less often.</p>
           <div className="actions center">
             <button className="primary" onClick={() => start(deck === 'all' ? null : deck)}>
               Another round

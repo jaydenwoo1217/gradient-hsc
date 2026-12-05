@@ -4,6 +4,7 @@ import { skillById } from '../data/syllabus'
 import { parseQid } from '../gen'
 import { newSeed } from '../lib/rng'
 import { go } from '../lib/router'
+import { Icon } from '../components/Icon'
 
 export function Mistakes() {
   const mistakes = useStore((s) => s.mistakes)
@@ -20,11 +21,13 @@ export function Mistakes() {
 
   return (
     <div className="page narrow">
-      <h1>Mistakes</h1>
-      <p className="muted">Every question you got wrong. Redo it, or try a fresh question of the same type. Getting one right later clears it automatically.</p>
+      <header className="pagehead">
+        <h1>Mistakes</h1>
+        <p className="muted">Redo the exact question, or try a fresh one of the same type. A later correct answer clears it.</p>
+      </header>
       {errorCounts.size > 0 && (
-        <div className="card">
-          <strong>Your error patterns</strong>
+        <div className="pattern-card">
+          <strong>Error patterns</strong>
           <div className="chips">
             {[...errorCounts.entries()]
               .sort((a, b) => b[1] - a[1])
@@ -39,26 +42,47 @@ export function Mistakes() {
       <label className="check">
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show cleared mistakes too
       </label>
-      {!list.length && <div className="card center muted">No mistakes to review.</div>}
-      <div className="card list">
-        {list.map((m) => (
-          <div key={m.qid + m.t} className={`row static ${m.resolved ? 'faded' : ''}`}>
-            <div className="row-main">
-              <div>{skillById.get(m.skill)?.name ?? m.skill}</div>
-              <div className="muted small">
-                {new Date(m.t).toLocaleDateString()} {m.error && `· ${m.error} error`} {m.resolved && '· cleared'}
+      {!list.length && (
+        <div className="empty-state">
+          <Icon name="check" size={28} />
+          <h3>Clear so far</h3>
+          <p className="muted small">Wrong answers land here so you can close the loop. Start a session and anything you miss will show up.</p>
+          <button className="primary" onClick={() => go('practice')}>
+            Start practice
+          </button>
+        </div>
+      )}
+      {list.length > 0 && (
+        <div className="list mistake-list">
+          {list.map((m) => (
+            <div key={m.qid + m.t} className={`mistake-row ${m.resolved ? 'faded' : ''}`}>
+              <div className="row-main">
+                <div>{skillById.get(m.skill)?.name ?? m.skill}</div>
+                <div className="muted small">
+                  {new Date(m.t).toLocaleDateString()} {m.error && `· ${m.error} error`} {m.resolved && '· cleared'}
+                </div>
+              </div>
+              <div className="mistake-actions">
+                <button onClick={() => go(`practice?qid=${encodeURIComponent(m.qid)}`)}>Redo</button>
+                <button onClick={() => similar(m.qid, m.skill)}>Similar</button>
+                {!m.resolved && (
+                  <button
+                    className="ghost"
+                    title="Mark as cleared"
+                    onClick={() =>
+                      store.update((s) => ({
+                        mistakes: s.mistakes.map((x) => (x === m ? { ...x, resolved: true } : x)),
+                      }))
+                    }
+                  >
+                    <Icon name="check" size={14} />
+                  </button>
+                )}
               </div>
             </div>
-            <button onClick={() => go(`practice?qid=${encodeURIComponent(m.qid)}`)}>Redo</button>
-            <button onClick={() => similar(m.qid, m.skill)}>Similar</button>
-            {!m.resolved && (
-              <button className="ghost" title="Mark as cleared" onClick={() => store.update((s) => ({ mistakes: s.mistakes.map((x) => (x === m ? { ...x, resolved: true } : x)) }))}>
-                ✓
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05T10:03:37.104Z",
+  "updated": "2026-12-05T10:07:32.989Z",
   "items": [
     {
       "id": "nesa-MA-2020-exam",
@@ -399,6 +399,146 @@
       "pairHint": "nesa-ME2-2025-exam"
     },
     {
+      "id": "thsc-ma-task-2014-baulkham-hills-2014-w-sol",
+      "title": "2014 baulkham hills 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-baulkham-hills-2014-w-sol.pdf",
+      "bytes": 384755
+    },
+    {
+      "id": "thsc-ma-task-2014-girraween-2014-w-sol",
+      "title": "2014 girraween 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-girraween-2014-w-sol.pdf",
+      "bytes": 544183
+    },
+    {
+      "id": "thsc-ma-task-2014-gosford-2014-w-sol",
+      "title": "2014 gosford 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-gosford-2014-w-sol.pdf",
+      "bytes": 170178
+    },
+    {
+      "id": "thsc-ma-task-2014-hurlstone-2014-w-sol",
+      "title": "2014 hurlstone 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-hurlstone-2014-w-sol.pdf",
+      "bytes": 578524
+    },
+    {
+      "id": "thsc-ma-task-2014-james-ruse-2014-w-sol",
+      "title": "2014 james ruse 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-james-ruse-2014-w-sol.pdf",
+      "bytes": 1550382
+    },
+    {
+      "id": "thsc-ma-task-2014-killara-2014-w-sol",
+      "title": "2014 killara 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-killara-2014-w-sol.pdf",
+      "bytes": 1188441
+    },
+    {
+      "id": "thsc-ma-task-2014-moriah-2014-w-sol",
+      "title": "2014 moriah 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-moriah-2014-w-sol.pdf",
+      "bytes": 1521497
+    },
+    {
+      "id": "thsc-ma-task-2014-newington-2014-w-sol",
+      "title": "2014 newington 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-newington-2014-w-sol.pdf",
+      "bytes": 545911
+    },
+    {
+      "id": "thsc-ma-task-2014-north-sydney-boys-2014-w-sol",
+      "title": "2014 north sydney boys 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-north-sydney-boys-2014-w-sol.pdf",
+      "bytes": 208531
+    },
+    {
+      "id": "thsc-ma-task-2014-north-sydney-girls-2014-w-sol",
+      "title": "2014 north sydney girls 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-north-sydney-girls-2014-w-sol.pdf",
+      "bytes": 1305947
+    },
+    {
+      "id": "thsc-ma-task-2014-shore-2014-w-sol",
+      "title": "2014 shore 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-shore-2014-w-sol.pdf",
+      "bytes": 262144
+    },
+    {
+      "id": "thsc-ma-task-2014-sydney-boys-2014-w-sol",
+      "title": "2014 sydney boys 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-sydney-boys-2014-w-sol.pdf",
+      "bytes": 1113181
+    },
+    {
+      "id": "thsc-ma-task-2014-sydney-grammar-2014-w-sol",
+      "title": "2014 sydney grammar 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-sydney-grammar-2014-w-sol.pdf",
+      "bytes": 685220
+    },
+    {
+      "id": "thsc-ma-task-2014-sydney-tech-2014-w-sol",
+      "title": "2014 sydney tech 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/task/2014-sydney-tech-2014-w-sol.pdf",
+      "bytes": 141264
+    },
+    {
       "id": "thsc-ma-task-2019-fort-st-2019-w-sol",
       "title": "2019 fort st 2019 w sol",
       "course": "MA",
@@ -537,6 +677,326 @@
       "year": 2025,
       "path": "/library/thsc/MA/task/2025-hurlstone-2025-w-sol.pdf",
       "bytes": 1785350
+    },
+    {
+      "id": "thsc-ma-trial-2014-barker-2014-w-sol",
+      "title": "2014 barker 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-barker-2014-w-sol.pdf",
+      "bytes": 678214
+    },
+    {
+      "id": "thsc-ma-trial-2014-baulkham-hills-2014-w-sol",
+      "title": "2014 baulkham hills 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-baulkham-hills-2014-w-sol.pdf",
+      "bytes": 395494
+    },
+    {
+      "id": "thsc-ma-trial-2014-callaghan-jesmond-2014-w-sol",
+      "title": "2014 callaghan jesmond 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-callaghan-jesmond-2014-w-sol.pdf",
+      "bytes": 2220104
+    },
+    {
+      "id": "thsc-ma-trial-2014-caringbah-2014-w-sol",
+      "title": "2014 caringbah 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-caringbah-2014-w-sol.pdf",
+      "bytes": 326969
+    },
+    {
+      "id": "thsc-ma-trial-2014-cherrybrook-tech-2014-w-sol",
+      "title": "2014 cherrybrook tech 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-cherrybrook-tech-2014-w-sol.pdf",
+      "bytes": 940278
+    },
+    {
+      "id": "thsc-ma-trial-2014-fort-st-2014-w-sol",
+      "title": "2014 fort st 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-fort-st-2014-w-sol.pdf",
+      "bytes": 391886
+    },
+    {
+      "id": "thsc-ma-trial-2014-frensham-2014-w-sol",
+      "title": "2014 frensham 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-frensham-2014-w-sol.pdf",
+      "bytes": 418380
+    },
+    {
+      "id": "thsc-ma-trial-2014-girraween-2014-w-sol",
+      "title": "2014 girraween 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-girraween-2014-w-sol.pdf",
+      "bytes": 1012216
+    },
+    {
+      "id": "thsc-ma-trial-2014-glenwood-2014",
+      "title": "2014 glenwood 2014",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-glenwood-2014.pdf",
+      "bytes": 344095
+    },
+    {
+      "id": "thsc-ma-trial-2014-gosford-2014-w-sol",
+      "title": "2014 gosford 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-gosford-2014-w-sol.pdf",
+      "bytes": 479720
+    },
+    {
+      "id": "thsc-ma-trial-2014-hills-grammar-2014-w-sol",
+      "title": "2014 hills grammar 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-hills-grammar-2014-w-sol.pdf",
+      "bytes": 1426484
+    },
+    {
+      "id": "thsc-ma-trial-2014-hurlstone-2014-w-sol",
+      "title": "2014 hurlstone 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-hurlstone-2014-w-sol.pdf",
+      "bytes": 1715878
+    },
+    {
+      "id": "thsc-ma-trial-2014-international-grammar-2014-w-sol",
+      "title": "2014 international grammar 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-international-grammar-2014-w-sol.pdf",
+      "bytes": 2406721
+    },
+    {
+      "id": "thsc-ma-trial-2014-james-ruse-2014-w-sol",
+      "title": "2014 james ruse 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-james-ruse-2014-w-sol.pdf",
+      "bytes": 738787
+    },
+    {
+      "id": "thsc-ma-trial-2014-killara-2014-w-sol",
+      "title": "2014 killara 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-killara-2014-w-sol.pdf",
+      "bytes": 1527000
+    },
+    {
+      "id": "thsc-ma-trial-2014-kinross-wolaroi-2014-w-sol",
+      "title": "2014 kinross wolaroi 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-kinross-wolaroi-2014-w-sol.pdf",
+      "bytes": 1121188
+    },
+    {
+      "id": "thsc-ma-trial-2014-kirrawee-2014-w-sol",
+      "title": "2014 kirrawee 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-kirrawee-2014-w-sol.pdf",
+      "bytes": 476234
+    },
+    {
+      "id": "thsc-ma-trial-2014-knox-2014-w-sol",
+      "title": "2014 knox 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-knox-2014-w-sol.pdf",
+      "bytes": 382617
+    },
+    {
+      "id": "thsc-ma-trial-2014-normanhurst-boys-2014-w-sol",
+      "title": "2014 normanhurst boys 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-normanhurst-boys-2014-w-sol.pdf",
+      "bytes": 438357
+    },
+    {
+      "id": "thsc-ma-trial-2014-north-sydney-boys-2014-w-sol",
+      "title": "2014 north sydney boys 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-north-sydney-boys-2014-w-sol.pdf",
+      "bytes": 697591
+    },
+    {
+      "id": "thsc-ma-trial-2014-north-sydney-girls-2014-w-sol",
+      "title": "2014 north sydney girls 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-north-sydney-girls-2014-w-sol.pdf",
+      "bytes": 204995
+    },
+    {
+      "id": "thsc-ma-trial-2014-penrith-2014-w-sol",
+      "title": "2014 penrith 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-penrith-2014-w-sol.pdf",
+      "bytes": 268602
+    },
+    {
+      "id": "thsc-ma-trial-2014-port-hacking-2014-w-sol",
+      "title": "2014 port hacking 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-port-hacking-2014-w-sol.pdf",
+      "bytes": 289359
+    },
+    {
+      "id": "thsc-ma-trial-2014-presbyterian-2014-w-sol",
+      "title": "2014 presbyterian 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-presbyterian-2014-w-sol.pdf",
+      "bytes": 651659
+    },
+    {
+      "id": "thsc-ma-trial-2014-pymble-2014-w-sol",
+      "title": "2014 pymble 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-pymble-2014-w-sol.pdf",
+      "bytes": 1663673
+    },
+    {
+      "id": "thsc-ma-trial-2014-shore-2014-w-sol",
+      "title": "2014 shore 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-shore-2014-w-sol.pdf",
+      "bytes": 436259
+    },
+    {
+      "id": "thsc-ma-trial-2014-st-catherines-2014-w-sol",
+      "title": "2014 st catherines 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-st-catherines-2014-w-sol.pdf",
+      "bytes": 793973
+    },
+    {
+      "id": "thsc-ma-trial-2014-st-george-girls-2014-w-sol",
+      "title": "2014 st george girls 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-st-george-girls-2014-w-sol.pdf",
+      "bytes": 1400222
+    },
+    {
+      "id": "thsc-ma-trial-2014-sydney-boys-2014-w-sol",
+      "title": "2014 sydney boys 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-sydney-boys-2014-w-sol.pdf",
+      "bytes": 766617
+    },
+    {
+      "id": "thsc-ma-trial-2014-sydney-girls-2014-w-sol",
+      "title": "2014 sydney girls 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-sydney-girls-2014-w-sol.pdf",
+      "bytes": 1785249
+    },
+    {
+      "id": "thsc-ma-trial-2014-sydney-grammar-2014-w-sol",
+      "title": "2014 sydney grammar 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-sydney-grammar-2014-w-sol.pdf",
+      "bytes": 987839
+    },
+    {
+      "id": "thsc-ma-trial-2014-sydney-tech-2014-w-sol",
+      "title": "2014 sydney tech 2014 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2014,
+      "path": "/library/thsc/MA/trial/2014-sydney-tech-2014-w-sol.pdf",
+      "bytes": 281711
     },
     {
       "id": "thsc-ma-trial-2019-barker-2019-w-sol",

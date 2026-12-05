@@ -101,18 +101,28 @@ export function Practice({ route }: { route: Route }) {
   }
 
   if (summary) {
-    const avg = scores.slice(-SESSION).reduce((a, b) => a + b.score, 0) / SESSION
+    const slice = scores.slice(-SESSION)
+    const avg = slice.reduce((a, b) => a + b.score, 0) / SESSION
+    const correct = slice.filter((s) => s.score >= 0.999).length
     const bySkill = new Map<string, number[]>()
-    scores.slice(-SESSION).forEach((s) => bySkill.set(s.skill, [...(bySkill.get(s.skill) ?? []), s.score]))
+    slice.forEach((s) => bySkill.set(s.skill, [...(bySkill.get(s.skill) ?? []), s.score]))
+    const weakest = [...bySkill.entries()].sort(
+      (a, b) => a[1].reduce((x, y) => x + y, 0) / a[1].length - b[1].reduce((x, y) => x + y, 0) / b[1].length,
+    )[0]
     return (
       <div className="page narrow">
-        <div className="card center">
+        <div className="session-done">
+          <Icon name="spark" size={28} />
           <h2>Session complete</h2>
-          <div className="big-number">{Math.round(avg * 100)}%</div>
-          <p className="muted">across {SESSION} questions</p>
-          <div className="list">
+          <div className="session-score" style={{ ['--pct' as string]: `${Math.round(avg * 100)}` }}>
+            <span className="big-number">{Math.round(avg * 100)}%</span>
+            <span className="muted small">
+              {correct}/{SESSION} correct
+            </span>
+          </div>
+          <div className="session-skills">
             {[...bySkill.entries()].map(([k, v]) => (
-              <div key={k} className="row static">
+              <div key={k} className="session-skill">
                 <span>{skillById.get(k)?.name}</span>
                 <span className="muted">
                   {v.filter((x) => x >= 0.999).length}/{v.length}
@@ -120,9 +130,23 @@ export function Practice({ route }: { route: Route }) {
               </div>
             ))}
           </div>
+          {weakest && (
+            <p className="muted small session-hint">
+              Next focus: <strong>{skillById.get(weakest[0])?.name ?? weakest[0]}</strong>
+            </p>
+          )}
           <div className="actions center">
             <button
               className="primary"
+              onClick={() => {
+                setSummary(false)
+                if (weakest) go(`practice?skill=${weakest[0]}`)
+                else load()
+              }}
+            >
+              Drill weakest
+            </button>
+            <button
               onClick={() => {
                 setSummary(false)
                 load()
@@ -130,7 +154,9 @@ export function Practice({ route }: { route: Route }) {
             >
               Keep going
             </button>
-            <button onClick={() => go('home')}>Home</button>
+            <button className="ghost" onClick={() => go('home')}>
+              Home
+            </button>
           </div>
         </div>
       </div>

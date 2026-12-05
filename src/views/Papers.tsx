@@ -661,10 +661,10 @@ export function Papers() {
             </button>
           )}
           {!libraryItems.length && (
-            <div className="card center empty-local">
-              <Icon name="library" size={40} />
+            <div className="empty-state">
+              <Icon name="library" size={28} />
               <h3>Library still packing</h3>
-              <p className="muted">NESA, THSC, and Drive maths resources are being synced into <code>public/library/</code>.</p>
+              <p className="muted small">NESA, THSC, and Drive maths resources sync into the packed library.</p>
             </div>
           )}
         </div>
@@ -748,10 +748,10 @@ export function Papers() {
             </label>
           </div>
           {!localFiltered.length && (
-            <div className="card center empty-local">
-              <Icon name="folder" size={40} />
-              <h3>No local papers yet</h3>
-              <p className="muted">Upload your own exam/solutions PDFs, or open an Official HSC paper and tap “Save PDF on this device”.</p>
+            <div className="empty-state">
+              <Icon name="folder" size={28} />
+              <h3>No uploads yet</h3>
+              <p className="muted small">Add your own exam PDFs here, or open an Official HSC paper and save it on this device.</p>
             </div>
           )}
           <div className="paper-results">

@@ -62,13 +62,19 @@ export function MapView({ route }: { route: Route }) {
     store.setAreaCheckpoints(ids, !allOn)
   }
 
+  const courseAreas = AREAS.filter((a) => a.course === course)
+  const courseSkillIds = new Set(SKILLS.filter((s) => courseAreas.some((a) => a.id === s.area)).map((s) => s.id))
+  const touched = courseAreas.filter((a) => {
+    const ids = SKILLS.filter((s) => s.area === a.id).map((s) => s.id)
+    return ids.some((id) => (skills[id]?.n ?? 0) > 0 || checkpoints[id])
+  }).length
+  const openMistakes = mistakes.filter((m) => !m.resolved && courseSkillIds.has(m.skill)).length
+
   return (
     <div className="page map-page">
-      <header className="pagehead">
+      <header className="pagehead map-hero">
         <h1>Syllabus map</h1>
-        <p className="muted">
-          A mind map of the 2024 NSW syllabus. Colour is mastery, red badges are open mistakes, ticks are your checkpoints. Drag to pan, scroll to zoom, tap a focus area to expand its dot points.
-        </p>
+        <p className="muted">Mastery colours the nodes. Tick checkpoints as you finish them — they stay on this device.</p>
       </header>
 
       <div className="map-toolbar">
@@ -196,23 +202,32 @@ export function MapView({ route }: { route: Route }) {
           </div>
         </div>
 
-        <aside className="map-side card">
+        <aside className="map-side">
           {!selNode && (
-            <div className="muted">
-              Tap a focus area to expand its dot points. Tick checkpoints as you finish them — they stay on this device.
+            <div className="map-empty">
+              <Icon name="map" size={28} />
+              <h2>{COURSES[course].short}</h2>
+              <p className="muted small">
+                {touched}/{courseAreas.length} areas started
+                {openMistakes > 0 ? ` · ${openMistakes} open mistakes` : ''}
+              </p>
+              <p className="muted small">Tap a focus area to expand its dot points.</p>
+              <button className="primary" onClick={() => go('practice')}>
+                Smart practice
+              </button>
             </div>
           )}
           {selNode?.kind === 'course' && (
-            <>
+            <div className="map-detail">
               <h2>{COURSES[course].name}</h2>
               <p className="muted small">{COURSES[course].items}</p>
               <button className="primary" onClick={() => go('practice')}>
                 Smart practice
               </button>
-            </>
+            </div>
           )}
           {selArea && (
-            <>
+            <div className="map-detail">
               <div className="small muted">
                 {COURSES[selArea.course].short} · Year {selArea.year}
               </div>
@@ -248,10 +263,10 @@ export function MapView({ route }: { route: Route }) {
                   )
                 })}
               </div>
-            </>
+            </div>
           )}
           {selNode?.kind === 'skill' && selNode.skillId && !selArea && (
-            <>
+            <div className="map-detail">
               <h2>{selNode.label}</h2>
               <div className="map-side-actions">
                 <button className="primary" onClick={() => go(`practice?skill=${selNode.skillId}`)}>
@@ -259,7 +274,7 @@ export function MapView({ route }: { route: Route }) {
                 </button>
                 <button onClick={() => tickSkill(selNode.skillId!)}>{checkpoints[selNode.skillId] ? 'Untick' : 'Tick done'}</button>
               </div>
-            </>
+            </div>
           )}
         </aside>
       </div>
