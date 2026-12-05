@@ -22,9 +22,9 @@ export type Note = { y: number; verdict: 'ok' | 'error' | 'unclear'; comment: st
 const COLORS = ['#111827', '#1d4ed8', '#b91c1c', '#ca8a04']
 const HI_COLORS = ['#fde047aa', '#86efacaa', '#7dd3fcaa', '#f9a8d4aa']
 const WIDTHS = [1.6, 2.4, 3.6, 5.2]
-const PAGE = 520
-const RULE = 48
-const MARGIN = 56
+const PAGE = 640
+const RULE = 36
+const MARGIN = 52
 
 export const InkCanvas = forwardRef<
   InkHandle,
@@ -357,7 +357,7 @@ export const InkCanvas = forwardRef<
   return (
     <div className={`ink ${compact ? 'compact' : ''}`}>
       <div className="ink-pagebar">
-        <span className="muted small">
+        <span className="ink-page-label">
           Writing paper · {pages} page{pages === 1 ? '' : 's'}
         </span>
         <span className="grow" />
@@ -395,17 +395,21 @@ export const InkCanvas = forwardRef<
         </div>
       </div>
       <div className="ink-toolbar" role="toolbar" aria-label="Writing tools">
-        <button type="button" className={tool === 'pen' ? 'on' : ''} onClick={() => setTool('pen')} title="Draw">
+        <button type="button" className={tool === 'pen' ? 'on' : ''} onClick={() => setTool('pen')} title="Pen">
           <Icon name="pen" size={16} />
+          <span className="tb-label">Pen</span>
         </button>
         <button type="button" className={tool === 'highlighter' ? 'on' : ''} onClick={() => setTool('highlighter')} title="Highlighter">
-          <Icon name="flame" size={16} />
+          <Icon name="highlighter" size={16} />
+          <span className="tb-label">Highlight</span>
         </button>
         <button type="button" className={tool === 'eraser' ? 'on' : ''} onClick={() => setTool('eraser')} title="Eraser">
-          <Icon name="x" size={16} />
+          <Icon name="eraser" size={16} />
+          <span className="tb-label">Erase</span>
         </button>
-        <button type="button" className={tool === 'select' ? 'on' : ''} onClick={() => setTool('select')} title="Select / scroll">
-          <Icon name="sliders" size={16} />
+        <button type="button" className={tool === 'select' ? 'on' : ''} onClick={() => setTool('select')} title="Scroll / select">
+          <Icon name="hand" size={16} />
+          <span className="tb-label">Scroll</span>
         </button>
         <span className="ink-sep" />
         <button
@@ -417,7 +421,8 @@ export const InkCanvas = forwardRef<
           }}
           title="Allow finger drawing"
         >
-          Finger {fingerDraw ? 'ON' : 'OFF'}
+          <Icon name="finger" size={16} />
+          <span className="tb-label">Finger {fingerDraw ? 'ON' : 'OFF'}</span>
         </button>
         <span className="ink-sep" />
         {swatches.map((c) => (
@@ -442,13 +447,13 @@ export const InkCanvas = forwardRef<
         </label>
         <span className="grow" />
         <button type="button" onClick={undo} disabled={!strokes.current.length} title="Undo">
-          ↶
+          <Icon name="undo" size={16} />
         </button>
         <button type="button" onClick={redoFn} disabled={!redo.current.length} title="Redo">
-          ↷
+          <Icon name="redo" size={16} />
         </button>
         <button type="button" onClick={clearAll} title="Clear all ink">
-          <Icon name="mistakes" size={16} />
+          <Icon name="trash" size={16} />
         </button>
       </div>
     </div>

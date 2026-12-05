@@ -4,6 +4,8 @@ import { loadRecogniser, modelCached } from '../lib/ocr'
 import { MODELS } from '../lib/ai'
 import { COURSES } from '../data/syllabus'
 import type { CourseId } from '../lib/types'
+import { addLocalFile, formatBytes, listLocalDocs, localLibraryBytes, onLocalDocsChange, removeLocalDoc, type LocalDocMeta } from '../lib/localdocs'
+import { Icon } from '../components/Icon'
 
 export function Settings() {
   const settings = useStore((s) => s.settings)
@@ -12,8 +14,18 @@ export function Settings() {
   const [msg, setMsg] = useState('')
   const packs = useStore((s) => s.packs)
   const [model, setModel] = useState<'checking' | 'missing' | 'ready' | number | string>('checking')
+  const [localDocs, setLocalDocs] = useState<LocalDocMeta[]>([])
+  const [localBytes, setLocalBytes] = useState(0)
   useEffect(() => {
     modelCached().then((ok) => setModel(ok ? 'ready' : 'missing'))
+  }, [])
+  useEffect(() => {
+    const load = () => {
+      listLocalDocs().then(setLocalDocs)
+      localLibraryBytes().then(setLocalBytes)
+    }
+    load()
+    return onLocalDocsChange(load)
   }, [])
   const getModel = async () => {
     setModel(0)
@@ -101,9 +113,53 @@ export function Settings() {
       </div>
 
       <div className="card form">
-        <h3>Resource packs</h3>
+        <h3>Local papers &amp; resources</h3>
         <p className="muted small">
-          A pack is a list of links to your own papers and booklets (for example, your Google Drive). Import one and it shows under Papers → My Drive. Packs stay on this device and are never uploaded.
+          Extra PDFs you upload stay on this device (IndexedDB) as a supplement. Official, THSC, and Drive maths packs live in the private Gradient library under Papers → Library.
+        </p>
+        <div className="row static">
+          <span className="grow muted small">
+            {localDocs.length} file{localDocs.length === 1 ? '' : 's'} · {formatBytes(localBytes)}
+          </span>
+          <label className="button">
+            <Icon name="upload" size={14} /> Upload PDF
+            <input
+              type="file"
+              accept="application/pdf"
+              multiple
+              hidden
+              onChange={async (e) => {
+                const files = e.target.files
+                if (!files?.length) return
+                try {
+                  for (const f of [...files]) {
+                    await addLocalFile(f, { title: f.name.replace(/\.[^.]+$/, ''), kind: /sol|mark/i.test(f.name) ? 'solutions' : 'exam', course: profile.course })
+                  }
+                  setMsg(`Saved ${files.length} PDF${files.length === 1 ? '' : 's'} locally.`)
+                } catch (err) {
+                  setMsg((err as Error).message)
+                }
+              }}
+            />
+          </label>
+        </div>
+        {localDocs.slice(0, 8).map((d) => (
+          <div key={d.id} className="row static">
+            <span className="grow">
+              {d.title} <span className="muted small">· {d.kind} · {formatBytes(d.size)}</span>
+            </span>
+            <button className="ghost" onClick={() => removeLocalDoc(d.id)}>
+              Remove
+            </button>
+          </div>
+        ))}
+        {localDocs.length > 8 && <p className="muted small">…and {localDocs.length - 8} more under Papers → On this device.</p>}
+      </div>
+
+      <div className="card form">
+        <h3>Resource packs (links)</h3>
+        <p className="muted small">
+          A pack is a list of links to your own papers (for example Google Drive). Import one and it shows under Papers → My Drive. For true local hosting, upload the PDFs above. Packs stay on this device and are never uploaded.
         </p>
         {packs.map((p) => (
           <div key={p.name} className="row static">

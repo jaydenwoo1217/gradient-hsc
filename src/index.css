@@ -1,17 +1,16 @@
-/* Gradient design system: dark-first, quiet, typeset like a maths paper.
-   Headings and question text use Computer Modern (KaTeX_Main, bundled with KaTeX),
-   the interface uses the system sans. */
+/* Gradient design system: calm study room, maths-paper typography.
+   Display: Newsreader. UI: Figtree. Equations keep KaTeX_Main. */
 :root {
-  --bg: #f7f6f2;
+  --bg: #eef3f2;
   --panel: #ffffff;
-  --panel2: #f0efe9;
-  --text: #16161a;
-  --muted: #6d6c74;
-  --line: #e4e2da;
-  --accent: #4b47d6;
-  --accent2: #0e8fb8;
-  --accent-soft: #ecebfd;
-  --ink-btn: #16161a;
+  --panel2: #e7eeed;
+  --text: #14201f;
+  --muted: #5f6f6d;
+  --line: #d5e0de;
+  --accent: #0d6b6e;
+  --accent2: #b45309;
+  --accent-soft: #d9efef;
+  --ink-btn: #14201f;
   --ink-btn-text: #ffffff;
   --ok: #14894a;
   --ok-soft: #e6f4ec;
@@ -20,16 +19,21 @@
   --warn: #a86a08;
   --warn-soft: #fdf3df;
   --radius: 14px;
-  --shadow: 0 1px 2px rgba(20, 20, 30, 0.04);
+  --shadow: 0 1px 2px rgba(20, 40, 36, 0.05);
   --paper: #fffef9;
-  --paper-line: #e8edf7;
-  --serif: 'KaTeX_Main', 'Latin Modern Roman', 'CMU Serif', 'Computer Modern', Georgia, 'Times New Roman', serif;
+  --paper-line: #dce6f2;
+  --serif: 'Newsreader', 'KaTeX_Main', 'Latin Modern Roman', Georgia, serif;
+  --sans: 'Figtree', 'Avenir Next', 'Segoe UI', sans-serif;
   color-scheme: light;
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sans);
   font-size: 16px;
   line-height: 1.5;
   color: var(--text);
-  background: var(--bg);
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(13, 107, 110, 0.12), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(180, 83, 9, 0.06), transparent 45%),
+    linear-gradient(180deg, #f4f8f7 0%, var(--bg) 40%, #e8efed 100%);
+  background-attachment: fixed;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
@@ -42,9 +46,9 @@
     --text: #ececef;
     --muted: #8d8c97;
     --line: #25252c;
-    --accent: #a9a6ff;
-    --accent2: #67d3f5;
-    --accent-soft: #1d1c33;
+    --accent: #5ec8d6;
+    --accent2: #f0a46a;
+    --accent-soft: #163238;
     --ink-btn: #ececef;
     --ink-btn-text: #0b0b0d;
     --ok: #4fd68b;
@@ -66,9 +70,9 @@
   --text: #ececef;
   --muted: #8d8c97;
   --line: #25252c;
-  --accent: #a9a6ff;
-  --accent2: #67d3f5;
-  --accent-soft: #1d1c33;
+  --accent: #5ec8d6;
+  --accent2: #f0a46a;
+  --accent-soft: #163238;
   --ink-btn: #ececef;
   --ink-btn-text: #0b0b0d;
   --ok: #4fd68b;
@@ -2318,9 +2322,11 @@ label.check {
 .start-btn {
   width: 100%;
   margin-top: auto;
-  background: #e8b923 !important;
-  border-color: #e8b923 !important;
-  color: #16161a !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 .btn-link {
   display: inline-flex;
@@ -2366,9 +2372,9 @@ label.check {
   background: transparent;
 }
 .pws-toggles button.on {
-  background: #e8b923;
-  color: #16161a;
-  border-color: #e8b923;
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
 }
 .pws-note {
   margin: 0 0 8px;
@@ -2431,4 +2437,235 @@ label.check {
   .topic-split {
     grid-template-columns: 1fr;
   }
+}
+
+/* ── Local PDF viewer */
+.pdfv {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #f3f1ea;
+}
+.pdfv.empty {
+  padding: 28px;
+  gap: 12px;
+  align-items: flex-start;
+}
+.pdfv-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.pdfv-bar button {
+  min-height: 32px;
+  padding: 0 8px;
+}
+.pdfv-page {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  min-width: 4.5em;
+  text-align: center;
+}
+.pdfv-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+}
+.pdfv-host {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.pdfv-host canvas {
+  box-shadow: 0 8px 28px rgba(20, 20, 30, 0.12);
+  border-radius: 2px;
+  background: #fff;
+}
+.pdfv-loading {
+  padding: 24px;
+  text-align: center;
+}
+
+/* Writing toolbar labels */
+.ink-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tb-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .tb-label {
+    display: none;
+  }
+}
+.ink-pagebar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 600;
+}
+.ink-scroll {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, #f0dede 70%, transparent) 0 52px, transparent 52px),
+    var(--paper);
+}
+
+/* Papers polish */
+.papers-page {
+  animation: papers-in 420ms ease-out;
+}
+@keyframes papers-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.papers-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 8px 0 4px;
+}
+.papers-hero h1 {
+  font-size: clamp(2rem, 4vw, 2.6rem);
+}
+.paper-card {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(8px);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.paper-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(20, 40, 36, 0.08);
+}
+.paper-year {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  min-width: 3.2rem;
+  color: var(--accent);
+}
+.paper-title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.upload-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ink-btn);
+  color: var(--ink-btn-text);
+  border-color: var(--ink-btn);
+}
+.tab-count {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.library-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lib-source {
+  margin: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+.paper-card-body {
+  flex: 1;
+  min-width: 0;
+}
+.paper-card-body .paper-title {
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.paper-card-top .logbtn {
+  flex: none;
+}
+.smart-strip {
+  margin-bottom: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 70%, transparent), transparent 55%),
+    var(--panel);
+}
+.smart-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.local-lib-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.empty-local {
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.empty-local .icon {
+  color: var(--accent);
+  opacity: 0.7;
+}
+.pws-illus {
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.start-btn {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.pws-toggles button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.qcard.hsc-look {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, var(--accent-soft)), var(--panel));
+  box-shadow: var(--shadow);
+}
+.mode-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Soft atmospheric page background */
+.shell main {
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, color-mix(in srgb, var(--accent-soft) 80%, transparent), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, color-mix(in srgb, var(--warn-soft) 55%, transparent), transparent 50%),
+    var(--bg);
 }
