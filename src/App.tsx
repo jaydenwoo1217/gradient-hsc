@@ -15,14 +15,14 @@ import { Recall } from './views/Recall'
 import { Icon } from './components/Icon'
 import { aiAvailable } from './lib/ai'
 
-const NAV: { path: string; label: string; ai?: boolean; bottom?: boolean }[] = [
+const NAV: { path: string; label: string; icon?: string; ai?: boolean; bottom?: boolean }[] = [
   { path: 'home', label: 'Home' },
   { path: 'practice', label: 'Practice' },
   { path: 'papers', label: 'Papers' },
   { path: 'exam', label: 'Exam' },
   { path: 'recall', label: 'Recall' },
   { path: 'insights', label: 'Insights' },
-  { path: 'map', label: 'Syllabus' },
+  { path: 'map', label: 'Syllabus', icon: 'syllabus' },
   { path: 'mistakes', label: 'Mistakes' },
   { path: 'tutor', label: 'Tutor', ai: true },
   { path: 'library', label: 'Library', ai: true },
@@ -72,13 +72,22 @@ export default function App() {
 
   return (
     <div className="shell">
-      <nav className="side">
-        <a className="brand" href="#/home" title="Gradient">
-          <span className="logo">∇</span>
+      <nav className="side" aria-label="Primary">
+        <a className="brand" href="#/home" title="Gradient home">
+          <span className="logo" aria-hidden>
+            ∇
+          </span>
+          <span className="brand-word">Gradient</span>
         </a>
         {NAV.filter((n) => !n.ai || aiAvailable()).map((n) => (
-          <a key={n.path} href={`#/${n.path}`} className={`${route.path === n.path ? 'on' : ''} ${n.bottom ? 'bottom' : ''}`} title={n.label}>
-            <Icon name={n.path} size={20} />
+          <a
+            key={n.path}
+            href={`#/${n.path}`}
+            className={`${route.path === n.path ? 'on' : ''} ${n.bottom ? 'bottom' : ''}`}
+            title={n.label}
+            aria-current={route.path === n.path ? 'page' : undefined}
+          >
+            <Icon name={n.icon ?? n.path} size={20} />
             <span className="nl">{n.label}</span>
           </a>
         ))}
@@ -86,10 +95,10 @@ export default function App() {
       <main>
         <View route={route} />
       </main>
-      <nav className="tabbar">
+      <nav className="tabbar" aria-label="Mobile">
         {NAV.filter((n) => MOBILE.includes(n.path)).map((n) => (
-          <a key={n.path} href={`#/${n.path}`} className={route.path === n.path ? 'on' : ''}>
-            <Icon name={n.path} size={22} />
+          <a key={n.path} href={`#/${n.path}`} className={route.path === n.path ? 'on' : ''} aria-current={route.path === n.path ? 'page' : undefined}>
+            <Icon name={n.icon ?? n.path} size={22} />
             <span>{n.label}</span>
           </a>
         ))}

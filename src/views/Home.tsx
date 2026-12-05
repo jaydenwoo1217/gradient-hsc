@@ -73,13 +73,14 @@ export function Home() {
         </p>
         <div className="home-cta">
           <button
+            type="button"
             className="primary home-primary"
             onClick={() => (top ? go(`practice?skill=${top.skill.id}`) : go('practice'))}
           >
             <Icon name="practice" size={18} />
             {top ? `Practise ${top.skill.name}` : 'Start smart practice'}
           </button>
-          <div className="home-links">
+          <nav className="home-links" aria-label="Quick links">
             <button type="button" className="linkish" onClick={() => go('papers')}>
               Papers
             </button>
@@ -92,7 +93,7 @@ export function Home() {
             <button type="button" className="linkish" onClick={() => go('map')}>
               Syllabus
             </button>
-          </div>
+          </nav>
         </div>
       </header>
 

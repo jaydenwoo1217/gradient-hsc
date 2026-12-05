@@ -1,56 +1,71 @@
-// Line-icon set (24px grid). Prefer clear tool metaphors over emoji so the UI
-// looks the same on every device.
+// Line-icon set (24px grid). Clear tool metaphors — same look on every device.
 const P: Record<string, string> = {
-  home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
-  practice: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
-  papers: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
-  exam: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9 2h6',
-  recall: 'M4 6h12v12H4zM8 3h12v12M8 10h4M8 14h6',
-  insights: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-  map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
-  mistakes: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6',
-  library: 'M4 4h5v16H4zM9 4h5v16H9zM15 5l4-1 3 15-4 1z',
-  tutor: 'M4 5h16v11H9l-5 4zM8 10h8',
-  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',
-  keyboard: 'M3 7h18v11H3zM7 11h1M11 11h1M15 11h1M8 15h8',
-  pen: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',
-  highlighter: 'M5 19h14M7 16l3-9 4 1.5L11 19zM12 7l2-2 3 3-2 2',
-  eraser: 'M6 15l7-7 5 5-7 7H6v-5zM9 18h8',
-  select: 'M5 3l5 16 2-6 6-2z',
-  hand: 'M8 11V7a1.5 1.5 0 0 1 3 0v2M11 9V6a1.5 1.5 0 0 1 3 0v4M14 9.5V7a1.5 1.5 0 0 1 3 0v6c0 3-2 5-5.5 5S6 16 6 13v-2a1.5 1.5 0 0 1 2 0',
-  finger: 'M10 21V9a2 2 0 1 1 4 0v4M14 13V8a2 2 0 1 1 4 0v7a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5v-3a2 2 0 1 1 4 0',
-  lines: 'M4 7l2 2 3-3M12 8h8M4 14l2 2 3-3M12 15h8',
-  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
-  steps: 'M4 19h5v-5h5V9h6',
-  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5',
-  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
-  chevron: 'M9 6l6 6-6 6',
-  back: 'M15 6l-6 6 6 6',
-  plus: 'M12 5v14M5 12h14',
-  check: 'M5 12.5l4.5 4.5L19 7',
-  x: 'M6 6l12 12M18 6L6 18',
-  flame: 'M12 21c4 0 7-2.7 7-6.5 0-3-2-5.5-4-7.5 0 2-1 3.5-2.5 3.5C12 8 13 5 10 3c0 4-5 6-5 11.5C5 18.3 8 21 12 21z',
-  play: 'M7 4l13 8-13 8z',
-  shuffle: 'M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3',
-  download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
-  upload: 'M12 20V8M7 13l5-5 5 5M4 4h16',
-  sliders: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
-  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
-  drive: 'M8 4h8l6 10-4 6H6l-4-6zM8 4l6 10h8M16 4L6 20M2 14h12',
-  undo: 'M8 8H4v4M4 8c2.5-3 6-4.5 10-4 5 0 9 3.5 10 8',
-  redo: 'M16 8h4v4M20 8c-2.5-3-6-4.5-10-4-5 0-9 3.5-10 8',
-  trash: 'M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12',
-  folder: 'M3 7h6l2 2h10v10H3z',
-  device: 'M6 4h12v14H6zM9 20h6',
-  spark: 'M12 2l1.2 6.2L19 10l-5.8 1.8L12 18l-1.2-6.2L5 10l5.8-1.8z',
-  recommend: 'M12 3l2 6h6l-5 4 2 6-5-3.5L7 19l2-6-5-4h6z',
-  paper: 'M6 3h9l5 5v13H6zM15 3v5h5M9 13h8M9 17h6',
-  write: 'M4 20h16M7 16l8.5-8.5 3 3L10 19H7z',
+  home: 'M4 10.5 12 3.5l8 7V20.5h-5.5v-5.5h-5V20.5H4z',
+  practice: 'M4.5 19.5h3.8L18.5 9.3l-3.8-3.8L4.5 15.7v3.8zM13.5 6.7l3.8 3.8',
+  papers: 'M7 3.5h6.5L18.5 8.5V20.5H7zM13.5 3.5v5H18.5M10 12.5h6M10 16.5h5',
+  exam: 'M12 20.5a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8.5v4.2l2.4 1.8M8.5 3.5h7',
+  recall: 'M4.5 6.5h11v11H4.5zM8.5 3.5h11v11M8.5 10.5h4M8.5 14h5.5',
+  insights: 'M4.5 19.5V11M10 19.5V5.5M15.5 19.5v-6M21 19.5H3',
+  map: 'M3.5 6.5l5.5-2.8 6 2.8 5.5-2.8v14.2l-5.5 2.8-6-2.8-5.5 2.8zM9 4.2v14.2M15 6.8v14',
+  syllabus: 'M3.5 6.5l5.5-2.8 6 2.8 5.5-2.8v14.2l-5.5 2.8-6-2.8-5.5 2.8zM9 4.2v14.2M15 6.8v14',
+  mistakes: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6',
+  library: 'M4 4.5h4.5v15H4zM9.5 4.5H14v15H9.5zM15.5 5.5l3.5-.8 2.5 14.2-3.5.8z',
+  tutor: 'M4.5 5.5h15v10.5H9.5L4.5 20zM8.5 10.5h7',
+  settings:
+    'M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM19.2 12a7.2 7.2 0 0 0-.12-1.25l1.9-1.5-1.9-3.25-2.3.95a7.2 7.2 0 0 0-1.9-1.1L14.5 3.5h-5l-.38 2.35a7.2 7.2 0 0 0-1.9 1.1l-2.3-.95-1.9 3.25 1.9 1.5A7.2 7.2 0 0 0 4.8 12c0 .42.04.83.12 1.25l-1.9 1.5 1.9 3.25 2.3-.95c.55.45 1.18.82 1.9 1.1l.38 2.35h5l.38-2.35a7.2 7.2 0 0 0 1.9-1.1l2.3.95 1.9-3.25-1.9-1.5c.08-.42.12-.83.12-1.25z',
+  keyboard: 'M3.5 7.5h17v10.5h-17zM7 11h1M11 11h1M15 11h1M8.5 15h7',
+  pen: 'M4.5 19.5l1-4.8L16 4.2l3.8 3.8L9.3 18.5zM13.8 6.5l3.8 3.8',
+  highlighter: 'M5 19h14M7.2 16l2.8-8.5 3.8 1.4L11 19zM12 7.2l1.9-1.9 2.8 2.8-1.9 1.9',
+  eraser: 'M6.2 14.8l6.6-6.6 4.7 4.7-6.6 6.6H6.2v-4.7zM9.2 18h7.5',
+  select: 'M5.2 3.5l4.8 15.5 1.9-5.7 5.7-1.9z',
+  hand: 'M8.2 11.2V7.2a1.4 1.4 0 0 1 2.8 0v2M11 9.2V6.4a1.4 1.4 0 0 1 2.8 0v3.8M14 9.7V7.4a1.4 1.4 0 0 1 2.8 0v5.8c0 2.9-1.9 4.8-5.2 4.8S6.2 16.1 6.2 13.2v-1.9a1.4 1.4 0 0 1 1.9 0',
+  finger: 'M10.2 20.5V9.5a1.9 1.9 0 1 1 3.8 0v3.8M14 13.2V8.5a1.9 1.9 0 1 1 3.8 0v6.6a5.7 5.7 0 0 1-5.7 5.7h-.9a4.7 4.7 0 0 1-4.7-4.7v-2.8a1.9 1.9 0 1 1 3.8 0',
+  lines: 'M4.5 7.2l1.9 1.9 2.8-2.8M12 8.5h8M4.5 14.2l1.9 1.9 2.8-2.8M12 15.5h8',
+  bulb: 'M9.2 17.5h5.6M10.2 20.5h3.6M12 3.5a5.7 5.7 0 0 0-3.3 10.3c.55.48.95 1.15.95 2h4.7c0-.85.4-1.52.95-2A5.7 5.7 0 0 0 12 3.5z',
+  steps: 'M4.5 18.5h4.7v-4.7h4.7V9.2H21',
+  search: 'M11 17.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20.5 20.5l-4.6-4.6',
+  external: 'M14 4.5h5.5V10M19.5 4.5l-9 9M17.5 14v5.5H4.5V7H10',
+  chevron: 'M9.2 6.5l5.6 5.5-5.6 5.5',
+  back: 'M14.8 6.5 9.2 12l5.6 5.5',
+  plus: 'M12 5.5v13M5.5 12h13',
+  check: 'M5.5 12.3l4.2 4.2L18.5 7.5',
+  x: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
+  flame: 'M12 20.5c3.8 0 6.5-2.5 6.5-6.1 0-2.8-1.9-5.1-3.7-7 0 1.9-.95 3.3-2.35 3.3C12 8.2 13 5.5 10.2 3.5c0 3.7-4.7 5.6-4.7 10.9 0 3.6 2.7 6.1 6.5 6.1z',
+  play: 'M7.5 4.8l12 7.2-12 7.2z',
+  shuffle: 'M3.5 7.5h3.8l9.4 9.4H21M3.5 16.5h3.8l2.8-2.8M14 10.2l2.8-2.7H21M17.5 4.5l2.8 2.8-2.8 2.8M17.5 14l2.8 2.8-2.8 2.8',
+  download: 'M12 4.5v11.5M7.5 11.5 12 16l4.5-4.5M4.5 19.5h15',
+  upload: 'M12 19.5V8M7.5 12.5 12 8l4.5 4.5M4.5 4.5h15',
+  sliders: 'M4.5 6.5h9.5M17.5 6.5H21M4.5 12h3.8M12 12h8.5M4.5 17.5h11.5M20.5 17.5h0M14.2 4.5v4M8.2 10v4M16.2 15.5v4',
+  star: 'M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z',
+  drive: 'M8.2 4.5h7.6l5.7 9.5-3.8 5.5H6.3L2.5 14zM8.2 4.5l5.7 9.5h7.6M15.8 4.5 6.3 19.5M2.5 14h11.4',
+  undo: 'M8.2 8.5H4.5v3.7M4.5 8.5c2.4-2.8 5.7-4.2 9.5-3.8 4.7 0 8.5 3.3 9.5 7.5',
+  redo: 'M15.8 8.5h3.7v3.7M19.5 8.5c-2.4-2.8-5.7-4.2-9.5-3.8-4.7 0-8.5 3.3-9.5 7.5',
+  trash: 'M5.5 7.5h13M9.2 7.5V5.5h5.6v2M8.2 7.5l.95 11.5h5.7L15.8 7.5',
+  folder: 'M3.5 7.5h5.7l1.9 1.9H20.5v9.5H3.5z',
+  device: 'M6.5 4.5h11v13h-11zM9.5 19.5h5',
+  spark: 'M12 2.8l1.15 5.9L18.8 10l-5.65 1.7L12 17.6l-1.15-5.9L5.2 10l5.65-1.3z',
+  recommend: 'M12 3.5l1.9 5.7h6l-4.8 3.7 1.85 5.7L12 15.5l-5 3.1 1.85-5.7-4.8-3.7h6z',
+  paper: 'M6.5 3.5h8.5l4.5 4.5v13H6.5zM15 3.5v4.5h4.5M9.5 12.5h7M9.5 16.5h5.5',
+  write: 'M4.5 19.5h15M7.5 15.5 15.8 7.2l2.8 2.8L10.3 18.3H7.5z',
+  nabla: 'M5.5 5.5h13L12 18.5z',
 }
 
-export function Icon({ name, size = 18, className }: { name: keyof typeof P | string; size?: number; className?: string }) {
+export type IconName = keyof typeof P
+
+export function Icon({ name, size = 18, className }: { name: IconName | string; size?: number; className?: string }) {
   return (
-    <svg className={`icon ${className ?? ''}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className={`icon ${className ?? ''}`}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.55}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d={P[name] ?? P.star} />
     </svg>
   )
