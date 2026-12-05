@@ -268,13 +268,17 @@ export function Papers() {
 
   const openLibrary = (it: LibraryItem) => {
     const pair = findLibraryPair(library, it)
-    const exam = /sol|mark|guideline|answer/i.test(it.kind + it.title) && pair ? pair : it
-    const sol =
-      /sol|mark|guideline|answer/i.test(it.kind + it.title)
+    const titleLooksSol = /sol|mark|guideline|answer/i.test(`${it.kind} ${it.title}`)
+    const exam = titleLooksSol && pair ? pair : it
+    const solCandidate =
+      titleLooksSol && pair
         ? it
-        : pair && /sol|mark|guideline|answer/i.test(pair.kind + pair.title)
+        : pair && /sol|mark|guideline|answer/i.test(`${pair.kind} ${pair.title}`)
           ? pair
           : undefined
+    // Combined "w. sol" PDFs are one file — don't open the same PDF in both panes
+    const sol = solCandidate && solCandidate.path !== exam.path ? solCandidate : undefined
+    const combined = titleLooksSol && !sol
     setWorkspace({
       title: exam.title,
       examUrl: exam.path,
@@ -282,7 +286,9 @@ export function Papers() {
       examExternal: false,
       solutionsExternal: false,
       course,
-      note: `Served from the Gradient library (${it.source}).`,
+      note: combined
+        ? `Served from the Gradient library (${it.source}). Solutions are in the same PDF — scroll within Exam.`
+        : `Served from the Gradient library (${it.source}).`,
     })
   }
 

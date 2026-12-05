@@ -1514,17 +1514,27 @@ button.linkish:hover {
   max-width: 100%;
 }
 .ink.compact .ink-toolbar .tb-label {
-  display: none;
+  font-size: 0.65rem;
 }
 .ink.compact .ink-toolbar {
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  flex-wrap: wrap;
   gap: 4px;
-  padding: 6px;
+  padding: 6px 8px;
+  max-height: none;
+  overflow: visible;
 }
 .ink.compact .ink-toolbar button {
-  min-height: 34px;
-  padding: 0 8px;
+  min-height: 32px;
+  padding: 0 7px;
+}
+.ink.compact .ink-toolbar .finger-toggle .tb-label {
+  display: none;
+}
+.ink.compact .ink-pagebar .danger-soft {
+  font-size: 0.75rem;
+}
+.ink.compact .width-slider span {
+  font-size: 0.7rem;
 }
 @media (max-width: 900px) {
   .pred-row {
@@ -1540,23 +1550,36 @@ button.linkish:hover {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 4px 0 24px;
+  padding: 4px 0 88px;
   border-top: 1px solid var(--line);
-  min-height: min(62vh, 640px);
+  min-height: min(58vh, 560px);
 }
 .practice-setup .topic-picker {
   flex: 1;
-  min-height: 280px;
+  min-height: 240px;
 }
 .practice-setup .topic-col {
-  max-height: none;
-  min-height: 260px;
+  max-height: min(42vh, 360px);
+  min-height: 200px;
 }
 .practice-hero h1 {
   font-size: clamp(1.9rem, 3.5vw, 2.4rem);
 }
 .page.practice-sheet {
   animation: map-in 420ms ease-out;
+}
+.practice-sheet .sheet-actions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(12px);
 }
 /* Practice: command bar */
 .practice-top {
@@ -1582,7 +1605,7 @@ button.linkish:hover {
   background: color-mix(in srgb, var(--panel) 90%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 20px rgba(20, 40, 36, 0.08);
 }
 .cmdbar select {
   border-radius: 999px;
@@ -2135,10 +2158,12 @@ button.linkish:hover {
 }
 .mmap-node {
   cursor: pointer;
-  transition: transform 160ms ease;
 }
-.mmap-node:hover {
-  transform: scale(1.04);
+.mmap-node circle {
+  transition: stroke-width 140ms ease;
+}
+.mmap-node:hover circle {
+  stroke-width: 3;
 }
 .mmap-node.sel circle {
   stroke-width: 3.2;
@@ -2757,14 +2782,12 @@ button.linkish:hover {
 }
 .paper-card {
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter: blur(8px);
-  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  border-radius: 16px;
+  background: var(--panel);
+  transition: border-color 160ms ease;
 }
 .paper-card:hover {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  transform: translateY(-1px);
-  box-shadow: 0 10px 28px rgba(20, 40, 36, 0.08);
 }
 .paper-year {
   font-family: var(--serif);
@@ -2813,10 +2836,14 @@ button.linkish:hover {
 }
 .paper-card-body .paper-title {
   overflow-wrap: anywhere;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 8px;
+}
+.paper-card-body .paper-title .tag {
+  justify-self: end;
+  white-space: nowrap;
 }
 .paper-card-top .logbtn {
   flex: none;
@@ -3081,4 +3108,28 @@ button.linkish:hover {
 .page.practice,
 .page.recall {
   animation: map-in 380ms ease-out;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.settings-section:first-of-type {
+  border-top: none;
+  padding-top: 8px;
+}
+.settings-section h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+}
+.settings-section label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
 }

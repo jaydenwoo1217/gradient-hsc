@@ -69,7 +69,7 @@ export function Settings() {
     <div className="page narrow">
       <h1>Settings</h1>
 
-      <div className="card form">
+      <div className="settings-section">
         <h3>You</h3>
         <label>
           Name
@@ -91,7 +91,7 @@ export function Settings() {
         </label>
       </div>
 
-      <div className="card form">
+      <div className="settings-section">
         <h3>Handwriting recognition</h3>
         <p className="muted small">
           “Check my working” reads your handwriting on this device with pix2text-mfr 1.5 and checks every line. It’s free, needs no account, and nothing you write leaves the device. The recogniser is a one-time download of about 120 MB, then it works offline.
@@ -112,7 +112,7 @@ export function Settings() {
         </div>
       </div>
 
-      <div className="card form">
+      <div className="settings-section">
         <h3>Local papers &amp; resources</h3>
         <p className="muted small">
           Extra PDFs you upload stay on this device (IndexedDB) as a supplement. Official, THSC, and Drive maths packs live in the private Gradient library under Papers → Library.
@@ -156,7 +156,7 @@ export function Settings() {
         {localDocs.length > 8 && <p className="muted small">…and {localDocs.length - 8} more under Papers → On this device.</p>}
       </div>
 
-      <div className="card form">
+      <div className="settings-section">
         <h3>Resource packs (links)</h3>
         <p className="muted small">
           A pack is a list of links to your own papers (for example Google Drive). Import one and it shows under Papers → My Drive. For true local hosting, upload the PDFs above. Packs stay on this device and are never uploaded.
@@ -179,7 +179,7 @@ export function Settings() {
         </div>
       </div>
 
-      <div className="card form">
+      <div className="settings-section">
         <h3>Handwriting & display</h3>
         <label className="check">
           <input type="checkbox" checked={settings.pencilOnly} onChange={(e) => store.setSettings({ pencilOnly: e.target.checked })} /> Apple Pencil only (ignore finger and palm touches)
@@ -194,7 +194,7 @@ export function Settings() {
         </label>
       </div>
 
-      <div className="card form">
+      <div className="settings-section">
         <h3>Your data</h3>
         <p className="muted small">Progress is stored on this device. Export it to move to another device (the API key is never exported).</p>
         <div className="actions">
@@ -210,7 +210,7 @@ export function Settings() {
         {msg && <div className="muted small">{msg}</div>}
       </div>
 
-      <div className="card form">
+      <div className="settings-section">
         <h3>Install as an app</h3>
         <ul className="small">
           <li>
@@ -223,7 +223,7 @@ export function Settings() {
         </ul>
       </div>
 
-      <div className="card form">
+      <div className="settings-section">
         <details open={!!settings.apiKey}>
         <summary><h3>Optional: Claude</h3></summary>
         <p className="muted small">
@@ -264,7 +264,7 @@ export function Settings() {
         </details>
       </div>
 
-      <div className="card form">
+      <div className="settings-section">
         <h3>About</h3>
         <p className="muted small">
           Gradient is an independent study tool, not affiliated with NESA or any other app. Syllabus content is paraphrased from the NSW 2024 Mathematics Advanced, Extension 1 and Extension 2 syllabuses. Generated questions are original and every one is checked by an automated verifier. Past papers are linked where NESA and THSC Online host them, not copied. Exam weightings come from NESA's published marking-guideline mapping grids. Handwriting recognition uses the open pix2text-mfr 1.5 model (MIT licence).
