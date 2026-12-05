@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05T10:07:32.989Z",
+  "updated": "2026-12-05T10:14:54.462Z",
   "items": [
     {
       "id": "nesa-MA-2020-exam",
@@ -1879,6 +1879,106 @@
       "bytes": 506406
     },
     {
+      "id": "thsc-me1-task-2020-baulkham-hills-2020-w-sol",
+      "title": "2020 baulkham hills 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-baulkham-hills-2020-w-sol.pdf",
+      "bytes": 808770
+    },
+    {
+      "id": "thsc-me1-task-2020-cheltenham-girls-2020-w-sol",
+      "title": "2020 cheltenham girls 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-cheltenham-girls-2020-w-sol.pdf",
+      "bytes": 1429032
+    },
+    {
+      "id": "thsc-me1-task-2020-cranbrook-2020",
+      "title": "2020 cranbrook 2020",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-cranbrook-2020.pdf",
+      "bytes": 787696
+    },
+    {
+      "id": "thsc-me1-task-2020-girraween-2020-w-sol",
+      "title": "2020 girraween 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-girraween-2020-w-sol.pdf",
+      "bytes": 1149170
+    },
+    {
+      "id": "thsc-me1-task-2020-glenwood-2020-w-sol",
+      "title": "2020 glenwood 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-glenwood-2020-w-sol.pdf",
+      "bytes": 6199004
+    },
+    {
+      "id": "thsc-me1-task-2020-hornsby-girls-2020-w-sol",
+      "title": "2020 hornsby girls 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-hornsby-girls-2020-w-sol.pdf",
+      "bytes": 911992
+    },
+    {
+      "id": "thsc-me1-task-2020-james-ruse-2020-w-sol",
+      "title": "2020 james ruse 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-james-ruse-2020-w-sol.pdf",
+      "bytes": 10184238
+    },
+    {
+      "id": "thsc-me1-task-2020-killara-2020-w-sol",
+      "title": "2020 killara 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-killara-2020-w-sol.pdf",
+      "bytes": 738508
+    },
+    {
+      "id": "thsc-me1-task-2020-sydney-boys-2020-w-sol",
+      "title": "2020 sydney boys 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-sydney-boys-2020-w-sol.pdf",
+      "bytes": 5236401
+    },
+    {
+      "id": "thsc-me1-task-2020-sydney-tech-2020-w-sol",
+      "title": "2020 sydney tech 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/task/2020-sydney-tech-2020-w-sol.pdf",
+      "bytes": 751821
+    },
+    {
       "id": "thsc-me1-task-2024-barker-2024-w-sol",
       "title": "2024 barker 2024 w sol",
       "course": "ME1",
@@ -2237,6 +2337,326 @@
       "year": 2019,
       "path": "/library/thsc/ME1/trial/2019-sydney-tech-2019-w-sol.pdf",
       "bytes": 2404265
+    },
+    {
+      "id": "thsc-me1-trial-2020-abbotsleigh-2020",
+      "title": "2020 abbotsleigh 2020",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-abbotsleigh-2020.pdf",
+      "bytes": 774459
+    },
+    {
+      "id": "thsc-me1-trial-2020-ascham-2020-w-sol",
+      "title": "2020 ascham 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-ascham-2020-w-sol.pdf",
+      "bytes": 2858732
+    },
+    {
+      "id": "thsc-me1-trial-2020-barker-2020-w-sol",
+      "title": "2020 barker 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-barker-2020-w-sol.pdf",
+      "bytes": 1562903
+    },
+    {
+      "id": "thsc-me1-trial-2020-baulkham-hills-2020-w-sol",
+      "title": "2020 baulkham hills 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-baulkham-hills-2020-w-sol.pdf",
+      "bytes": 654000
+    },
+    {
+      "id": "thsc-me1-trial-2020-blacktown-boys-2020-w-sol",
+      "title": "2020 blacktown boys 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-blacktown-boys-2020-w-sol.pdf",
+      "bytes": 762817
+    },
+    {
+      "id": "thsc-me1-trial-2020-caringbah-2020-w-sol",
+      "title": "2020 caringbah 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-caringbah-2020-w-sol.pdf",
+      "bytes": 2179354
+    },
+    {
+      "id": "thsc-me1-trial-2020-cheltenham-girls-2020-w-sol",
+      "title": "2020 cheltenham girls 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-cheltenham-girls-2020-w-sol.pdf",
+      "bytes": 2347743
+    },
+    {
+      "id": "thsc-me1-trial-2020-cherrybrook-tech-2020-w-sol",
+      "title": "2020 cherrybrook tech 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-cherrybrook-tech-2020-w-sol.pdf",
+      "bytes": 2278223
+    },
+    {
+      "id": "thsc-me1-trial-2020-cranbrook-2020",
+      "title": "2020 cranbrook 2020",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-cranbrook-2020.pdf",
+      "bytes": 787696
+    },
+    {
+      "id": "thsc-me1-trial-2020-fort-st-2020-w-sol",
+      "title": "2020 fort st 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-fort-st-2020-w-sol.pdf",
+      "bytes": 2852638
+    },
+    {
+      "id": "thsc-me1-trial-2020-girraween-2020-w-sol",
+      "title": "2020 girraween 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-girraween-2020-w-sol.pdf",
+      "bytes": 602425
+    },
+    {
+      "id": "thsc-me1-trial-2020-glenwood-2020-w-sol",
+      "title": "2020 glenwood 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-glenwood-2020-w-sol.pdf",
+      "bytes": 2179480
+    },
+    {
+      "id": "thsc-me1-trial-2020-gosford-2020-w-sol",
+      "title": "2020 gosford 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-gosford-2020-w-sol.pdf",
+      "bytes": 3475749
+    },
+    {
+      "id": "thsc-me1-trial-2020-hornsby-girls-2020-w-sol",
+      "title": "2020 hornsby girls 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-hornsby-girls-2020-w-sol.pdf",
+      "bytes": 1621744
+    },
+    {
+      "id": "thsc-me1-trial-2020-hunters-hill-2020-w-sol",
+      "title": "2020 hunters hill 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-hunters-hill-2020-w-sol.pdf",
+      "bytes": 946220
+    },
+    {
+      "id": "thsc-me1-trial-2020-hurlstone-2020-w-sol",
+      "title": "2020 hurlstone 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-hurlstone-2020-w-sol.pdf",
+      "bytes": 2170605
+    },
+    {
+      "id": "thsc-me1-trial-2020-james-ruse-2020-w-sol",
+      "title": "2020 james ruse 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-james-ruse-2020-w-sol.pdf",
+      "bytes": 8126064
+    },
+    {
+      "id": "thsc-me1-trial-2020-killara-2020-w-sol",
+      "title": "2020 killara 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-killara-2020-w-sol.pdf",
+      "bytes": 586305
+    },
+    {
+      "id": "thsc-me1-trial-2020-manly-2020-w-sol",
+      "title": "2020 manly 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-manly-2020-w-sol.pdf",
+      "bytes": 556861
+    },
+    {
+      "id": "thsc-me1-trial-2020-merewether-2020-w-sol",
+      "title": "2020 merewether 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-merewether-2020-w-sol.pdf",
+      "bytes": 3615802
+    },
+    {
+      "id": "thsc-me1-trial-2020-newcastle-grammar-2020-w-sol",
+      "title": "2020 newcastle grammar 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-newcastle-grammar-2020-w-sol.pdf",
+      "bytes": 2054686
+    },
+    {
+      "id": "thsc-me1-trial-2020-normanhurst-boys-2020-w-sol",
+      "title": "2020 normanhurst boys 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-normanhurst-boys-2020-w-sol.pdf",
+      "bytes": 858384
+    },
+    {
+      "id": "thsc-me1-trial-2020-north-sydney-boys-2020-w-sol",
+      "title": "2020 north sydney boys 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-north-sydney-boys-2020-w-sol.pdf",
+      "bytes": 2786491
+    },
+    {
+      "id": "thsc-me1-trial-2020-north-sydney-girls-2020-w-sol",
+      "title": "2020 north sydney girls 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-north-sydney-girls-2020-w-sol.pdf",
+      "bytes": 1398416
+    },
+    {
+      "id": "thsc-me1-trial-2020-penrith-2020-w-sol",
+      "title": "2020 penrith 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-penrith-2020-w-sol.pdf",
+      "bytes": 1140416
+    },
+    {
+      "id": "thsc-me1-trial-2020-riverview-2020-w-sol",
+      "title": "2020 riverview 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-riverview-2020-w-sol.pdf",
+      "bytes": 3342544
+    },
+    {
+      "id": "thsc-me1-trial-2020-st-george-girls-2020-w-sol",
+      "title": "2020 st george girls 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-st-george-girls-2020-w-sol.pdf",
+      "bytes": 3945255
+    },
+    {
+      "id": "thsc-me1-trial-2020-sydney-boys-2020-w-sol",
+      "title": "2020 sydney boys 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-sydney-boys-2020-w-sol.pdf",
+      "bytes": 5308229
+    },
+    {
+      "id": "thsc-me1-trial-2020-sydney-girls-2020-w-sol",
+      "title": "2020 sydney girls 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-sydney-girls-2020-w-sol.pdf",
+      "bytes": 2970869
+    },
+    {
+      "id": "thsc-me1-trial-2020-sydney-grammar-2020-w-sol",
+      "title": "2020 sydney grammar 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-sydney-grammar-2020-w-sol.pdf",
+      "bytes": 455819
+    },
+    {
+      "id": "thsc-me1-trial-2020-sydney-tech-2020-w-sol",
+      "title": "2020 sydney tech 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-sydney-tech-2020-w-sol.pdf",
+      "bytes": 543790
+    },
+    {
+      "id": "thsc-me1-trial-2020-trinity-grammar-2020-w-sol",
+      "title": "2020 trinity grammar 2020 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2020,
+      "path": "/library/thsc/ME1/trial/2020-trinity-grammar-2020-w-sol.pdf",
+      "bytes": 2562454
     },
     {
       "id": "thsc-me1-trial-2024-abbotsleigh-2024-w-sol",
