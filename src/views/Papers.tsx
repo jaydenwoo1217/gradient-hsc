@@ -734,39 +734,43 @@ export function Papers() {
           {!all ? (
             <p className="muted">Loading the catalogue…</p>
           ) : (
-            <div className="muted small listcount">{list.length.toLocaleString()} papers{packedOnly ? ' in library' : ''}</div>
-            <div className="paper-results">
-              {list.slice(0, limit).map((p) => {
-                const id = `thsc:${p.v}:${p.t}`
-                const packed = Boolean(findHostedThsc(library, p))
-                return (
-                  <div key={id} className={`paper-card ${packed ? 'packed' : ''}`}>
-                    <div className="paper-card-top">
-                      <div className="paper-year">{p.y ?? '—'}</div>
-                      <div>
-                        <div className="paper-title">
-                          {tab === 'hsc' ? p.t : p.s}
-                          {packed && <span className="tag ok">in library</span>}
+            <>
+              <div className="muted small listcount">
+                {list.length.toLocaleString()} papers{packedOnly ? ' in library' : ''}
+              </div>
+              <div className="paper-results">
+                {list.slice(0, limit).map((p) => {
+                  const id = `thsc:${p.v}:${p.t}`
+                  const packed = Boolean(findHostedThsc(library, p))
+                  return (
+                    <div key={id} className={`paper-card ${packed ? 'packed' : ''}`}>
+                      <div className="paper-card-top">
+                        <div className="paper-year">{p.y ?? '—'}</div>
+                        <div>
+                          <div className="paper-title">
+                            {tab === 'hsc' ? p.t : p.s}
+                            {packed && <span className="tag ok">in library</span>}
+                          </div>
+                          <div className="muted small">
+                            {tab !== 'hsc' && p.t} {p.sol && <span className="tag ok">solutions</span>}
+                          </div>
                         </div>
-                        <div className="muted small">
-                          {tab !== 'hsc' && p.t} {p.sol && <span className="tag ok">solutions</span>}
-                        </div>
+                        <span className="grow" />
+                        <LogButton id={id} outOf={COURSES[course].examMarks} />
                       </div>
-                      <span className="grow" />
-                      <LogButton id={id} outOf={COURSES[course].examMarks} />
+                      <button className="primary start-btn" onClick={() => openThsc(p)}>
+                        {packed ? 'Open in workspace' : 'Start'}
+                      </button>
                     </div>
-                    <button className="primary start-btn" onClick={() => openThsc(p)}>
-                      {packed ? 'Open in workspace' : 'Start'}
-                    </button>
-                  </div>
-                )
-              })}
-              {list.length > limit && (
-                <button className="ghost more" onClick={() => setLimit((l) => l + 120)}>
-                  Show more ({(list.length - limit).toLocaleString()} left)
-                </button>
-              )}
-            </div>
+                  )
+                })}
+                {list.length > limit && (
+                  <button className="ghost more" onClick={() => setLimit((l) => l + 120)}>
+                    Show more ({(list.length - limit).toLocaleString()} left)
+                  </button>
+                )}
+              </div>
+            </>
           )}
           <p className="muted small">Packed THSC papers open from the Gradient library; others still open in THSC’s viewer.</p>
         </>
