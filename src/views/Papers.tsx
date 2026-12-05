@@ -499,11 +499,9 @@ export function Papers() {
         {has && (
           <button
             className="ghost"
+            title="Clear saved writing for this paper"
             onClick={() => {
-              void clearPaperAttempt(paperId).then(() => {
-                listPaperAttempts().then(setAttempts)
-                onStart()
-              })
+              void clearPaperAttempt(paperId).then(() => listPaperAttempts().then(setAttempts))
             }}
           >
             Fresh
