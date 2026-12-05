@@ -32,11 +32,24 @@ export type LibraryManifest = {
 
 let cache: LibraryManifest | null = null
 
+/**
+ * GitHub LFS media root for production PDFs.
+ * The library is ~1.6GB — too large for a GitHub Pages artifact — so prod loads
+ * PDFs from the repo's LFS CDN (CORS-enabled) while the manifest stays same-origin.
+ */
+const GITHUB_LIBRARY_MEDIA =
+  'https://media.githubusercontent.com/media/jaydenwoo1217/gradient-hsc/main/public/'
+
 /** Resolve a library path for GitHub Pages (`base: './'`) and local preview. */
 export function libraryAssetUrl(path: string): string {
   if (!path) return path
   if (/^https?:\/\//i.test(path) || path.startsWith('blob:') || path.startsWith('data:')) return path
   const rel = path.replace(/^\//, '')
+  // Prod: real LFS PDFs via GitHub media (Pages deploy keeps pointer stubs only)
+  if (import.meta.env.PROD && /\.pdf$/i.test(rel)) {
+    const underPublic = rel.startsWith('library/') ? rel : `library/${rel}`
+    return `${GITHUB_LIBRARY_MEDIA}${underPublic}`
+  }
   // BASE_URL is './' on Pages — resolve against the current document so /gradient-hsc/ works
   try {
     return new URL(rel, new URL(import.meta.env.BASE_URL || './', window.location.href)).href
