@@ -447,25 +447,38 @@ export function Papers() {
     onStart,
     onContinue,
     timedMins,
+    preferTimed,
   }: {
     paperId: string
     onStart: (o?: { timedMins?: number }) => void
     onContinue: () => void
     timedMins?: number
+    /** Monetisable For-you hero: Timed is the primary sit */
+    preferTimed?: boolean
   }) => {
     const has = attemptIds.has(paperId)
+    const canTime = typeof timedMins === 'number'
     return (
       <div className="paper-card-foot">
         {has ? (
           <button className="primary start-btn" onClick={onContinue}>
             Continue
           </button>
+        ) : preferTimed && canTime ? (
+          <button className="primary start-btn" title="Sit with exam timer" onClick={() => onStart({ timedMins })}>
+            Timed sit · {timedMins} min
+          </button>
         ) : (
           <button className="primary start-btn" onClick={() => onStart()}>
             Start
           </button>
         )}
-        {typeof timedMins === 'number' && !has && (
+        {!has && preferTimed && canTime && (
+          <button className="ghost" onClick={() => onStart()}>
+            Untimed
+          </button>
+        )}
+        {!has && !preferTimed && canTime && (
           <button className="ghost" title="Sit with exam timer" onClick={() => onStart({ timedMins })}>
             Timed
           </button>
@@ -658,9 +671,9 @@ export function Papers() {
         </div>
       )}
 
-      {tab !== 'local' && (
+      {tab !== 'local' && tab !== 'smart' && (
         <div className="paper-search">
-          {(topTab === 'smart' || (topTab === 'browse' && browseSub === 'official')) && (
+          {topTab === 'browse' && browseSub === 'official' && (
             <TopicPicker course={course} value={topics} onChange={setTopics} />
           )}
           <div className="paper-meta">
@@ -733,7 +746,7 @@ export function Papers() {
                 onChange={(e) => setQ(e.target.value)}
               />
             </label>
-            {(topTab === 'smart' || (topTab === 'browse' && browseSub === 'official')) && (
+            {topTab === 'browse' && browseSub === 'official' && (
               <button
                 className="primary search-cta"
                 onClick={() => {
@@ -776,40 +789,15 @@ export function Papers() {
         const showNextTopics = Boolean(topics.length && nextExamined.length)
         return (
           <div className="for-you">
-            <p className="for-you-lede muted">
-              One next past paper that targets your weak topics — Timed for exam conditions, ink auto-saves.
-            </p>
-            {weakPri.length > 0 && (
-              <div className="chip-row for-you-weak">
-                {weakPri.map((p) => {
-                  const a = areaById.get(p.skill.area)?.id
-                  const on = a ? topics.includes(a) : false
-                  return (
-                    <button
-                      key={p.skill.id}
-                      type="button"
-                      className={`chip ${on ? 'sel' : ''}`}
-                      onClick={() => {
-                        if (!a) return
-                        setTopics((t) => (t.includes(a) ? t.filter((x) => x !== a) : [...t, a]))
-                        setSearched(true)
-                      }}
-                    >
-                      {p.skill.name} · {Math.round(p.mastery * 100)}%
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-            {!weakPri.length && (
-              <p className="muted small">Practise a few questions and we’ll rank the next paper against your weak topics.</p>
-            )}
             {next ? (
               <div className="next-paper">
                 <div className="next-paper-kicker">
                   <Icon name="recommend" size={16} />
                   <strong>Sit this next</strong>
                 </div>
+                <p className="for-you-lede muted">
+                  One past paper for your weak topics — timed exam conditions, ink auto-saves on this device.
+                </p>
                 <div className="paper-card next-paper-card">
                   <div className="paper-card-top">
                     <div className="paper-year">{next.p.y}</div>
@@ -842,6 +830,7 @@ export function Papers() {
                   <StartContinue
                     paperId={`nesa:${course}:${next.p.y}`}
                     timedMins={COURSES[course].examMins}
+                    preferTimed
                     onStart={(o) => openNesa(next.p, o)}
                     onContinue={() => openNesa(next.p, { continueAttempt: true })}
                   />
@@ -854,6 +843,38 @@ export function Papers() {
                 <p className="muted small">Open Library for packed trials, or Browse the catalogue.</p>
               </div>
             )}
+            {weakPri.length > 0 && (
+              <div className="for-you-focus">
+                <div className="muted small">Focus from your mastery</div>
+                <div className="chip-row for-you-weak">
+                  {weakPri.map((p) => {
+                    const a = areaById.get(p.skill.area)?.id
+                    const on = a ? topics.includes(a) : false
+                    return (
+                      <button
+                        key={p.skill.id}
+                        type="button"
+                        className={`chip ${on ? 'sel' : ''}`}
+                        onClick={() => {
+                          if (!a) return
+                          setTopics((t) => (t.includes(a) ? t.filter((x) => x !== a) : [...t, a]))
+                          setSearched(true)
+                        }}
+                      >
+                        {p.skill.name} · {Math.round(p.mastery * 100)}%
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+            {!weakPri.length && (
+              <p className="muted small">Practise a few questions and we’ll retarget this paper to your weak topics.</p>
+            )}
+            <details className="for-you-refine">
+              <summary>Refine syllabus topics</summary>
+              <TopicPicker course={course} value={topics} onChange={(v) => { setTopics(v); setSearched(true) }} />
+            </details>
             {more.length > 0 && (
               <div className="for-you-more">
                 <h3 className="for-you-more-h">Also strong matches</h3>
