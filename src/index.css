@@ -1382,17 +1382,23 @@ button.linkish:hover {
   color: var(--accent);
 }
 .home-pulse {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr);
-  gap: 12px 18px;
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 28px;
   padding: 14px 0 22px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   margin-bottom: 28px;
 }
-.home-pulse > div,
-.home-pulse > button {
+.pulse-stats {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.pulse-stats > div,
+.pulse-stats > button {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1404,6 +1410,7 @@ button.linkish:hover {
   color: inherit;
   font: inherit;
   cursor: pointer;
+  min-width: 4.5rem;
 }
 .home-pulse strong {
   font-family: var(--serif);
@@ -1414,12 +1421,12 @@ button.linkish:hover {
 .pred-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  justify-content: flex-end;
-  width: 100%;
+  gap: 18px;
+  margin-left: auto;
 }
 .pred-inline {
-  text-align: right;
+  text-align: left;
+  min-width: 5.5rem;
 }
 .pred-inline .pred-mark {
   font-family: var(--serif);
@@ -1478,8 +1485,8 @@ button.linkish:hover {
 }
 .focus-rail {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 10px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px 20px;
   margin-bottom: 24px;
 }
 .focus-item {
@@ -1496,10 +1503,15 @@ button.linkish:hover {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  min-width: 0;
 }
 .focus-name {
   font-weight: 600;
   font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 .ink.compact .ink-toolbar .tb-label {
   display: none;
@@ -1515,12 +1527,9 @@ button.linkish:hover {
   padding: 0 8px;
 }
 @media (max-width: 900px) {
-  .home-pulse {
-    grid-template-columns: repeat(3, 1fr);
-  }
   .pred-row {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
+    margin-left: 0;
+    width: 100%;
   }
   .home-hero {
     padding-top: 2rem;

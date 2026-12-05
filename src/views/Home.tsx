@@ -97,18 +97,20 @@ export function Home() {
       </header>
 
       <section className="home-pulse" aria-label="Today at a glance">
-        <div>
-          <strong>{today.length}</strong>
-          <span className="muted small">today</span>
+        <div className="pulse-stats">
+          <div>
+            <strong>{today.length}</strong>
+            <span className="muted small">today</span>
+          </div>
+          <div>
+            <strong>{last50.length ? `${Math.round(acc * 100)}%` : '—'}</strong>
+            <span className="muted small">accuracy</span>
+          </div>
+          <button type="button" onClick={() => go('mistakes')}>
+            <strong>{openMistakes}</strong>
+            <span className="muted small">mistakes</span>
+          </button>
         </div>
-        <div>
-          <strong>{last50.length ? `${Math.round(acc * 100)}%` : '—'}</strong>
-          <span className="muted small">accuracy</span>
-        </div>
-        <button type="button" onClick={() => go('mistakes')}>
-          <strong>{openMistakes}</strong>
-          <span className="muted small">mistakes</span>
-        </button>
         <div className="pred-row">
           {courses.map((c) => (
             <PredictionCard key={c} course={c} />
@@ -143,17 +145,22 @@ export function Home() {
       </section>
 
       <section className="home-focus">
-        <h2>Focus areas</h2>
+        <div className="section-head">
+          <h2>Focus areas</h2>
+          <button type="button" className="ghost sm" onClick={() => go('map')}>
+            Full syllabus
+          </button>
+        </div>
         <div className="focus-rail">
-          {AREAS.filter((a) => COURSES[profile.course].includes.includes(a.course)).map((a) => (
-            <button key={a.id} type="button" className="focus-item" onClick={() => go(`map?area=${a.id}`)}>
-              <span className="muted small">
-                {a.course} · Y{a.year}
-              </span>
-              <span className="focus-name">{a.name}</span>
-              <Bar v={areaMastery(a.id, skills)} />
-            </button>
-          ))}
+          {AREAS.filter((a) => a.course === profile.course)
+            .slice(0, 8)
+            .map((a) => (
+              <button key={a.id} type="button" className="focus-item" onClick={() => go(`map?area=${a.id}`)}>
+                <span className="muted small">Year {a.year}</span>
+                <span className="focus-name">{a.name}</span>
+                <Bar v={areaMastery(a.id, skills)} />
+              </button>
+            ))}
         </div>
       </section>
     </div>
