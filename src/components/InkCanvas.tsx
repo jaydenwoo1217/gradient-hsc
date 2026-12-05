@@ -9,12 +9,16 @@ import { Icon } from './Icon'
 type Pt = { x: number; y: number; p: number }
 type Tool = 'pen' | 'highlighter' | 'eraser' | 'select'
 type Stroke = { pts: Pt[]; color: string; w: number; tool: 'pen' | 'highlighter' }
+/** Serializable writing paper — used by Papers desk persistence (Lane A). */
+export type InkDocument = { v: 1; pages: number; strokes: Stroke[] }
 export type InkHandle = {
   exportImage: () => { dataUrl: string; box: { x: number; y: number; w: number; h: number } } | null
   isEmpty: () => boolean
   clear: () => void
   height: () => number
   exportLines: () => InkLine[]
+  getDocument: () => InkDocument
+  loadDocument: (doc: InkDocument) => void
 }
 export type InkLine = { canvas: HTMLCanvasElement; y0: number; y1: number }
 export type Note = { y: number; verdict: 'ok' | 'error' | 'unclear'; comment: string }
@@ -233,6 +237,24 @@ export const InkCanvas = forwardRef<
       redo.current = []
       draw()
       force((n) => n + 1)
+    },
+    getDocument: () => ({
+      v: 1 as const,
+      pages,
+      strokes: strokes.current.map((s) => ({ ...s, pts: s.pts.map((p) => ({ ...p })) })),
+    }),
+    loadDocument: (doc: InkDocument) => {
+      strokes.current = (doc?.strokes ?? []).map((s) => ({
+        ...s,
+        pts: (s.pts ?? []).map((p) => ({ ...p })),
+        tool: s.tool === 'highlighter' ? 'highlighter' : 'pen',
+      }))
+      redo.current = []
+      setPages(Math.max(1, doc?.pages || 1))
+      requestAnimationFrame(() => {
+        draw()
+        force((n) => n + 1)
+      })
     },
     exportLines: () => {
       type G = { ss: Stroke[]; t: number; b: number; l: number; r: number }

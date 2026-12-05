@@ -91,3 +91,67 @@
   padding: 24px;
   text-align: left;
 }
+
+.papers-top-tabs {
+  margin-bottom: 8px;
+}
+.browse-subs {
+  margin: 0 0 12px;
+  width: fit-content;
+  max-width: 100%;
+}
+.continue-strip {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--panel));
+}
+.continue-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+.continue-head strong {
+  color: var(--text);
+}
+.continue-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.continue-chip {
+  max-width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.desk-actions {
+  flex-wrap: wrap;
+}
+.desk-actions .paper-card-foot {
+  flex: 1;
+  margin: 0;
+}
+.pws-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.pws-timer.warn {
+  color: var(--warn, #b45309);
+  border-color: color-mix(in srgb, var(--warn, #b45309) 40%, var(--line));
+}
+.pws-timer.done {
+  color: var(--bad);
+}
+.pws-saved {
+  color: var(--ok);
+}

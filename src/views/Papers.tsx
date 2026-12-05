@@ -18,24 +18,33 @@ import {
   type LocalDocMeta,
   type LocalKind,
 } from '../lib/localdocs'
+import { listPaperAttempts, type PaperAttemptMeta } from '../lib/paperAttempts'
 import { findHostedThsc, findLibraryPair, loadLibraryManifest, type LibraryItem } from '../lib/library'
 import './papers.css'
 import { Icon } from '../components/Icon'
 import { TopicPicker } from '../components/TopicPicker'
 import { PaperWorkspace, type WorkspaceDoc } from '../components/PaperWorkspace'
 import type { CourseId } from '../lib/types'
+import { useRoute } from '../lib/router'
 
 type Thsc = { c: CourseId; k: 'hsc' | 'trial' | 'task'; t: string; v: string; y: number | null; s: string; sol: boolean }
-type Tab = 'smart' | 'official' | 'hsc' | 'trial' | 'task' | 'library' | 'local' | 'drive'
-const TABS: { id: Tab; label: string }[] = [
+/** Desk IA (Cycle 2): For you · Library · Browse — catalogue lives under Browse. */
+type TopTab = 'smart' | 'library' | 'browse'
+type BrowseSub = 'official' | 'trial' | 'hsc' | 'task' | 'local' | 'drive'
+type CatalogueTab = BrowseSub | 'library' | 'smart'
+
+const TOP_TABS: { id: TopTab; label: string }[] = [
   { id: 'smart', label: 'For you' },
-  { id: 'official', label: 'Official HSC' },
   { id: 'library', label: 'Library' },
+  { id: 'browse', label: 'Browse' },
+]
+const BROWSE_SUBS: { id: BrowseSub; label: string }[] = [
+  { id: 'official', label: 'Official HSC' },
   { id: 'trial', label: 'Trials' },
   { id: 'hsc', label: 'Past HSC' },
-  { id: 'task', label: 'Assessment tasks' },
-  { id: 'local', label: 'My uploads' },
-  { id: 'drive', label: 'My Drive' },
+  { id: 'task', label: 'Tasks' },
+  { id: 'local', label: 'Uploads' },
+  { id: 'drive', label: 'Drive' },
 ]
 const TASKS = ['', '1', '2', '3', '4', 'Yearly', 'Preliminary', 'Trial', 'Half Yearly']
 
@@ -125,12 +134,23 @@ function libraryPaperType(it: LibraryItem): string | undefined {
 }
 
 export function Papers() {
+  const route = useRoute()
   const profile = useStore((s) => s.profile)
   const packs = useStore((s) => s.packs)
   const paperLog = useStore((s) => s.paperLog)
   const skills = useStore((s) => s.skills)
   const [course, setCourse] = useState<CourseId>(profile.course)
-  const [tab, setTab] = useState<Tab>('smart')
+  const [topTab, setTopTab] = useState<TopTab>(() => {
+    const t = route.params.get('tab')
+    if (t === 'smart' || t === 'library' || t === 'browse') return t
+    return 'library'
+  })
+  const [browseSub, setBrowseSub] = useState<BrowseSub>(() => {
+    const b = route.params.get('browse') as BrowseSub | null
+    if (b && BROWSE_SUBS.some((s) => s.id === b)) return b
+    return 'official'
+  })
+  const tab: CatalogueTab = topTab === 'browse' ? browseSub : topTab
   const [all, setAll] = useState<Thsc[] | null>(null)
   const [q, setQ] = useState('')
   const [school, setSchool] = useState('')
@@ -149,6 +169,8 @@ export function Papers() {
   const [libSource, setLibSource] = useState<'all' | 'nesa' | 'thsc' | 'drive'>('all')
   const [libKind, setLibKind] = useState<'all' | 'exam' | 'solutions' | 'notes'>('all')
   const [packedOnly, setPackedOnly] = useState(false)
+  const [attempts, setAttempts] = useState<PaperAttemptMeta[]>([])
+  const attemptIds = useMemo(() => new Set(attempts.filter((a) => a.hasInk).map((a) => a.paperId)), [attempts])
 
   useEffect(() => {
     if ((tab === 'hsc' || tab === 'trial' || tab === 'task') && !all) {
@@ -167,10 +189,27 @@ export function Papers() {
     load()
     return onLocalDocsChange(load)
   }, [])
+  useEffect(() => {
+    const load = () => listPaperAttempts().then(setAttempts)
+    load()
+    const onVis = () => {
+      if (document.visibilityState === 'visible') load()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [workspace])
+
+  // Deep links (Exam → Sit a library paper)
+  useEffect(() => {
+    const t = route.params.get('tab')
+    if (t === 'smart' || t === 'library' || t === 'browse') setTopTab(t)
+    const b = route.params.get('browse') as BrowseSub | null
+    if (b && BROWSE_SUBS.some((s) => s.id === b)) setBrowseSub(b)
+  }, [route])
 
   // Seed topic picker from weak areas when visiting “For you”
   useEffect(() => {
-    if (tab !== 'smart' || topics.length) return
+    if (topTab !== 'smart' || topics.length) return
     const weakAreas = [
       ...new Set(
         priorities(course, skills)
@@ -183,7 +222,7 @@ export function Papers() {
       setTopics(weakAreas)
       setSearched(true)
     }
-  }, [tab, course, skills, topics.length])
+  }, [topTab, course, skills, topics.length])
 
   const weakPri = useMemo(() => priorities(course, skills).filter((p) => p.mastery < 0.6).slice(0, 5), [course, skills])
 
@@ -291,7 +330,11 @@ export function Papers() {
   const scored = Object.values(paperLog).filter((l) => l.score !== undefined && l.outOf)
   const avg = scored.length ? scored.reduce((a, l) => a + l.score! / l.outOf!, 0) / scored.length : null
 
-  const openLibrary = (it: LibraryItem) => {
+  const openWorkspace = (doc: WorkspaceDoc, continueAttempt = false) => {
+    setWorkspace({ ...doc, continueAttempt })
+  }
+
+  const openLibrary = (it: LibraryItem, opts?: { continueAttempt?: boolean; timedMins?: number }) => {
     const pair = findLibraryPair(library, it)
     const titleLooksSol = /sol|mark|guideline|answer/i.test(`${it.kind} ${it.title}`)
     const exam = titleLooksSol && pair ? pair : it
@@ -304,89 +347,161 @@ export function Papers() {
     // Combined "w. sol" PDFs are one file — don't open the same PDF in both panes
     const sol = solCandidate && solCandidate.path !== exam.path ? solCandidate : undefined
     const combined = titleLooksSol && !sol
-    setWorkspace({
-      title: exam.title,
-      examUrl: exam.path,
-      solutionsUrl: sol?.path,
-      examExternal: false,
-      solutionsExternal: false,
-      course,
-      note: combined
-        ? `Served from the Gradient library (${it.source}). Solutions are in the same PDF — scroll within Exam.`
-        : `Served from the Gradient library (${it.source}).`,
-    })
+    const paperId = `lib:${it.id}`
+    openWorkspace(
+      {
+        paperId,
+        title: exam.title,
+        examUrl: exam.path,
+        solutionsUrl: sol?.path,
+        examExternal: false,
+        solutionsExternal: false,
+        course,
+        timedMins: opts?.timedMins,
+        note: combined
+          ? `Served from the Gradient library (${it.source}). Solutions are in the same PDF — scroll within Exam.`
+          : `Served from the Gradient library (${it.source}). Ink auto-saves on this device.`,
+      },
+      opts?.continueAttempt,
+    )
   }
 
-  const openThsc = (p: Thsc) => {
+  const openThsc = (p: Thsc, opts?: { continueAttempt?: boolean; timedMins?: number }) => {
     const hosted = findHostedThsc(library, p)
     if (hosted) {
-      openLibrary(hosted)
+      openLibrary(hosted, opts)
       return
     }
-    setWorkspace({
-      title: `${p.y ?? ''} ${p.s} ${p.t}`.trim(),
-      examUrl: thscUrl(p),
-      examExternal: true,
-      note: 'Not yet packed in the repo library — opens THSC’s viewer with lined writing paper beside it.',
-    })
+    const paperId = `thsc:${p.v}`
+    openWorkspace(
+      {
+        paperId,
+        title: `${p.y ?? ''} ${p.s} ${p.t}`.trim(),
+        examUrl: thscUrl(p),
+        examExternal: true,
+        course,
+        timedMins: opts?.timedMins,
+        note: 'Not yet packed in the repo library — opens THSC’s viewer with lined writing paper beside it.',
+      },
+      opts?.continueAttempt,
+    )
   }
 
-  const openNesa = (p: NesaRow) => {
+  const openNesa = (p: NesaRow, opts?: { continueAttempt?: boolean; timedMins?: number }) => {
     const examined = topicsForYear(course, p.y)
     const libExam = hostedNesa.get(`nesa-${course}-${p.y}-exam`)
     const libSol = hostedNesa.get(`nesa-${course}-${p.y}-solutions`)
     const cachedExam = localDocs.find((d) => d.sourceUrl === p.paper)
     const cachedSol = localDocs.find((d) => d.sourceUrl === p.mg)
+    const paperId = `nesa:${course}:${p.y}`
+    const topicNames = examined.map((t) => t.name)
     if (libExam) {
-      setWorkspace({
-        title: `${p.y} HSC ${COURSES[course].name}`,
-        examUrl: libExam.path,
-        solutionsUrl: libSol?.path,
-        examExternal: false,
-        solutionsExternal: false,
-        course,
-        topics: examined.map((t) => t.name),
-        note: 'Official NESA paper from the Gradient library.',
-      })
+      openWorkspace(
+        {
+          paperId,
+          title: `${p.y} HSC ${COURSES[course].name}`,
+          examUrl: libExam.path,
+          solutionsUrl: libSol?.path,
+          examExternal: false,
+          solutionsExternal: false,
+          course,
+          topics: topicNames,
+          timedMins: opts?.timedMins,
+          note: 'Official NESA paper from the Gradient library. Ink auto-saves on this device.',
+        },
+        opts?.continueAttempt,
+      )
       return
     }
-    setWorkspace({
-      title: `${p.y} HSC ${COURSES[course].name}`,
-      examUrl: p.paper,
-      solutionsUrl: p.mg,
-      examLocalId: cachedExam?.id,
-      solutionsLocalId: cachedSol?.id,
-      examExternal: !cachedExam,
-      solutionsExternal: !cachedSol,
-      cacheable: true,
-      course,
-      topics: examined.map((t) => t.name),
-      note: cachedExam ? 'Exam PDF is on this device.' : 'Save the NESA PDFs on this device for offline split-screen practice.',
-    })
+    openWorkspace(
+      {
+        paperId,
+        title: `${p.y} HSC ${COURSES[course].name}`,
+        examUrl: p.paper,
+        solutionsUrl: p.mg,
+        examLocalId: cachedExam?.id,
+        solutionsLocalId: cachedSol?.id,
+        examExternal: !cachedExam,
+        solutionsExternal: !cachedSol,
+        cacheable: true,
+        course,
+        topics: topicNames,
+        timedMins: opts?.timedMins,
+        note: cachedExam ? 'Exam PDF is on this device.' : 'Save the NESA PDFs on this device for offline split-screen practice.',
+      },
+      opts?.continueAttempt,
+    )
   }
 
-  const openLocal = (it: LocalDocMeta) => {
+  const StartContinue = ({
+    paperId,
+    onStart,
+    onContinue,
+    timedMins,
+  }: {
+    paperId: string
+    onStart: (o?: { timedMins?: number }) => void
+    onContinue: () => void
+    timedMins?: number
+  }) => {
+    const has = attemptIds.has(paperId)
+    return (
+      <div className="paper-card-foot">
+        {has ? (
+          <button className="primary start-btn" onClick={onContinue}>
+            Continue
+          </button>
+        ) : (
+          <button className="primary start-btn" onClick={() => onStart()}>
+            Start
+          </button>
+        )}
+        {typeof timedMins === 'number' && !has && (
+          <button className="ghost" title="Sit with exam timer" onClick={() => onStart({ timedMins })}>
+            Timed
+          </button>
+        )}
+        {has && (
+          <button className="ghost" onClick={() => onStart()}>
+            Fresh
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  const openLocal = (it: LocalDocMeta, opts?: { continueAttempt?: boolean }) => {
     const pair = it.pairId ? localDocs.find((d) => d.id === it.pairId) : localDocs.find((d) => d.pairId === it.id)
     const exam = it.kind === 'solutions' ? pair : it
     const sol = it.kind === 'solutions' ? it : pair?.kind === 'solutions' ? pair : undefined
-    setWorkspace({
-      title: exam?.title ?? it.title,
-      examLocalId: exam?.id,
-      solutionsLocalId: sol?.id,
-      note: 'Hosted on this device only — never uploaded.',
-    })
+    openWorkspace(
+      {
+        paperId: `local:${exam?.id ?? it.id}`,
+        title: exam?.title ?? it.title,
+        examLocalId: exam?.id,
+        solutionsLocalId: sol?.id,
+        course,
+        note: 'Hosted on this device only — never uploaded. Ink auto-saves.',
+      },
+      opts?.continueAttempt,
+    )
   }
 
-  const openDrive = (it: PackItem, siblings: PackItem[]) => {
+  const openDrive = (it: PackItem, siblings: PackItem[], opts?: { continueAttempt?: boolean }) => {
     const sol = siblings.find((s) => s.id !== it.id && /sol/i.test(s.kind + s.title) && (s.folder === it.folder || !it.folder))
-    setWorkspace({
-      title: it.title,
-      examUrl: it.url,
-      examExternal: true,
-      solutionsUrl: sol?.url,
-      solutionsExternal: Boolean(sol),
-      note: 'From your private Drive pack links on this device. Upload the PDFs under “On this device” for true local hosting.',
-    })
+    openWorkspace(
+      {
+        paperId: `drive:${it.id}`,
+        title: it.title,
+        examUrl: it.url,
+        examExternal: true,
+        solutionsUrl: sol?.url,
+        solutionsExternal: Boolean(sol),
+        course,
+        note: 'Drive link — writing paper still auto-saves on this device.',
+      },
+      opts?.continueAttempt,
+    )
   }
 
   const uploadFiles = async (files: FileList | null) => {
@@ -413,7 +528,8 @@ export function Papers() {
         if (exam && sol) await pairLocalDocs(exam.id, sol.id)
       }
       setUploadMsg(`Saved ${added.length} file${added.length === 1 ? '' : 's'} on this device.`)
-      setTab('local')
+      setTopTab('browse')
+      setBrowseSub('local')
     } catch (e) {
       setUploadMsg((e as Error).message)
     } finally {
@@ -430,15 +546,17 @@ export function Papers() {
       />
     )
 
+  const continueStrip = attempts.filter((a) => a.hasInk).slice(0, 4)
+
   return (
     <div className="page papers-page">
       <header className="pagehead papers-hero">
         <div>
           <h1>Papers</h1>
           <p className="muted">
-            Topic search, smart picks, and a packed PDF library for split Exam / Solutions / Writing paper.
-            {library.length > 0 && ` ${library.length.toLocaleString()} files in library.`}
-            {done > 0 && ` You've logged ${done}${avg !== null ? `, avg ${Math.round(avg * 100)}%` : ''}.`}
+            Your paper desk — For you picks, the packed Library, or Browse the catalogue.
+            {library.length > 0 && ` ${library.length.toLocaleString()} files packed.`}
+            {done > 0 && ` Logged ${done}${avg !== null ? `, avg ${Math.round(avg * 100)}%` : ''}.`}
           </p>
         </div>
         <label className="button upload-cta">
@@ -455,44 +573,109 @@ export function Papers() {
           </button>
         ))}
       </div>
-      <div className="tabs">
-        {TABS.filter((t) => t.id !== 'drive' || packs.length).map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-            {t.id === 'local' && <Icon name="device" size={14} />}
+      <div className="tabs papers-top-tabs">
+        {TOP_TABS.map((t) => (
+          <button key={t.id} className={topTab === t.id ? 'on' : ''} onClick={() => setTopTab(t.id)}>
             {t.id === 'library' && <Icon name="library" size={14} />}
             {t.id === 'smart' && <Icon name="recommend" size={14} />}
+            {t.id === 'browse' && <Icon name="search" size={14} />}
             {t.label}
-            {t.id === 'local' && localDocs.length > 0 && <span className="tab-count">{localDocs.length}</span>}
             {t.id === 'library' && library.length > 0 && <span className="tab-count">{library.length}</span>}
           </button>
         ))}
       </div>
+      {topTab === 'browse' && (
+        <div className="seg browse-subs">
+          {BROWSE_SUBS.filter((s) => s.id !== 'drive' || packs.length).map((s) => (
+            <button key={s.id} className={browseSub === s.id ? 'on' : ''} onClick={() => setBrowseSub(s.id)}>
+              {s.label}
+              {s.id === 'local' && localDocs.length > 0 && <span className="tab-count">{localDocs.length}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {continueStrip.length > 0 && topTab !== 'browse' && (
+        <div className="continue-strip">
+          <div className="continue-head">
+            <Icon name="write" size={16} />
+            <strong>Continue writing</strong>
+          </div>
+          <div className="continue-row">
+            {continueStrip.map((a) => (
+              <button
+                key={a.paperId}
+                type="button"
+                className="continue-chip"
+                onClick={() => {
+                  const lib = library.find((i) => `lib:${i.id}` === a.paperId)
+                  if (lib) {
+                    openLibrary(lib, { continueAttempt: true })
+                    return
+                  }
+                  const nesaMatch = a.paperId.match(/^nesa:([^:]+):(\d+)$/)
+                  if (nesaMatch) {
+                    const c = nesaMatch[1] as CourseId
+                    const y = Number(nesaMatch[2])
+                    const hit = (nesa as NesaRow[]).find((p) => p.c === c && p.y === y)
+                    if (hit) {
+                      if (c !== course) setCourse(c)
+                      openNesa(hit, { continueAttempt: true })
+                      return
+                    }
+                  }
+                  const thscMatch = a.paperId.match(/^thsc:(.+)$/)
+                  if (thscMatch && all) {
+                    const hit = all.find((p) => String(p.v) === thscMatch[1])
+                    if (hit) {
+                      openThsc(hit, { continueAttempt: true })
+                      return
+                    }
+                  }
+                  const local = localDocs.find((d) => `local:${d.id}` === a.paperId)
+                  if (local) {
+                    openLocal(local, { continueAttempt: true })
+                    return
+                  }
+                  setTopTab('library')
+                }}
+              >
+                {a.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {tab !== 'local' && (
-        <div className="card paper-search">
-          <TopicPicker course={course} value={topics} onChange={setTopics} />
+        <div className="paper-search">
+          {(topTab === 'smart' || topTab === 'browse') && <TopicPicker course={course} value={topics} onChange={setTopics} />}
           <div className="paper-meta">
-            <label>
-              Task
-              <select value={task} onChange={(e) => setTask(e.target.value)}>
-                <option value="">Any</option>
-                {TASKS.filter(Boolean).map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              School
-              <input placeholder="e.g. North Sydney Boys" value={school} onChange={(e) => setSchool(e.target.value)} />
-            </label>
-            <label>
-              Course
-              <select value={course} onChange={(e) => setCourse(e.target.value as CourseId)}>
-                {(['MA', 'ME1', 'ME2'] as CourseId[]).map((c) => (
-                  <option key={c} value={c}>{COURSES[c].name}</option>
-                ))}
-              </select>
-            </label>
+            {(tab === 'hsc' || tab === 'trial' || tab === 'task') && (
+              <>
+                <label>
+                  Task
+                  <select value={task} onChange={(e) => setTask(e.target.value)}>
+                    <option value="">Any</option>
+                    {TASKS.filter(Boolean).map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  School
+                  <input placeholder="e.g. North Sydney Boys" value={school} onChange={(e) => setSchool(e.target.value)} />
+                </label>
+              </>
+            )}
+            {tab === 'library' && (
+              <label>
+                School
+                <input placeholder="e.g. North Sydney Boys" value={school} onChange={(e) => setSchool(e.target.value)} />
+              </label>
+            )}
             {(tab === 'hsc' || tab === 'trial' || tab === 'task') && (
               <label>
                 Year
@@ -537,7 +720,16 @@ export function Papers() {
                 onChange={(e) => setQ(e.target.value)}
               />
             </label>
-            <button className="primary search-cta" onClick={() => { setSearched(true); if (tab === 'smart') setTab('official') }}>
+            <button
+              className="primary search-cta"
+              onClick={() => {
+                setSearched(true)
+                if (topTab === 'smart') {
+                  setTopTab('browse')
+                  setBrowseSub('official')
+                }
+              }}
+            >
               Search
             </button>
             <button
@@ -577,7 +769,8 @@ export function Papers() {
                     const a = areaById.get(p.skill.area)?.id
                     if (a) setTopics((t) => (t.includes(a) ? t : [...t, a]))
                     setSearched(true)
-                    setTab('official')
+                    setTopTab('browse')
+                    setBrowseSub('official')
                   }}
                 >
                   {p.skill.name} · {Math.round(p.mastery * 100)}%
@@ -593,6 +786,7 @@ export function Papers() {
                 examined.map((t) => ({ areaId: t.areaId, name: t.name })),
                 topics,
               )
+              const showTopics = topics.length > 0 && examined.length > 0
               return (
                 <div key={p.y} className="paper-card card">
                   <div className="paper-card-top">
@@ -604,21 +798,26 @@ export function Papers() {
                     <span className="grow" />
                     <LogButton id={`nesa:${course}:${p.y}`} outOf={COURSES[course].examMarks} />
                   </div>
-                  <div className="topic-split">
-                    <div>
-                      <div className="topic-split-h">Selected topics</div>
-                      {selectedTopics.length ? selectedTopics.map((t) => <span key={t.name} className="chip sel">{t.name}</span>) : <span className="muted small">—</span>}
+                  {showTopics && (
+                    <div className="topic-split">
+                      <div>
+                        <div className="topic-split-h">Selected topics</div>
+                        {selectedTopics.length ? selectedTopics.map((t) => <span key={t.name} className="chip sel">{t.name}</span>) : <span className="muted small">—</span>}
+                      </div>
+                      <div>
+                        <div className="topic-split-h">Other topics</div>
+                        {other.slice(0, 6).map((t) => (
+                          <span key={t.name} className="chip">{t.name}</span>
+                        ))}
+                      </div>
                     </div>
-                    <div>
-                      <div className="topic-split-h">Other topics</div>
-                      {other.slice(0, 6).map((t) => (
-                        <span key={t.name} className="chip">{t.name}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <button className="primary start-btn" onClick={() => openNesa(p)}>
-                    Start
-                  </button>
+                  )}
+                  <StartContinue
+                    paperId={`nesa:${course}:${p.y}`}
+                    timedMins={COURSES[course].examMins}
+                    onStart={(o) => openNesa(p, o)}
+                    onContinue={() => openNesa(p, { continueAttempt: true })}
+                  />
                 </div>
               )
             })}
@@ -635,8 +834,9 @@ export function Papers() {
             )
             const cached = localDocs.some((d) => d.sourceUrl === p.paper)
             const packed = hostedNesa.has(`nesa-${course}-${p.y}-exam`)
+            const showTopics = searched && topics.length > 0 && examined.length > 0
             return (
-              <div key={p.y} className="paper-card card">
+              <div key={p.y} className="paper-card">
                 <div className="paper-card-top">
                   <div className="paper-year">{p.y}</div>
                   <div>
@@ -645,14 +845,18 @@ export function Papers() {
                       {packed ? <span className="tag ok">in library</span> : cached ? <span className="tag ok">on device</span> : null}
                     </div>
                     <div className="links">
-                      <a href={p.paper} target="_blank" rel="noreferrer">Paper <Icon name="external" size={13} /></a>
-                      <a href={p.mg} target="_blank" rel="noreferrer">Marking guidelines <Icon name="external" size={13} /></a>
+                      <a href={p.paper} target="_blank" rel="noreferrer">
+                        Paper <Icon name="external" size={13} />
+                      </a>
+                      <a href={p.mg} target="_blank" rel="noreferrer">
+                        Marking guidelines <Icon name="external" size={13} />
+                      </a>
                     </div>
                   </div>
                   <span className="grow" />
                   <LogButton id={`nesa:${course}:${p.y}`} outOf={COURSES[course].examMarks} />
                 </div>
-                {(searched && topics.length > 0) && (
+                {showTopics && (
                   <div className="topic-split">
                     <div>
                       <div className="topic-split-h">Selected topics</div>
@@ -661,16 +865,23 @@ export function Papers() {
                     <div>
                       <div className="topic-split-h">Other topics</div>
                       {other.slice(0, 8).map((t) => (
-                        <span key={t.name} className="chip">{t.name}</span>
+                        <span key={t.name} className="chip">
+                          {t.name}
+                        </span>
                       ))}
                     </div>
                   </div>
                 )}
-                <button className="primary start-btn" onClick={() => openNesa(p)}>Start</button>
+                <StartContinue
+                  paperId={`nesa:${course}:${p.y}`}
+                  timedMins={COURSES[course].examMins}
+                  onStart={(o) => openNesa(p, o)}
+                  onContinue={() => openNesa(p, { continueAttempt: true })}
+                />
               </div>
             )
           })}
-          <p className="muted small">Papers © NSW Education Standards Authority. Packed copies live in the private Gradient library.</p>
+          <p className="muted small">Papers © NSW Education Standards Authority. Packed copies live in the Gradient library.</p>
         </div>
       )}
 
@@ -717,11 +928,14 @@ export function Papers() {
                       </div>
                     </div>
                   </div>
-                  <div className="paper-card-foot">
+                  <div className="paper-card-foot desk-actions">
                     <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
-                    <button className="primary start-btn" onClick={() => openLibrary(it)}>
-                      Open in workspace
-                    </button>
+                    <StartContinue
+                      paperId={`lib:${it.id}`}
+                      timedMins={COURSES[course].examMins}
+                      onStart={(o) => openLibrary(it, o)}
+                      onContinue={() => openLibrary(it, { continueAttempt: true })}
+                    />
                   </div>
                 </div>
               )
@@ -754,7 +968,9 @@ export function Papers() {
               <div className="paper-results">
                 {list.slice(0, limit).map((p) => {
                   const id = `thsc:${p.v}:${p.t}`
-                  const packed = Boolean(findHostedThsc(library, p))
+                  const hosted = findHostedThsc(library, p)
+                  const packed = Boolean(hosted)
+                  const paperId = hosted ? `lib:${hosted.id}` : `thsc:${p.v}`
                   return (
                     <div key={id} className={`paper-card ${packed ? 'packed' : ''}`}>
                       <div className="paper-card-top">
@@ -771,9 +987,12 @@ export function Papers() {
                         <span className="grow" />
                         <LogButton id={id} outOf={COURSES[course].examMarks} />
                       </div>
-                      <button className="primary start-btn" onClick={() => openThsc(p)}>
-                        {packed ? 'Open in workspace' : 'Start'}
-                      </button>
+                      <StartContinue
+                        paperId={paperId}
+                        timedMins={COURSES[course].examMins}
+                        onStart={(o) => openThsc(p, o)}
+                        onContinue={() => openThsc(p, { continueAttempt: true })}
+                      />
                     </div>
                   )
                 })}
@@ -833,9 +1052,11 @@ export function Papers() {
                     <Icon name="trash" size={14} />
                   </button>
                 </div>
-                <button className="primary start-btn" onClick={() => openLocal(d)}>
-                  Open locally
-                </button>
+                <StartContinue
+                  paperId={`local:${d.id}`}
+                  onStart={() => openLocal(d)}
+                  onContinue={() => openLocal(d, { continueAttempt: true })}
+                />
               </div>
             ))}
           </div>
@@ -845,10 +1066,10 @@ export function Papers() {
       {tab === 'drive' && (
         <div className="paper-results">
           <div className="muted small listcount">
-            {driveItems.length} link{driveItems.length === 1 ? '' : 's'} from {packs.map((p) => p.name).join(', ') || 'your packs'}. Prefer the Library tab for packed Drive maths resources.
+            {driveItems.length} link{driveItems.length === 1 ? '' : 's'} from {packs.map((p) => p.name).join(', ') || 'your packs'}. Prefer the Library desk for packed Drive maths.
           </div>
           {driveItems.map((it) => (
-            <div key={it.id} className="paper-card card">
+            <div key={it.id} className="paper-card">
               <div className="paper-card-top">
                 <span className={`tag kind-${it.kind}`}>{it.kind}</span>
                 <div className="paper-title">
@@ -858,7 +1079,11 @@ export function Papers() {
                 <span className="grow" />
                 <LogButton id={`drive:${it.id}`} outOf={COURSES[course].examMarks} />
               </div>
-              <button className="primary start-btn" onClick={() => openDrive(it, driveItems)}>Start</button>
+              <StartContinue
+                paperId={`drive:${it.id}`}
+                onStart={() => openDrive(it, driveItems)}
+                onContinue={() => openDrive(it, driveItems, { continueAttempt: true })}
+              />
             </div>
           ))}
         </div>

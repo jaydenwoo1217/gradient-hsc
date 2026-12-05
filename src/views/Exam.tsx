@@ -178,8 +178,12 @@ export function Exam() {
           </label>
           <p className="muted small">{COURSES[course].items}. Offline generators cover the syllabus; AI marking of written working needs an API key.</p>
           <button className="primary big" onClick={start}>
-            Start exam
+            Start quick mock
           </button>
+          <button className="ghost" onClick={() => go('papers?tab=library')}>
+            Sit a library paper
+          </button>
+          <p className="muted small">Library papers open the real PDF desk with writing that auto-saves — use Timed on a card for exam conditions.</p>
         </div>
       </div>
     )
