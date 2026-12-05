@@ -100,6 +100,7 @@ function walkThsc(dir) {
         bytes: statSync(p).size,
         hasSolutions: Boolean(hit?.sol) || /w-sol|sol/.test(base),
         viewno: hit ? String(hit.v) : undefined,
+        paperType: hit?.k || kind,
       })
     }
   }

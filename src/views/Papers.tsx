@@ -118,6 +118,12 @@ function guessKind(name: string): LocalKind {
   return 'exam'
 }
 
+function libraryPaperType(it: LibraryItem): string | undefined {
+  if (it.paperType) return it.paperType
+  const m = it.path?.match(/\/thsc\/[^/]+\/(hsc|trial|task)\//i)
+  return m?.[1]?.toLowerCase()
+}
+
 export function Papers() {
   const profile = useStore((s) => s.profile)
   const packs = useStore((s) => s.packs)
@@ -690,29 +696,36 @@ export function Papers() {
             {school ? ` · “${school}”` : ''}
           </div>
           <div className="paper-results">
-            {libraryItems.slice(0, limit).map((it) => (
-              <div key={it.id} className="paper-card">
-                <div className="paper-card-top">
-                  <span className={`tag kind-${it.kind}`}>{it.kind}</span>
-                  <div className="paper-card-body">
-                    <div className="paper-title">
-                      {it.title}
-                      <span className="tag ok">{it.source}</span>
-                    </div>
-                    <div className="muted small">
-                      {it.year ?? ''} {it.school ?? ''} {it.folder ? `· ${it.folder}` : ''}
-                      {it.bytes ? ` · ${formatBytes(it.bytes)}` : ''}
+            {libraryItems.slice(0, limit).map((it) => {
+              const ptype = libraryPaperType(it)
+              return (
+                <div key={it.id} className="paper-card">
+                  <div className="paper-card-top">
+                    <span className={`tag kind-${it.kind}`}>{it.kind}</span>
+                    <div className="paper-card-body">
+                      <div className="paper-title">
+                        {it.title}
+                        <span className="tag ok">{it.source}</span>
+                      </div>
+                      <div className="muted small">
+                        {it.year ?? ''}
+                        {it.school ? ` · ${it.school}` : ''}
+                        {ptype ? ` · ${ptype}` : ''}
+                        {it.folder ? ` · ${it.folder}` : ''}
+                        {it.bytes ? ` · ${formatBytes(it.bytes)}` : ''}
+                        {it.hasSolutions ? ' · w/ solutions' : ''}
+                      </div>
                     </div>
                   </div>
+                  <div className="paper-card-foot">
+                    <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
+                    <button className="primary start-btn" onClick={() => openLibrary(it)}>
+                      Open in workspace
+                    </button>
+                  </div>
                 </div>
-                <div className="paper-card-foot">
-                  <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
-                  <button className="primary start-btn" onClick={() => openLibrary(it)}>
-                    Open in workspace
-                  </button>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
           {libraryItems.length > limit && (
             <button className="ghost more" onClick={() => setLimit((l) => l + 120)}>

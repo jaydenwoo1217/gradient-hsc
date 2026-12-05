@@ -47,20 +47,38 @@
 
 .pws-meta {
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  min-width: 0;
+}
+
+.pws-meta-row {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  margin: 0 0 8px;
+  min-width: 0;
 }
 
 .pws-meta .tag {
   font-size: 0.72rem;
+  flex: none;
+}
+
+.pws-meta .pws-note {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pws-topics {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
 }
 
 .pws-external {

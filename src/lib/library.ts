@@ -20,6 +20,8 @@ export type LibraryItem = {
   folder?: string
   topics?: string[]
   viewno?: string
+  /** THSC catalogue kind: hsc | trial | task */
+  paperType?: string
 }
 
 export type LibraryManifest = {

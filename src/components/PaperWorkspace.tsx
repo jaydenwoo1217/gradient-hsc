@@ -164,22 +164,25 @@ export function PaperWorkspace({ doc, onClose, onDocChange }: { doc: WorkspaceDo
       </div>
       {(doc.note || (doc.topics && doc.topics.length > 0) || doc.course) && (
         <div className="pws-meta">
-          {doc.course && <span className="tag">{doc.course}</span>}
-          {doc.solutionsUrl || doc.solutionsLocalId ? (
-            <span className="tag ok">solutions linked</span>
-          ) : (
-            <span className="tag">exam only</span>
-          )}
+          <div className="pws-meta-row">
+            {doc.course && <span className="tag">{doc.course}</span>}
+            {doc.solutionsUrl || doc.solutionsLocalId ? (
+              <span className="tag ok">solutions linked</span>
+            ) : (
+              <span className="tag">exam only</span>
+            )}
+            {doc.note && <span className="muted small pws-note">{doc.note}</span>}
+          </div>
           {doc.topics && doc.topics.length > 0 && (
             <div className="pws-topics">
-              {doc.topics.slice(0, 6).map((t) => (
+              {doc.topics.slice(0, 4).map((t) => (
                 <span key={t} className="chip sel">
                   {t}
                 </span>
               ))}
+              {doc.topics.length > 4 && <span className="muted small">+{doc.topics.length - 4}</span>}
             </div>
           )}
-          {doc.note && <span className="muted small pws-note">{doc.note}</span>}
         </div>
       )}
       <div className={`pws-panes cols-${Math.min(3, cols)}`}>
