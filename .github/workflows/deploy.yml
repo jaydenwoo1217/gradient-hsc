@@ -19,6 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Do not pull Git LFS — the paper library is ~1.6GB and exceeds Pages
+          # soft limits. Prod loads PDFs from media.githubusercontent.com instead.
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -26,6 +30,13 @@ jobs:
       - run: npm ci
       - run: npm run selftest
       - run: npm run build
+      - name: Drop LFS pointer stubs from the Pages artifact
+        run: |
+          # Manifest + non-PDF assets stay; pointer "PDFs" are unused in prod
+          # (libraryAssetUrl routes .pdf to GitHub media CDN).
+          find dist/library -type f -name '*.pdf' -delete
+          du -sh dist dist/library
+          test -f dist/library/manifest.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
