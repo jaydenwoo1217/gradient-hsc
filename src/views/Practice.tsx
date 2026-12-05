@@ -130,7 +130,7 @@ export function Practice({ route }: { route: Route }) {
             >
               Keep going
             </button>
-            <button onClick={() => go('home')}>Dashboard</button>
+            <button onClick={() => go('home')}>Home</button>
           </div>
         </div>
       </div>
@@ -140,11 +140,11 @@ export function Practice({ route }: { route: Route }) {
   if (sheetOpen && !qidParam) {
     return (
       <div className="page practice-sheet">
-        <header className="pagehead">
+        <header className="pagehead practice-hero">
           <h1>Practice</h1>
-          <p className="muted">Choose topics for this session, or start a smart mix that adapts to your weak spots.</p>
+          <p className="muted">One session. Pick topics, or let Gradient aim at your weak spots.</p>
         </header>
-        <div className="card">
+        <div className="practice-setup">
           <TopicPicker course={course} value={areas} onChange={setAreas} showSkills skills={pickedSkills} onSkillsChange={setPickedSkills} />
           <div className="sheet-actions">
             <button

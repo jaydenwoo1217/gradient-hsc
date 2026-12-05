@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05T09:57:31.690Z",
+  "updated": "2026-12-05T10:03:37.104Z",
   "items": [
     {
       "id": "nesa-MA-2020-exam",
@@ -399,6 +399,66 @@
       "pairHint": "nesa-ME2-2025-exam"
     },
     {
+      "id": "thsc-ma-task-2019-fort-st-2019-w-sol",
+      "title": "2019 fort st 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/task/2019-fort-st-2019-w-sol.pdf",
+      "bytes": 866841
+    },
+    {
+      "id": "thsc-ma-task-2019-glenwood-2019-w-sol",
+      "title": "2019 glenwood 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/task/2019-glenwood-2019-w-sol.pdf",
+      "bytes": 7434491
+    },
+    {
+      "id": "thsc-ma-task-2019-james-ruse-2019-w-sol",
+      "title": "2019 james ruse 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/task/2019-james-ruse-2019-w-sol.pdf",
+      "bytes": 2979222
+    },
+    {
+      "id": "thsc-ma-task-2019-killara-2019-w-sol",
+      "title": "2019 killara 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/task/2019-killara-2019-w-sol.pdf",
+      "bytes": 2828281
+    },
+    {
+      "id": "thsc-ma-task-2019-normanhurst-boys-2019-w-sol",
+      "title": "2019 normanhurst boys 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/task/2019-normanhurst-boys-2019-w-sol.pdf",
+      "bytes": 740012
+    },
+    {
+      "id": "thsc-ma-task-2019-sydney-tech-2019-w-sol",
+      "title": "2019 sydney tech 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/task/2019-sydney-tech-2019-w-sol.pdf",
+      "bytes": 519253
+    },
+    {
       "id": "thsc-ma-task-2024-barker-2024-w-sol",
       "title": "2024 barker 2024 w sol",
       "course": "MA",
@@ -477,6 +537,236 @@
       "year": 2025,
       "path": "/library/thsc/MA/task/2025-hurlstone-2025-w-sol.pdf",
       "bytes": 1785350
+    },
+    {
+      "id": "thsc-ma-trial-2019-barker-2019-w-sol",
+      "title": "2019 barker 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-barker-2019-w-sol.pdf",
+      "bytes": 2661536
+    },
+    {
+      "id": "thsc-ma-trial-2019-baulkham-hills-2019-w-sol",
+      "title": "2019 baulkham hills 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-baulkham-hills-2019-w-sol.pdf",
+      "bytes": 864891
+    },
+    {
+      "id": "thsc-ma-trial-2019-blacktown-boys-2019-w-sol",
+      "title": "2019 blacktown boys 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-blacktown-boys-2019-w-sol.pdf",
+      "bytes": 4961557
+    },
+    {
+      "id": "thsc-ma-trial-2019-caringbah-2019-w-sol",
+      "title": "2019 caringbah 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-caringbah-2019-w-sol.pdf",
+      "bytes": 341332
+    },
+    {
+      "id": "thsc-ma-trial-2019-fort-st-2019-w-sol",
+      "title": "2019 fort st 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-fort-st-2019-w-sol.pdf",
+      "bytes": 666205
+    },
+    {
+      "id": "thsc-ma-trial-2019-girraween-2019-w-sol",
+      "title": "2019 girraween 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-girraween-2019-w-sol.pdf",
+      "bytes": 998420
+    },
+    {
+      "id": "thsc-ma-trial-2019-gosford-2019-w-sol",
+      "title": "2019 gosford 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-gosford-2019-w-sol.pdf",
+      "bytes": 565709
+    },
+    {
+      "id": "thsc-ma-trial-2019-hornsby-girls-2019-w-sol",
+      "title": "2019 hornsby girls 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-hornsby-girls-2019-w-sol.pdf",
+      "bytes": 1578638
+    },
+    {
+      "id": "thsc-ma-trial-2019-hurlstone-2019-w-sol",
+      "title": "2019 hurlstone 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-hurlstone-2019-w-sol.pdf",
+      "bytes": 1433752
+    },
+    {
+      "id": "thsc-ma-trial-2019-james-ruse-2019-w-sol",
+      "title": "2019 james ruse 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-james-ruse-2019-w-sol.pdf",
+      "bytes": 2125813
+    },
+    {
+      "id": "thsc-ma-trial-2019-killara-2019-w-sol",
+      "title": "2019 killara 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-killara-2019-w-sol.pdf",
+      "bytes": 2314354
+    },
+    {
+      "id": "thsc-ma-trial-2019-manly-2019-w-sol",
+      "title": "2019 manly 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-manly-2019-w-sol.pdf",
+      "bytes": 1614836
+    },
+    {
+      "id": "thsc-ma-trial-2019-normanhurst-boys-2019-w-sol",
+      "title": "2019 normanhurst boys 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-normanhurst-boys-2019-w-sol.pdf",
+      "bytes": 549058
+    },
+    {
+      "id": "thsc-ma-trial-2019-north-sydney-boys-2019-w-sol",
+      "title": "2019 north sydney boys 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-north-sydney-boys-2019-w-sol.pdf",
+      "bytes": 1251137
+    },
+    {
+      "id": "thsc-ma-trial-2019-north-sydney-girls-2019-w-sol",
+      "title": "2019 north sydney girls 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-north-sydney-girls-2019-w-sol.pdf",
+      "bytes": 1991637
+    },
+    {
+      "id": "thsc-ma-trial-2019-penrith-2019-w-sol",
+      "title": "2019 penrith 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-penrith-2019-w-sol.pdf",
+      "bytes": 386636
+    },
+    {
+      "id": "thsc-ma-trial-2019-presbyterian-2019-w-sol",
+      "title": "2019 presbyterian 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-presbyterian-2019-w-sol.pdf",
+      "bytes": 639784
+    },
+    {
+      "id": "thsc-ma-trial-2019-st-george-girls-2019-w-sol",
+      "title": "2019 st george girls 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-st-george-girls-2019-w-sol.pdf",
+      "bytes": 3606324
+    },
+    {
+      "id": "thsc-ma-trial-2019-sydney-boys-2019-w-sol",
+      "title": "2019 sydney boys 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-sydney-boys-2019-w-sol.pdf",
+      "bytes": 3922188
+    },
+    {
+      "id": "thsc-ma-trial-2019-sydney-girls-2019-w-sol",
+      "title": "2019 sydney girls 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-sydney-girls-2019-w-sol.pdf",
+      "bytes": 3447765
+    },
+    {
+      "id": "thsc-ma-trial-2019-sydney-grammar-2019-w-sol",
+      "title": "2019 sydney grammar 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-sydney-grammar-2019-w-sol.pdf",
+      "bytes": 927368
+    },
+    {
+      "id": "thsc-ma-trial-2019-sydney-tech-2019-w-sol",
+      "title": "2019 sydney tech 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-sydney-tech-2019-w-sol.pdf",
+      "bytes": 726956
+    },
+    {
+      "id": "thsc-ma-trial-2019-trinity-grammar-2019-w-sol",
+      "title": "2019 trinity grammar 2019 w sol",
+      "course": "MA",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/MA/trial/2019-trinity-grammar-2019-w-sol.pdf",
+      "bytes": 1272744
     },
     {
       "id": "thsc-ma-trial-2024-abbotsleigh-2024-w-sol",
@@ -1079,6 +1369,56 @@
       "bytes": 1603457
     },
     {
+      "id": "thsc-me1-task-2019-baulkham-hills-2019-w-sol",
+      "title": "2019 baulkham hills 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/task/2019-baulkham-hills-2019-w-sol.pdf",
+      "bytes": 452846
+    },
+    {
+      "id": "thsc-me1-task-2019-glenwood-2019-w-sol",
+      "title": "2019 glenwood 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/task/2019-glenwood-2019-w-sol.pdf",
+      "bytes": 1135671
+    },
+    {
+      "id": "thsc-me1-task-2019-killara-2019-w-sol",
+      "title": "2019 killara 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/task/2019-killara-2019-w-sol.pdf",
+      "bytes": 518450
+    },
+    {
+      "id": "thsc-me1-task-2019-sydney-boys-2019",
+      "title": "2019 sydney boys 2019",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/task/2019-sydney-boys-2019.pdf",
+      "bytes": 1574934
+    },
+    {
+      "id": "thsc-me1-task-2019-sydney-tech-2019-w-sol",
+      "title": "2019 sydney tech 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/task/2019-sydney-tech-2019-w-sol.pdf",
+      "bytes": 506406
+    },
+    {
       "id": "thsc-me1-task-2024-barker-2024-w-sol",
       "title": "2024 barker 2024 w sol",
       "course": "ME1",
@@ -1197,6 +1537,246 @@
       "year": 2025,
       "path": "/library/thsc/ME1/task/2025-girraween-2025-w-sol.pdf",
       "bytes": 992609
+    },
+    {
+      "id": "thsc-me1-trial-2019-ascham-2019-w-sol",
+      "title": "2019 ascham 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-ascham-2019-w-sol.pdf",
+      "bytes": 568953
+    },
+    {
+      "id": "thsc-me1-trial-2019-baulkham-hills-2019-w-sol",
+      "title": "2019 baulkham hills 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-baulkham-hills-2019-w-sol.pdf",
+      "bytes": 949927
+    },
+    {
+      "id": "thsc-me1-trial-2019-blacktown-boys-2019-w-sol",
+      "title": "2019 blacktown boys 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-blacktown-boys-2019-w-sol.pdf",
+      "bytes": 494307
+    },
+    {
+      "id": "thsc-me1-trial-2019-caringbah-2019-w-sol",
+      "title": "2019 caringbah 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-caringbah-2019-w-sol.pdf",
+      "bytes": 486419
+    },
+    {
+      "id": "thsc-me1-trial-2019-cherrybrook-tech-2019-w-sol",
+      "title": "2019 cherrybrook tech 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-cherrybrook-tech-2019-w-sol.pdf",
+      "bytes": 1540658
+    },
+    {
+      "id": "thsc-me1-trial-2019-fort-st-2019-w-sol",
+      "title": "2019 fort st 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-fort-st-2019-w-sol.pdf",
+      "bytes": 891107
+    },
+    {
+      "id": "thsc-me1-trial-2019-girraween-2019-w-sol",
+      "title": "2019 girraween 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-girraween-2019-w-sol.pdf",
+      "bytes": 313305
+    },
+    {
+      "id": "thsc-me1-trial-2019-gosford-2019-w-sol",
+      "title": "2019 gosford 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-gosford-2019-w-sol.pdf",
+      "bytes": 228597
+    },
+    {
+      "id": "thsc-me1-trial-2019-hornsby-girls-2019-w-sol",
+      "title": "2019 hornsby girls 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-hornsby-girls-2019-w-sol.pdf",
+      "bytes": 780040
+    },
+    {
+      "id": "thsc-me1-trial-2019-hurlstone-2019-w-sol",
+      "title": "2019 hurlstone 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-hurlstone-2019-w-sol.pdf",
+      "bytes": 777755
+    },
+    {
+      "id": "thsc-me1-trial-2019-james-ruse-2019-w-sol",
+      "title": "2019 james ruse 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-james-ruse-2019-w-sol.pdf",
+      "bytes": 2123988
+    },
+    {
+      "id": "thsc-me1-trial-2019-killara-2019-w-sol",
+      "title": "2019 killara 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-killara-2019-w-sol.pdf",
+      "bytes": 1940781
+    },
+    {
+      "id": "thsc-me1-trial-2019-manly-2019-w-sol",
+      "title": "2019 manly 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-manly-2019-w-sol.pdf",
+      "bytes": 1654700
+    },
+    {
+      "id": "thsc-me1-trial-2019-normanhurst-boys-2019-w-sol",
+      "title": "2019 normanhurst boys 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-normanhurst-boys-2019-w-sol.pdf",
+      "bytes": 3425012
+    },
+    {
+      "id": "thsc-me1-trial-2019-north-sydney-boys-2019-w-sol",
+      "title": "2019 north sydney boys 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-north-sydney-boys-2019-w-sol.pdf",
+      "bytes": 1022564
+    },
+    {
+      "id": "thsc-me1-trial-2019-north-sydney-girls-2019-w-sol",
+      "title": "2019 north sydney girls 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-north-sydney-girls-2019-w-sol.pdf",
+      "bytes": 1372927
+    },
+    {
+      "id": "thsc-me1-trial-2019-penrith-2019-w-sol",
+      "title": "2019 penrith 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-penrith-2019-w-sol.pdf",
+      "bytes": 569954
+    },
+    {
+      "id": "thsc-me1-trial-2019-pymble-2019-w-sol",
+      "title": "2019 pymble 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-pymble-2019-w-sol.pdf",
+      "bytes": 1893044
+    },
+    {
+      "id": "thsc-me1-trial-2019-shore-2019",
+      "title": "2019 shore 2019",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-shore-2019.pdf",
+      "bytes": 520557
+    },
+    {
+      "id": "thsc-me1-trial-2019-st-george-girls-2019-w-sol",
+      "title": "2019 st george girls 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-st-george-girls-2019-w-sol.pdf",
+      "bytes": 1678595
+    },
+    {
+      "id": "thsc-me1-trial-2019-sydney-boys-2019-w-sol",
+      "title": "2019 sydney boys 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-sydney-boys-2019-w-sol.pdf",
+      "bytes": 4055358
+    },
+    {
+      "id": "thsc-me1-trial-2019-sydney-girls-2019-w-sol",
+      "title": "2019 sydney girls 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-sydney-girls-2019-w-sol.pdf",
+      "bytes": 3264539
+    },
+    {
+      "id": "thsc-me1-trial-2019-sydney-grammar-2019-w-sol",
+      "title": "2019 sydney grammar 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-sydney-grammar-2019-w-sol.pdf",
+      "bytes": 259427
+    },
+    {
+      "id": "thsc-me1-trial-2019-sydney-tech-2019-w-sol",
+      "title": "2019 sydney tech 2019 w sol",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME1/trial/2019-sydney-tech-2019-w-sol.pdf",
+      "bytes": 2404265
     },
     {
       "id": "thsc-me1-trial-2024-abbotsleigh-2024-w-sol",
@@ -1829,6 +2409,206 @@
       "bytes": 2870898
     },
     {
+      "id": "thsc-me2-trial-2019-ascham-2019-w-sol",
+      "title": "2019 ascham 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-ascham-2019-w-sol.pdf",
+      "bytes": 1567595
+    },
+    {
+      "id": "thsc-me2-trial-2019-baulkham-hills-2019-w-sol",
+      "title": "2019 baulkham hills 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-baulkham-hills-2019-w-sol.pdf",
+      "bytes": 745865
+    },
+    {
+      "id": "thsc-me2-trial-2019-blacktown-boys-2019-w-sol",
+      "title": "2019 blacktown boys 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-blacktown-boys-2019-w-sol.pdf",
+      "bytes": 1280848
+    },
+    {
+      "id": "thsc-me2-trial-2019-caringbah-2019-w-sol",
+      "title": "2019 caringbah 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-caringbah-2019-w-sol.pdf",
+      "bytes": 1186731
+    },
+    {
+      "id": "thsc-me2-trial-2019-fort-st-2019-w-sol",
+      "title": "2019 fort st 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-fort-st-2019-w-sol.pdf",
+      "bytes": 984584
+    },
+    {
+      "id": "thsc-me2-trial-2019-girraween-2019-w-sol",
+      "title": "2019 girraween 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-girraween-2019-w-sol.pdf",
+      "bytes": 1057373
+    },
+    {
+      "id": "thsc-me2-trial-2019-gosford-2019-w-sol",
+      "title": "2019 gosford 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-gosford-2019-w-sol.pdf",
+      "bytes": 1859162
+    },
+    {
+      "id": "thsc-me2-trial-2019-hornsby-girls-2019-w-sol",
+      "title": "2019 hornsby girls 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-hornsby-girls-2019-w-sol.pdf",
+      "bytes": 1272371
+    },
+    {
+      "id": "thsc-me2-trial-2019-hurlstone-2019-w-sol",
+      "title": "2019 hurlstone 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-hurlstone-2019-w-sol.pdf",
+      "bytes": 3087383
+    },
+    {
+      "id": "thsc-me2-trial-2019-james-ruse-2019-w-sol",
+      "title": "2019 james ruse 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-james-ruse-2019-w-sol.pdf",
+      "bytes": 1574531
+    },
+    {
+      "id": "thsc-me2-trial-2019-killara-2019-w-sol",
+      "title": "2019 killara 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-killara-2019-w-sol.pdf",
+      "bytes": 1529525
+    },
+    {
+      "id": "thsc-me2-trial-2019-manly-2019-w-sol",
+      "title": "2019 manly 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-manly-2019-w-sol.pdf",
+      "bytes": 2598174
+    },
+    {
+      "id": "thsc-me2-trial-2019-normanhurst-boys-2019-w-sol",
+      "title": "2019 normanhurst boys 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-normanhurst-boys-2019-w-sol.pdf",
+      "bytes": 307157
+    },
+    {
+      "id": "thsc-me2-trial-2019-north-sydney-boys-2019-w-sol",
+      "title": "2019 north sydney boys 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-north-sydney-boys-2019-w-sol.pdf",
+      "bytes": 2155706
+    },
+    {
+      "id": "thsc-me2-trial-2019-north-sydney-girls-2019-w-sol",
+      "title": "2019 north sydney girls 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-north-sydney-girls-2019-w-sol.pdf",
+      "bytes": 1738492
+    },
+    {
+      "id": "thsc-me2-trial-2019-penrith-2019-w-sol",
+      "title": "2019 penrith 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-penrith-2019-w-sol.pdf",
+      "bytes": 939225
+    },
+    {
+      "id": "thsc-me2-trial-2019-st-george-girls-2019-w-sol",
+      "title": "2019 st george girls 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-st-george-girls-2019-w-sol.pdf",
+      "bytes": 1694533
+    },
+    {
+      "id": "thsc-me2-trial-2019-sydney-boys-2019-w-sol",
+      "title": "2019 sydney boys 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-sydney-boys-2019-w-sol.pdf",
+      "bytes": 3892170
+    },
+    {
+      "id": "thsc-me2-trial-2019-sydney-girls-2019-w-sol",
+      "title": "2019 sydney girls 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-sydney-girls-2019-w-sol.pdf",
+      "bytes": 2656351
+    },
+    {
+      "id": "thsc-me2-trial-2019-sydney-grammar-2019-w-sol",
+      "title": "2019 sydney grammar 2019 w sol",
+      "course": "ME2",
+      "kind": "exam",
+      "source": "thsc",
+      "year": 2019,
+      "path": "/library/thsc/ME2/trial/2019-sydney-grammar-2019-w-sol.pdf",
+      "bytes": 4025316
+    },
+    {
       "id": "thsc-me2-trial-2024-abbotsleigh-2024-w-sol",
       "title": "2024 abbotsleigh 2024 w sol",
       "course": "ME2",
@@ -2346,6 +3126,126 @@
       "source": "drive",
       "path": "/library/drive/ME1/papers/Ext1_Task1_Practice_Paper_2_Marking.pdf",
       "bytes": 66509,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-a-solutions-hard-v4-pdf",
+      "title": "Paper_A_Solutions_hard_v4",
+      "course": "ME1",
+      "kind": "solutions",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_A_Solutions_hard_v4.pdf",
+      "bytes": 100532,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-a-solutions-plain-v3-pdf",
+      "title": "Paper_A_Solutions_plain_v3",
+      "course": "ME1",
+      "kind": "solutions",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_A_Solutions_plain_v3.pdf",
+      "bytes": 94405,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-a-hard-v4-pdf",
+      "title": "Paper_A_hard_v4",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_A_hard_v4.pdf",
+      "bytes": 72988,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-a-plain-v3-pdf",
+      "title": "Paper_A_plain_v3",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_A_plain_v3.pdf",
+      "bytes": 78149,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-b-solutions-hard-v4-pdf",
+      "title": "Paper_B_Solutions_hard_v4",
+      "course": "ME1",
+      "kind": "solutions",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_B_Solutions_hard_v4.pdf",
+      "bytes": 87241,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-b-solutions-plain-v3-pdf",
+      "title": "Paper_B_Solutions_plain_v3",
+      "course": "ME1",
+      "kind": "solutions",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_B_Solutions_plain_v3.pdf",
+      "bytes": 81104,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-b-hard-v4-pdf",
+      "title": "Paper_B_hard_v4",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_B_hard_v4.pdf",
+      "bytes": 76399,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-b-plain-v3-pdf",
+      "title": "Paper_B_plain_v3",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_B_plain_v3.pdf",
+      "bytes": 76353,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-c-solutions-hard-v4-pdf",
+      "title": "Paper_C_Solutions_hard_v4",
+      "course": "ME1",
+      "kind": "solutions",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_C_Solutions_hard_v4.pdf",
+      "bytes": 91132,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-c-solutions-plain-v3-pdf",
+      "title": "Paper_C_Solutions_plain_v3",
+      "course": "ME1",
+      "kind": "solutions",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_C_Solutions_plain_v3.pdf",
+      "bytes": 84897,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-c-hard-v4-pdf",
+      "title": "Paper_C_hard_v4",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_C_hard_v4.pdf",
+      "bytes": 73898,
+      "folder": "papers"
+    },
+    {
+      "id": "drive-ME1-papers-paper-c-plain-v3-pdf",
+      "title": "Paper_C_plain_v3",
+      "course": "ME1",
+      "kind": "exam",
+      "source": "drive",
+      "path": "/library/drive/ME1/papers/Paper_C_plain_v3.pdf",
+      "bytes": 77595,
       "folder": "papers"
     },
     {

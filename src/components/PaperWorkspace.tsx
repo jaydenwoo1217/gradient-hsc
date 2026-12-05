@@ -189,7 +189,7 @@ export function PaperWorkspace({ doc, onClose, onDocChange }: { doc: WorkspaceDo
         )}
         {show.includes('writing') && (
           <div className="pws-pane writing">
-            <InkCanvas ref={ink} />
+            <InkCanvas ref={ink} compact={show.length > 1} />
           </div>
         )}
       </div>

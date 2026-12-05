@@ -20,20 +20,14 @@ export function PredictionCard({ course }: { course: CourseId }) {
   const p = useMemo(() => predict(course, skills), [course, skills])
   const lowConf = p.coverage < 0.3
   return (
-    <div className="card pred">
-      <div className="pred-title">{COURSES[course].short} HSC exam</div>
+    <div className="pred-inline">
+      <div className="pred-title">{COURSES[course].short}</div>
       <div className="pred-mark">
         {lowConf ? '—' : p.mark}
         <span>/{p.outOf}</span>
       </div>
-      <div className="pred-range">
-        <div className="pred-track">
-          <div className="pred-band" style={{ left: `${(p.lo / p.outOf) * 100}%`, width: `${((p.hi - p.lo) / p.outOf) * 100}%` }} />
-          <div className="pred-dot" style={{ left: `${(p.mark / p.outOf) * 100}%` }} />
-        </div>
-        <div className="muted small">
-          {lowConf ? `Practise more dot points to unlock a prediction (${Math.round(p.coverage * 100)}% covered)` : `Likely range ${p.lo}–${p.hi} · ${Math.round(p.coverage * 100)}% of dot points practised`}
-        </div>
+      <div className="muted small">
+        {lowConf ? `${Math.round(p.coverage * 100)}% covered` : `likely ${p.lo}–${p.hi}`}
       </div>
     </div>
   )
@@ -44,20 +38,13 @@ function greeting() {
   return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-const ACTIONS = [
-  { to: 'practice', icon: 'practice', title: 'Smart practice', sub: 'Picked for your weakest, highest-value topics' },
-  { to: 'exam', icon: 'exam', title: 'Mock exam', sub: 'HSC format, timed, weighted like the real paper' },
-  { to: 'recall', icon: 'recall', title: 'Recall formulas', sub: 'Reference sheet and beyond, spaced out' },
-  { to: 'papers', icon: 'papers', title: 'Past papers', sub: 'Every HSC paper plus 4,000+ trials' },
-]
-
 export function Home() {
   const profile = useStore((s) => s.profile)
   const skills = useStore((s) => s.skills)
   const attempts = useStore((s) => s.attempts)
   const mistakes = useStore((s) => s.mistakes)
   const recall = useStore((s) => s.recall)
-  const pri = useMemo(() => priorities(profile.course, skills).slice(0, 5), [profile.course, skills])
+  const pri = useMemo(() => priorities(profile.course, skills).slice(0, 4), [profile.course, skills])
   const today = attempts.filter((a) => new Date(a.t).toDateString() === new Date().toDateString())
   const last50 = attempts.slice(-50)
   const acc = last50.length ? last50.reduce((a, b) => a + b.score, 0) / last50.length : 0
@@ -66,88 +53,109 @@ export function Home() {
   const openMistakes = mistakes.filter((m) => !m.resolved).length
   const dueCards = Object.values(recall).filter((r) => r.due <= Date.now()).length
   const streak = streakDays(attempts)
+  const top = pri[0]
 
   return (
     <div className="page home">
-      <header className="greet">
+      <header className="home-hero">
+        <div className="brand-mark" aria-hidden>
+          ∇
+        </div>
+        <p className="brand-name">Gradient</p>
         <h1>
           {greeting()}
-          {profile.name ? `, ${profile.name}` : ''}.
+          {profile.name ? `, ${profile.name}` : ''}
         </h1>
-        <p className="muted">
+        <p className="lede">
           {COURSES[profile.course].name}
           {days > 0 ? ` · ${days} days to the HSC` : ''}
           {streak > 1 ? ` · ${streak}-day streak` : ''}
         </p>
+        <div className="home-cta">
+          <button
+            className="primary home-primary"
+            onClick={() => (top ? go(`practice?skill=${top.skill.id}`) : go('practice'))}
+          >
+            <Icon name="practice" size={18} />
+            {top ? `Practise ${top.skill.name}` : 'Start smart practice'}
+          </button>
+          <div className="home-links">
+            <button type="button" className="linkish" onClick={() => go('papers')}>
+              Papers
+            </button>
+            <button type="button" className="linkish" onClick={() => go('exam')}>
+              Mock exam
+            </button>
+            <button type="button" className="linkish" onClick={() => go('recall')}>
+              Recall{dueCards > 0 ? ` (${dueCards})` : ''}
+            </button>
+            <button type="button" className="linkish" onClick={() => go('map')}>
+              Syllabus
+            </button>
+          </div>
+        </div>
       </header>
 
-      <div className="actions-grid">
-        {ACTIONS.map((a) => (
-          <button key={a.to} className="action" onClick={() => go(a.to)}>
-            <Icon name={a.icon} size={22} />
-            <span className="action-title">{a.title}</span>
-            <span className="action-sub muted">{a.sub}</span>
-            {a.to === 'recall' && dueCards > 0 && <span className="badge">{dueCards} due</span>}
-          </button>
-        ))}
-      </div>
-
-      <div className="stats">
-        <div className="stat">
-          <div className="stat-n">{today.length}</div>
-          <div className="muted small">questions today</div>
+      <section className="home-pulse" aria-label="Today at a glance">
+        <div>
+          <strong>{today.length}</strong>
+          <span className="muted small">today</span>
         </div>
-        <div className="stat">
-          <div className="stat-n">{last50.length ? `${Math.round(acc * 100)}%` : '—'}</div>
-          <div className="muted small">recent accuracy</div>
+        <div>
+          <strong>{last50.length ? `${Math.round(acc * 100)}%` : '—'}</strong>
+          <span className="muted small">accuracy</span>
         </div>
-        <button className="stat link" onClick={() => go('mistakes')}>
-          <div className="stat-n">{openMistakes}</div>
-          <div className="muted small">mistakes to redo</div>
+        <button type="button" onClick={() => go('mistakes')}>
+          <strong>{openMistakes}</strong>
+          <span className="muted small">mistakes</span>
         </button>
-        <button className="stat link" onClick={() => go('insights')}>
-          <div className="stat-n">
-            <Icon name="insights" size={20} />
-          </div>
-          <div className="muted small">what the HSC tests</div>
-        </button>
-      </div>
-
-      <div className="grid2">
-        <section>
-          <h3>Up next for you</h3>
-          <div className="card list">
-            {pri.map((p) => (
-              <button key={p.skill.id} className="row" onClick={() => go(`practice?skill=${p.skill.id}`)}>
-                <div className="row-main">
-                  <div>{p.skill.name}</div>
-                  <div className="muted small">{p.reason}</div>
-                </div>
-                <Bar v={p.mastery} className="w80" />
-              </button>
-            ))}
-          </div>
-        </section>
-        <section>
-          <h3>Predicted HSC mark</h3>
+        <div className="pred-row">
           {courses.map((c) => (
             <PredictionCard key={c} course={c} />
           ))}
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <h3>Focus areas</h3>
-      <div className="areas">
-        {AREAS.filter((a) => COURSES[profile.course].includes.includes(a.course)).map((a) => (
-          <button key={a.id} className="card area-chip" onClick={() => go(`map?area=${a.id}`)}>
-            <div className="small muted">
-              {a.course} · Year {a.year}
-            </div>
-            <div className="area-name">{a.name}</div>
-            <Bar v={areaMastery(a.id, skills)} />
+      <section className="home-next">
+        <div className="section-head">
+          <h2>Up next</h2>
+          <button type="button" className="ghost sm" onClick={() => go('practice')}>
+            Smart mix
           </button>
-        ))}
-      </div>
+        </div>
+        {pri.length ? (
+          <ul className="next-list">
+            {pri.map((p) => (
+              <li key={p.skill.id}>
+                <button type="button" className="next-row" onClick={() => go(`practice?skill=${p.skill.id}`)}>
+                  <div>
+                    <div className="next-title">{p.skill.name}</div>
+                    <div className="muted small">{p.reason}</div>
+                  </div>
+                  <Bar v={p.mastery} className="w80" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">Answer a few questions and we’ll rank what to practise next.</p>
+        )}
+      </section>
+
+      <section className="home-focus">
+        <h2>Focus areas</h2>
+        <div className="focus-rail">
+          {AREAS.filter((a) => COURSES[profile.course].includes.includes(a.course)).map((a) => (
+            <button key={a.id} type="button" className="focus-item" onClick={() => go(`map?area=${a.id}`)}>
+              <span className="muted small">
+                {a.course} · Y{a.year}
+              </span>
+              <span className="focus-name">{a.name}</span>
+              <Bar v={areaMastery(a.id, skills)} />
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   )
 }
