@@ -2511,6 +2511,11 @@ label.check {
   color: var(--text);
   font-weight: 600;
 }
+.ink-page-label {
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
 .ink-scroll {
   background:
     linear-gradient(90deg, color-mix(in srgb, #f0dede 70%, transparent) 0 52px, transparent 52px),
