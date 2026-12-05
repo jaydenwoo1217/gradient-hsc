@@ -245,7 +245,7 @@
   gap: 8px;
 }
 
-/* PdfViewer skeleton — scoped under workspace (do not edit Lane B index.css) */
+/* PdfViewer skeleton + progress — scoped under workspace (do not edit Lane B index.css) */
 .pws .pdfv-skeleton {
   display: flex;
   flex-direction: column;
@@ -270,11 +270,89 @@
   background-size: 200% 100%;
   animation: pws-shimmer 1.2s ease-in-out infinite;
 }
+.pws .pdfv-progress {
+  height: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.pws .pdfv-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
 @keyframes pws-shimmer {
   0% {
     background-position: 100% 0;
   }
   100% {
     background-position: -100% 0;
+  }
+}
+
+/* Cycle 4 — motion, empties, scroll perf */
+.papers-panel,
+.for-you,
+.continue-strip {
+  animation: papers-rise 0.28s ease-out both;
+}
+@keyframes papers-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.pws {
+  animation: papers-rise 0.22s ease-out both;
+}
+.papers-page .paper-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 120px;
+}
+.papers-page .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 20px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+.papers-page .empty-state h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.papers-page .empty-state p {
+  margin: 0;
+  max-width: 36rem;
+}
+.lib-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+.lib-skel-row {
+  height: 64px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--panel2), var(--line), var(--panel2));
+  background-size: 200% 100%;
+  animation: pws-shimmer 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .papers-panel,
+  .for-you,
+  .continue-strip,
+  .pws,
+  .lib-skel-row,
+  .pws .pdfv-skeleton-bar,
+  .pws .pdfv-skeleton-page {
+    animation: none;
   }
 }

@@ -18,8 +18,9 @@ import {
   type LocalDocMeta,
   type LocalKind,
 } from '../lib/localdocs'
-import { listPaperAttempts, type PaperAttemptMeta } from '../lib/paperAttempts'
+import { clearPaperAttempt, listPaperAttempts, type PaperAttemptMeta } from '../lib/paperAttempts'
 import { findHostedThsc, findLibraryPair, loadLibraryManifest, type LibraryItem } from '../lib/library'
+import { buildStudyPlan } from '../lib/studyPlan'
 import './papers.css'
 import { Icon } from '../components/Icon'
 import { TopicPicker } from '../components/TopicPicker'
@@ -175,6 +176,7 @@ export function Papers() {
   const [uploading, setUploading] = useState(false)
   const [uploadMsg, setUploadMsg] = useState('')
   const [library, setLibrary] = useState<LibraryItem[]>([])
+  const [libLoading, setLibLoading] = useState(true)
   const [libSource, setLibSource] = useState<'all' | 'nesa' | 'thsc' | 'drive'>('all')
   const [libKind, setLibKind] = useState<'all' | 'exam' | 'solutions' | 'notes'>('all')
   const [packedOnly, setPackedOnly] = useState(false)
@@ -187,7 +189,16 @@ export function Papers() {
     }
   }, [tab, all])
   useEffect(() => {
-    loadLibraryManifest().then((m) => setLibrary(m.items))
+    let dead = false
+    setLibLoading(true)
+    loadLibraryManifest().then((m) => {
+      if (dead) return
+      setLibrary(m.items)
+      setLibLoading(false)
+    })
+    return () => {
+      dead = true
+    }
   }, [])
   useEffect(() => setLimit(60), [tab, course, q, year, solOnly, topics, school, task, searched, libSource, libKind, packedOnly])
   useEffect(() => {
@@ -234,6 +245,8 @@ export function Papers() {
   }, [topTab, course, skills, topics.length])
 
   const weakPri = useMemo(() => priorities(course, skills).filter((p) => p.mastery < 0.6).slice(0, 5), [course, skills])
+  /** Cycle 5 seam — Lane B Home/Insights can call buildStudyPlan the same way */
+  const studyPlan = useMemo(() => buildStudyPlan(course, skills), [course, skills])
 
   const hostedThscIds = useMemo(() => new Set(library.filter((i) => i.source === 'thsc').map((i) => i.id)), [library])
 
@@ -484,7 +497,15 @@ export function Papers() {
           </button>
         )}
         {has && (
-          <button className="ghost" onClick={() => onStart()}>
+          <button
+            className="ghost"
+            onClick={() => {
+              void clearPaperAttempt(paperId).then(() => {
+                listPaperAttempts().then(setAttempts)
+                onStart()
+              })
+            }}
+          >
             Fresh
           </button>
         )}
@@ -788,7 +809,7 @@ export function Papers() {
           : null
         const showNextTopics = Boolean(topics.length && nextExamined.length)
         return (
-          <div className="for-you">
+          <div className="for-you papers-panel">
             {next ? (
               <div className="next-paper">
                 <div className="next-paper-kicker">
@@ -797,6 +818,9 @@ export function Papers() {
                 </div>
                 <p className="for-you-lede muted">
                   One past paper for your weak topics — timed exam conditions, ink auto-saves on this device.
+                  {studyPlan.skills.length > 0 && (
+                    <> Focus skills: {studyPlan.skills.map((s) => s.name).slice(0, 3).join(' · ')}.</>
+                  )}
                 </p>
                 <div className="paper-card next-paper-card">
                   <div className="paper-card-top">
@@ -977,7 +1001,7 @@ export function Papers() {
       )}
 
       {tab === 'library' && (
-        <div className="library-panel">
+        <div className="library-panel papers-panel">
           <div className="seg lib-source">
             {(['all', 'nesa', 'thsc', 'drive'] as const).map((s) => (
               <button key={s} className={libSource === s ? 'on' : ''} onClick={() => setLibSource(s)}>
@@ -992,65 +1016,99 @@ export function Papers() {
               </button>
             ))}
           </div>
-          <div className="muted small listcount">
-            {libraryItems.length.toLocaleString()} packed file{libraryItems.length === 1 ? '' : 's'} for {COURSES[course].short}
-            {year ? ` · ${year}` : ''}
-            {school ? ` · “${school}”` : ''}
-          </div>
-          <div className="paper-results">
-            {libraryItems.slice(0, limit).map((it) => {
-              const ptype = libraryPaperType(it)
-              return (
-                <div key={it.id} className="paper-card">
-                  <div className="paper-card-top">
-                    <span className={`tag kind-${it.kind}`}>{it.kind}</span>
-                    <div className="paper-card-body">
-                      <div className="paper-title">
-                        {it.title}
-                        <span className="tag ok">{it.source}</span>
+          {libLoading ? (
+            <div className="lib-skel" aria-busy="true">
+              <div className="lib-skel-row" />
+              <div className="lib-skel-row" />
+              <div className="lib-skel-row" />
+              <p className="muted small">Loading packed library…</p>
+            </div>
+          ) : (
+            <>
+              <div className="muted small listcount">
+                {libraryItems.length.toLocaleString()} packed file{libraryItems.length === 1 ? '' : 's'} for {COURSES[course].short}
+                {year ? ` · ${year}` : ''}
+                {school ? ` · “${school}”` : ''}
+              </div>
+              <div className="paper-results">
+                {libraryItems.slice(0, limit).map((it) => {
+                  const ptype = libraryPaperType(it)
+                  return (
+                    <div key={it.id} className="paper-card">
+                      <div className="paper-card-top">
+                        <span className={`tag kind-${it.kind}`}>{it.kind}</span>
+                        <div className="paper-card-body">
+                          <div className="paper-title">
+                            {it.title}
+                            <span className="tag ok">{it.source}</span>
+                          </div>
+                          <div className="muted small">
+                            {it.year ?? ''}
+                            {it.school ? ` · ${it.school}` : ''}
+                            {ptype ? ` · ${ptype}` : ''}
+                            {it.folder ? ` · ${it.folder}` : ''}
+                            {it.bytes ? ` · ${formatBytes(it.bytes)}` : ''}
+                            {it.hasSolutions ? ' · w/ solutions' : ''}
+                          </div>
+                        </div>
                       </div>
-                      <div className="muted small">
-                        {it.year ?? ''}
-                        {it.school ? ` · ${it.school}` : ''}
-                        {ptype ? ` · ${ptype}` : ''}
-                        {it.folder ? ` · ${it.folder}` : ''}
-                        {it.bytes ? ` · ${formatBytes(it.bytes)}` : ''}
-                        {it.hasSolutions ? ' · w/ solutions' : ''}
+                      <div className="paper-card-foot desk-actions">
+                        <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
+                        <StartContinue
+                          paperId={`lib:${it.id}`}
+                          timedMins={COURSES[course].examMins}
+                          onStart={(o) => openLibrary(it, o)}
+                          onContinue={() => openLibrary(it, { continueAttempt: true })}
+                        />
                       </div>
                     </div>
-                  </div>
-                  <div className="paper-card-foot desk-actions">
-                    <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
-                    <StartContinue
-                      paperId={`lib:${it.id}`}
-                      timedMins={COURSES[course].examMins}
-                      onStart={(o) => openLibrary(it, o)}
-                      onContinue={() => openLibrary(it, { continueAttempt: true })}
-                    />
-                  </div>
+                  )
+                })}
+              </div>
+              {libraryItems.length > limit && (
+                <button className="ghost more" onClick={() => setLimit((l) => l + 120)}>
+                  Show more ({(libraryItems.length - limit).toLocaleString()} left)
+                </button>
+              )}
+              {!libraryItems.length && (
+                <div className="empty-state">
+                  <Icon name="library" size={28} />
+                  <h3>{library.length ? 'No files match these filters' : 'Library still packing'}</h3>
+                  <p className="muted small">
+                    {library.length
+                      ? 'Clear year, source, or keywords to see the packed desk again.'
+                      : 'NESA, THSC, and Drive maths resources sync into the packed library.'}
+                  </p>
+                  {library.length > 0 && (
+                    <button
+                      type="button"
+                      className="ghost"
+                      onClick={() => {
+                        setLibSource('all')
+                        setLibKind('all')
+                        setYear('')
+                        setSchool('')
+                        setQ('')
+                      }}
+                    >
+                      Clear filters
+                    </button>
+                  )}
                 </div>
-              )
-            })}
-          </div>
-          {libraryItems.length > limit && (
-            <button className="ghost more" onClick={() => setLimit((l) => l + 120)}>
-              Show more ({(libraryItems.length - limit).toLocaleString()} left)
-            </button>
-          )}
-          {!libraryItems.length && (
-            <div className="empty-state">
-              <Icon name="library" size={28} />
-              <h3>Library still packing</h3>
-              <p className="muted small">NESA, THSC, and Drive maths resources sync into the packed library.</p>
-            </div>
+              )}
+            </>
           )}
         </div>
       )}
 
       {(tab === 'hsc' || tab === 'trial' || tab === 'task') && (
-        <>
+        <div className="papers-panel">
           {!all ? (
-            <p className="muted">Loading the catalogue…</p>
+            <div className="lib-skel" aria-busy="true">
+              <div className="lib-skel-row" />
+              <div className="lib-skel-row" />
+              <p className="muted small">Loading the catalogue…</p>
+            </div>
           ) : (
             <>
               <div className="muted small listcount">
@@ -1093,10 +1151,20 @@ export function Papers() {
                   </button>
                 )}
               </div>
+              {!list.length && (
+                <div className="empty-state">
+                  <Icon name="search" size={28} />
+                  <h3>No papers match</h3>
+                  <p className="muted small">Try clearing school, year, or “In library only” — or open the packed Library desk.</p>
+                  <button type="button" className="ghost" onClick={() => setTopTab('library')}>
+                    Open Library
+                  </button>
+                </div>
+              )}
             </>
           )}
           <p className="muted small">Packed THSC papers open from the Gradient library; others still open in THSC’s viewer.</p>
-        </>
+        </div>
       )}
 
       {tab === 'local' && (
@@ -1155,28 +1223,41 @@ export function Papers() {
       )}
 
       {tab === 'drive' && (
-        <div className="paper-results">
+        <div className="papers-panel">
           <div className="muted small listcount">
             {driveItems.length} link{driveItems.length === 1 ? '' : 's'} from {packs.map((p) => p.name).join(', ') || 'your packs'}. Prefer the Library desk for packed Drive maths.
           </div>
-          {driveItems.map((it) => (
-            <div key={it.id} className="paper-card">
-              <div className="paper-card-top">
-                <span className={`tag kind-${it.kind}`}>{it.kind}</span>
-                <div className="paper-title">
-                  {it.title}
-                  {it.folder && <span className="muted small"> · {it.folder}</span>}
-                </div>
-                <span className="grow" />
-                <LogButton id={`drive:${it.id}`} outOf={COURSES[course].examMarks} />
-              </div>
-              <StartContinue
-                paperId={`drive:${it.id}`}
-                onStart={() => openDrive(it, driveItems)}
-                onContinue={() => openDrive(it, driveItems, { continueAttempt: true })}
-              />
+          {!driveItems.length ? (
+            <div className="empty-state">
+              <Icon name="drive" size={28} />
+              <h3>No Drive links on this device</h3>
+              <p className="muted small">Packed Drive maths already live under Library · Drive maths.</p>
+              <button type="button" className="ghost" onClick={() => { setTopTab('library'); setLibSource('drive') }}>
+                Open Library · Drive
+              </button>
             </div>
-          ))}
+          ) : (
+            <div className="paper-results">
+              {driveItems.map((it) => (
+                <div key={it.id} className="paper-card">
+                  <div className="paper-card-top">
+                    <span className={`tag kind-${it.kind}`}>{it.kind}</span>
+                    <div className="paper-title">
+                      {it.title}
+                      {it.folder && <span className="muted small"> · {it.folder}</span>}
+                    </div>
+                    <span className="grow" />
+                    <LogButton id={`drive:${it.id}`} outOf={COURSES[course].examMarks} />
+                  </div>
+                  <StartContinue
+                    paperId={`drive:${it.id}`}
+                    onStart={() => openDrive(it, driveItems)}
+                    onContinue={() => openDrive(it, driveItems, { continueAttempt: true })}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

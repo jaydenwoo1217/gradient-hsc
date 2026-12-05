@@ -97,7 +97,7 @@ function LocalPane({
   if (url) return <PdfViewer src={url} title={title} />
 
   return (
-    <div className="pws-external card">
+    <div className="pws-external">
       <div className="pws-illus" aria-hidden>
         <Icon name="paper" size={36} />
       </div>
