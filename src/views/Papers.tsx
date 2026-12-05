@@ -734,16 +734,11 @@ export function Papers() {
           {!all ? (
             <p className="muted">Loading the catalogue…</p>
           ) : (
+            <div className="muted small listcount">{list.length.toLocaleString()} papers{packedOnly ? ' in library' : ''}</div>
             <div className="paper-results">
-              <div className="muted small listcount">{list.length.toLocaleString()} papers</div>
               {list.slice(0, limit).map((p) => {
                 const id = `thsc:${p.v}:${p.t}`
                 const packed = Boolean(findHostedThsc(library, p))
-                const examined = p.y ? topicsForYear(course, p.y) : []
-                const { selectedTopics, other } = splitTopics(
-                  examined.map((t) => ({ areaId: t.areaId, name: t.name })),
-                  topics,
-                )
                 return (
                   <div key={id} className={`paper-card ${packed ? 'packed' : ''}`}>
                     <div className="paper-card-top">
@@ -753,24 +748,16 @@ export function Papers() {
                           {tab === 'hsc' ? p.t : p.s}
                           {packed && <span className="tag ok">in library</span>}
                         </div>
-                        <div className="muted small">{tab !== 'hsc' && p.t} {p.sol && <span className="tag ok">solutions</span>}</div>
+                        <div className="muted small">
+                          {tab !== 'hsc' && p.t} {p.sol && <span className="tag ok">solutions</span>}
+                        </div>
                       </div>
                       <span className="grow" />
                       <LogButton id={id} outOf={COURSES[course].examMarks} />
                     </div>
-                    {searched && topics.length > 0 && (
-                      <div className="topic-split">
-                        <div>
-                          <div className="topic-split-h">Selected topics</div>
-                          {selectedTopics.length ? selectedTopics.map((t) => <span key={t.name} className="chip sel">{t.name}</span>) : <span className="muted small">Not tagged</span>}
-                        </div>
-                        <div>
-                          <div className="topic-split-h">Other topics</div>
-                          {other.length ? other.slice(0, 6).map((t) => <span key={t.name} className="chip">{t.name}</span>) : <span className="muted small">—</span>}
-                        </div>
-                      </div>
-                    )}
-                    <button className="primary start-btn" onClick={() => openThsc(p)}>Start</button>
+                    <button className="primary start-btn" onClick={() => openThsc(p)}>
+                      {packed ? 'Open in workspace' : 'Start'}
+                    </button>
                   </div>
                 )
               })}

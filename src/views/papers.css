@@ -16,6 +16,19 @@
   max-width: 100%;
 }
 
+.papers-page .listcount {
+  display: block;
+  margin: 4px 0 10px;
+  grid-column: 1 / -1;
+}
+
+.papers-page .paper-meta .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 .papers-page .paper-card.packed {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 }
