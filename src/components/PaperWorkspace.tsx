@@ -5,6 +5,7 @@ import { InkCanvas, type InkHandle } from './InkCanvas'
 import { PdfViewer } from './PdfViewer'
 import { Icon } from './Icon'
 import { cacheRemotePdf, getLocalObjectUrl } from '../lib/localdocs'
+import '../views/papers.css'
 
 export type WorkspaceDoc = {
   title: string
@@ -161,7 +162,26 @@ export function PaperWorkspace({ doc, onClose, onDocChange }: { doc: WorkspaceDo
           <Icon name="write" size={16} />
         </button>
       </div>
-      {doc.note && <p className="muted small pws-note">{doc.note}</p>}
+      {(doc.note || (doc.topics && doc.topics.length > 0) || doc.course) && (
+        <div className="pws-meta">
+          {doc.course && <span className="tag">{doc.course}</span>}
+          {doc.solutionsUrl || doc.solutionsLocalId ? (
+            <span className="tag ok">solutions linked</span>
+          ) : (
+            <span className="tag">exam only</span>
+          )}
+          {doc.topics && doc.topics.length > 0 && (
+            <div className="pws-topics">
+              {doc.topics.slice(0, 6).map((t) => (
+                <span key={t} className="chip sel">
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
+          {doc.note && <span className="muted small pws-note">{doc.note}</span>}
+        </div>
+      )}
       <div className={`pws-panes cols-${Math.min(3, cols)}`}>
         {show.includes('exam') && (
           <div className="pws-pane">

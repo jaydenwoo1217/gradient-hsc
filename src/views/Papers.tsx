@@ -18,7 +18,8 @@ import {
   type LocalDocMeta,
   type LocalKind,
 } from '../lib/localdocs'
-import { findLibraryPair, loadLibraryManifest, type LibraryItem } from '../lib/library'
+import { findHostedThsc, findLibraryPair, loadLibraryManifest, type LibraryItem } from '../lib/library'
+import './papers.css'
 import { Icon } from '../components/Icon'
 import { TopicPicker } from '../components/TopicPicker'
 import { PaperWorkspace, type WorkspaceDoc } from '../components/PaperWorkspace'
@@ -140,6 +141,8 @@ export function Papers() {
   const [uploadMsg, setUploadMsg] = useState('')
   const [library, setLibrary] = useState<LibraryItem[]>([])
   const [libSource, setLibSource] = useState<'all' | 'nesa' | 'thsc' | 'drive'>('all')
+  const [libKind, setLibKind] = useState<'all' | 'exam' | 'solutions' | 'notes'>('all')
+  const [packedOnly, setPackedOnly] = useState(false)
 
   useEffect(() => {
     if ((tab === 'hsc' || tab === 'trial' || tab === 'task') && !all) {
@@ -149,7 +152,7 @@ export function Papers() {
   useEffect(() => {
     loadLibraryManifest().then((m) => setLibrary(m.items))
   }, [])
-  useEffect(() => setLimit(60), [tab, course, q, year, solOnly, topics, school, task, searched, libSource])
+  useEffect(() => setLimit(60), [tab, course, q, year, solOnly, topics, school, task, searched, libSource, libKind, packedOnly])
   useEffect(() => {
     const load = () => {
       listLocalDocs().then(setLocalDocs)
@@ -178,11 +181,17 @@ export function Papers() {
 
   const weakPri = useMemo(() => priorities(course, skills).filter((p) => p.mastery < 0.6).slice(0, 5), [course, skills])
 
+  const hostedThscIds = useMemo(() => new Set(library.filter((i) => i.source === 'thsc').map((i) => i.id)), [library])
+
   const list = useMemo(() => {
     if (!all || tab === 'official' || tab === 'drive' || tab === 'local' || tab === 'smart' || tab === 'library') return []
     const words = q.toLowerCase().split(/\s+/).filter(Boolean)
     const schoolQ = school.toLowerCase().trim()
     const taskQ = task.toLowerCase().trim()
+    const isPacked = (p: Thsc) => {
+      const id = `thsc-${p.v}-${p.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80)}`
+      return hostedThscIds.has(id) || Boolean(findHostedThsc(library, p))
+    }
     return all
       .filter((p) => {
         if (p.c !== course || p.k !== tab) return false
@@ -190,29 +199,39 @@ export function Papers() {
         if (year && String(p.y) !== year) return false
         if (schoolQ && !`${p.s} ${p.t}`.toLowerCase().includes(schoolQ)) return false
         if (taskQ && !`${p.t} ${p.k}`.toLowerCase().includes(taskQ)) return false
-        // Prefer repo-hosted copy when available
+        if (packedOnly && !isPacked(p)) return false
         return words.every((w) => `${p.s} ${p.t} ${p.y ?? ''}`.toLowerCase().includes(w))
       })
-      .sort((a, b) => (b.y ?? 0) - (a.y ?? 0) || a.s.localeCompare(b.s))
-  }, [all, tab, course, q, year, solOnly, school, task])
+      .sort((a, b) => {
+        const ah = isPacked(a) ? 1 : 0
+        const bh = isPacked(b) ? 1 : 0
+        if (ah !== bh) return bh - ah
+        return (b.y ?? 0) - (a.y ?? 0) || a.s.localeCompare(b.s)
+      })
+  }, [all, tab, course, q, year, solOnly, school, task, packedOnly, library, hostedThscIds])
+
+  const libraryYears = useMemo(
+    () =>
+      [...new Set(library.filter((it) => it.course === course || it.course === 'ALL').map((it) => it.year).filter(Boolean) as number[])].sort(
+        (a, b) => b - a,
+      ),
+    [library, course],
+  )
 
   const libraryItems = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+    const schoolQ = school.toLowerCase().trim()
     return library
       .filter((it) => {
         if (it.course !== course && it.course !== 'ALL') return false
         if (libSource !== 'all' && it.source !== libSource) return false
+        if (libKind !== 'all' && it.kind !== libKind) return false
         if (year && String(it.year ?? '') !== year) return false
-        return words.every((w) => `${it.title} ${it.school ?? ''} ${it.folder ?? ''} ${it.kind}`.toLowerCase().includes(w))
+        if (schoolQ && !`${it.school ?? ''} ${it.title} ${it.folder ?? ''}`.toLowerCase().includes(schoolQ)) return false
+        return words.every((w) => `${it.title} ${it.school ?? ''} ${it.folder ?? ''} ${it.kind} ${it.source}`.toLowerCase().includes(w))
       })
       .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.title.localeCompare(b.title))
-  }, [library, course, q, year, libSource])
-
-  const hostedThsc = useMemo(() => {
-    const map = new Map<string, LibraryItem>()
-    for (const it of library) if (it.source === 'thsc') map.set(it.id, it)
-    return map
-  }, [library])
+  }, [library, course, q, year, libSource, libKind, school])
 
   const hostedNesa = useMemo(() => {
     const map = new Map<string, LibraryItem>()
@@ -293,8 +312,7 @@ export function Papers() {
   }
 
   const openThsc = (p: Thsc) => {
-    const id = `thsc-${p.v}-${p.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80)}`
-    const hosted = hostedThsc.get(id) || library.find((i) => i.source === 'thsc' && i.title.toLowerCase().includes((p.s || '').toLowerCase()) && i.year === p.y && i.course === p.c)
+    const hosted = findHostedThsc(library, p)
     if (hosted) {
       openLibrary(hosted)
       return
@@ -321,7 +339,7 @@ export function Papers() {
         examExternal: false,
         solutionsExternal: false,
         course,
-        topics: examined.map((t) => t.areaId),
+        topics: examined.map((t) => t.name),
         note: 'Official NESA paper from the Gradient library.',
       })
       return
@@ -336,7 +354,7 @@ export function Papers() {
       solutionsExternal: !cachedSol,
       cacheable: true,
       course,
-      topics: examined.map((t) => t.areaId),
+      topics: examined.map((t) => t.name),
       note: cachedExam ? 'Exam PDF is on this device.' : 'Save the NESA PDFs on this device for offline split-screen practice.',
     })
   }
@@ -485,11 +503,33 @@ export function Papers() {
                 <input type="checkbox" checked={solOnly} onChange={(e) => setSolOnly(e.target.checked)} /> With solutions
               </label>
             )}
+            {(tab === 'hsc' || tab === 'trial' || tab === 'task') && (
+              <label className="check">
+                <input type="checkbox" checked={packedOnly} onChange={(e) => setPackedOnly(e.target.checked)} /> In library only
+              </label>
+            )}
+            {tab === 'library' && (
+              <label>
+                Year
+                <select value={year} onChange={(e) => setYear(e.target.value)}>
+                  <option value="">All years</option>
+                  {libraryYears.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
           <div className="filters">
             <label className="search">
               <Icon name="search" />
-              <input placeholder="Extra keywords…" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input
+                placeholder={tab === 'library' ? 'Search title, school, folder…' : 'Extra keywords…'}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
             </label>
             <button className="primary search-cta" onClick={() => { setSearched(true); if (tab === 'smart') setTab('official') }}>
               Search
@@ -503,6 +543,8 @@ export function Papers() {
                 setYear('')
                 setQ('')
                 setSolOnly(false)
+                setPackedOnly(false)
+                setLibKind('all')
                 setSearched(false)
               }}
             >
@@ -635,8 +677,17 @@ export function Papers() {
               </button>
             ))}
           </div>
+          <div className="seg lib-kind">
+            {(['all', 'exam', 'solutions', 'notes'] as const).map((k) => (
+              <button key={k} className={libKind === k ? 'on' : ''} onClick={() => setLibKind(k)}>
+                {k === 'all' ? 'Any kind' : k}
+              </button>
+            ))}
+          </div>
           <div className="muted small listcount">
             {libraryItems.length.toLocaleString()} packed file{libraryItems.length === 1 ? '' : 's'} for {COURSES[course].short}
+            {year ? ` · ${year}` : ''}
+            {school ? ` · “${school}”` : ''}
           </div>
           <div className="paper-results">
             {libraryItems.slice(0, limit).map((it) => (
@@ -687,15 +738,14 @@ export function Papers() {
               <div className="muted small listcount">{list.length.toLocaleString()} papers</div>
               {list.slice(0, limit).map((p) => {
                 const id = `thsc:${p.v}:${p.t}`
-                const libId = `thsc-${p.v}-${p.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80)}`
-                const packed = hostedThsc.has(libId)
+                const packed = Boolean(findHostedThsc(library, p))
                 const examined = p.y ? topicsForYear(course, p.y) : []
                 const { selectedTopics, other } = splitTopics(
                   examined.map((t) => ({ areaId: t.areaId, name: t.name })),
                   topics,
                 )
                 return (
-                  <div key={id} className="paper-card card">
+                  <div key={id} className={`paper-card ${packed ? 'packed' : ''}`}>
                     <div className="paper-card-top">
                       <div className="paper-year">{p.y ?? '—'}</div>
                       <div>

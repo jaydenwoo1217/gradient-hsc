@@ -1,0 +1,62 @@
+/* Lane A — Papers-only styles (keep out of global index.css / Lane B). */
+
+.papers-page .paper-search {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.papers-page .lib-kind {
+  margin: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.papers-page .paper-card.packed {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+
+.papers-page .paper-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.papers-page .paper-card-foot .start-btn {
+  flex: 1;
+  margin-top: 0;
+}
+
+.pws-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+.pws-meta .tag {
+  font-size: 0.72rem;
+}
+
+.pws-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pws-external {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 240px;
+  padding: 24px;
+  text-align: left;
+}

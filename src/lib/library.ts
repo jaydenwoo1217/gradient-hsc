@@ -19,6 +19,7 @@ export type LibraryItem = {
   hasSolutions?: boolean
   folder?: string
   topics?: string[]
+  viewno?: string
 }
 
 export type LibraryManifest = {
@@ -84,4 +85,43 @@ export function guessLibraryKind(name: string): LibraryKind {
   if (/note|booklet|summary|revision/i.test(name)) return 'notes'
   if (/resource|worksheet|homework|enrichment/i.test(name)) return 'resource'
   return 'exam'
+}
+
+function slug(s: string) {
+  return String(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 80)
+}
+
+/** Resolve a THSC catalogue row to a packed library item (viewno id or path heuristics). */
+export function findHostedThsc(
+  items: LibraryItem[],
+  p: { c: CourseId; k: string; t: string; v: string | number; y: number | null; s: string },
+): LibraryItem | undefined {
+  const id = `thsc-${p.v}-${slug(p.t)}`
+  const byId = items.find((i) => i.id === id)
+  if (byId) return byId
+  const schoolSlug = slug(p.s || '')
+  const titleSlug = slug(p.t || '')
+  const pool = items.filter((i) => {
+    if (i.source !== 'thsc' || i.course !== p.c) return false
+    if (p.y && i.year && i.year !== p.y) return false
+    if (p.k && i.path && !i.path.includes(`/thsc/${p.c}/${p.k}/`)) return false
+    return true
+  })
+  const scored = pool
+    .map((i) => {
+      const pathSlug = slug(i.path)
+      const nameSlug = slug(`${i.school ?? ''} ${i.title}`)
+      let score = 0
+      if (schoolSlug && (pathSlug.includes(schoolSlug) || nameSlug.includes(schoolSlug))) score += 5
+      if (titleSlug && (pathSlug.includes(titleSlug.slice(0, 20)) || nameSlug.includes(titleSlug.slice(0, 20)))) score += 3
+      if (i.viewno && String(i.viewno) === String(p.v)) score += 10
+      return { i, score }
+    })
+    .filter((x) => x.score >= 5)
+    .sort((a, b) => b.score - a.score)
+  return scored[0]?.i
 }
