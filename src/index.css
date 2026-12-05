@@ -3431,3 +3431,110 @@ button.linkish:hover {
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
+
+/* Lane C — audit follow-up: CTAs, staged actions, OCR-on-ink */
+button.secondary,
+.secondary {
+  background: transparent;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+button.secondary:hover:not(:disabled),
+.secondary:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+button.secondary:disabled,
+.secondary:disabled {
+  opacity: 0.45;
+}
+.practice-sheet .sheet-actions .secondary {
+  flex: 1;
+  min-width: 10rem;
+}
+.practice-sheet .sheet-actions .smart-cta {
+  flex: 1.2;
+  min-width: 10rem;
+}
+.q-actions {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.q-more {
+  position: relative;
+}
+.q-more-menu,
+.cmd-more-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 11rem;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 10px 28px rgba(20, 40, 36, 0.12);
+}
+.cmd-more {
+  position: relative;
+}
+.cmd-more-menu {
+  bottom: auto;
+  top: calc(100% + 6px);
+  left: 0;
+  right: auto;
+}
+.q-more-menu button,
+.cmd-more-menu button {
+  justify-content: flex-start;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  min-height: 36px;
+  width: 100%;
+  text-align: left;
+}
+.q-more-menu button:hover,
+.cmd-more-menu button:hover {
+  background: var(--panel2);
+}
+.ink-break-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 44px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bad) 28%, transparent),
+    color-mix(in srgb, var(--bad) 8%, transparent) 40%,
+    transparent 70%
+  );
+  border-left: 3px solid var(--bad);
+  z-index: 1;
+}
+.ink-break-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bad-soft) 80%, var(--panel));
+  color: var(--bad);
+  border: 1px solid color-mix(in srgb, var(--bad) 30%, var(--line));
+}
+.ink-note.error {
+  background: color-mix(in srgb, var(--bad-soft) 70%, var(--panel));
+}
+.ink-note.ok {
+  opacity: 0.85;
+}
+.ink.loading {
+  opacity: 0.7;
+}

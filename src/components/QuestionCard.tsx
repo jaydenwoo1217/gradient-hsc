@@ -46,10 +46,12 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
   const [read, setRead] = useState<ReadState>({ status: 'idle', lines: [] })
   const [editing, setEditing] = useState<number | null>(null)
   const [solStep, setSolStep] = useState(0)
+  const [moreOpen, setMoreOpen] = useState(false)
   const ink = useRef<InkHandle>(null)
   const t0 = useRef(Date.now())
   const recorded = useRef(false)
   const skills = useStore((s) => s.skills)
+  const inkKey = mode === 'practice' && !examMode ? `practice:${q.id}` : undefined
 
   useEffect(() => {
     setInputs(initialInputs ?? q.fields.map(() => ''))
@@ -64,9 +66,10 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
     setRead({ status: 'idle', lines: [] })
     setEditing(null)
     setSolStep(0)
+    setMoreOpen(false)
     t0.current = Date.now()
     recorded.current = false
-    ink.current?.clear()
+    // Ink restores from IndexedDB via storageKey — do not wipe saved working
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q.id])
 
@@ -173,9 +176,20 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
           .map(({ l, r }) => ({
             y: (r.y0 + r.y1) / 2,
             verdict: (l.verdict === 'unread' ? 'unclear' : l.verdict) as 'ok' | 'error' | 'unclear',
-            comment: l.verdict === 'error' ? 'Check this step' : l.verdict === 'unread' ? 'Unclear' : ' ',
+            comment:
+              l.verdict === 'error'
+                ? 'Doesn’t follow — first break'
+                : l.verdict === 'unread'
+                  ? 'Unclear — tap to fix'
+                  : 'Looks good',
           }))
       : null
+  const firstBreakY =
+    report && report.firstError >= 0 && read.lines[report.firstError]
+      ? (read.lines[report.firstError].y0 + read.lines[report.firstError].y1) / 2
+      : mark?.lines?.find((l) => l.verdict === 'error')
+        ? (noteBox?.y ?? 0) + (mark.lines.find((l) => l.verdict === 'error')!.y ?? 0) * (noteBox?.h ?? 1)
+        : null
 
   const done = score !== null
   const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -300,42 +314,30 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
           </div>
         )}
 
-        <div className="actions">
+        <div className="actions q-actions">
           {!done && (gradable || examMode) && (
             <button className="primary" onClick={check}>
               {examMode ? (input === 'write' ? 'Save working' : 'Save answer') : 'Check'}
             </button>
           )}
-          {!done && !examMode && input === 'write' && (
-            <button onClick={readWorking} disabled={read.status === 'loading' || read.status === 'reading'}>
-              <Icon name="lines" /> {read.status === 'loading' || read.status === 'reading' ? 'Reading…' : read.status === 'done' ? 'Re-check working' : 'Check my working'}
-            </button>
-          )}
-          {!done && !examMode && aiAvailable() && (
-            <button className={onlyProof ? 'primary' : ''} onClick={aiMark} disabled={marking}>
-              {marking ? 'Marking…' : 'Mark with Claude'}
-            </button>
-          )}
           {!done && !examMode && onlyProof && !aiAvailable() && (
             <>
-              <span className="muted">Self-mark against the model answer:</span>
-              <button onClick={() => { setShowSol(true); finish(1) }}>Got it</button>
+              <span className="muted small">Self-mark:</span>
+              <button className="primary" onClick={() => { setShowSol(true); finish(1) }}>Got it</button>
               <button onClick={() => { setShowSol(true); finish(0.5) }}>Partly</button>
               <button onClick={() => { setShowSol(true); finish(0) }}>Not yet</button>
             </>
           )}
-          {!examMode && q.hints && hints < q.hints.length && !done && (
-            <button onClick={() => setHints((h) => h + 1)}>
-              <Icon name="bulb" /> Hint {q.hints.length > 1 ? `${hints + 1}/${q.hints.length}` : ''}
+          {!done && !examMode && input === 'write' && (
+            <button className="secondary" onClick={readWorking} disabled={read.status === 'loading' || read.status === 'reading'}>
+              <Icon name="lines" /> {read.status === 'loading' || read.status === 'reading' ? 'Reading…' : read.status === 'done' ? 'Re-check working' : 'Check my working'}
             </button>
           )}
-          {!examMode && !showSol && !done && solStep < q.solution.length && (
-            <button onClick={() => setSolStep((n) => n + 1)} title="Reveal the worked solution one step at a time">
-              <Icon name="steps" /> {solStep ? `Next step ${solStep + 1}/${q.solution.length}` : 'Next step'}
+          {!done && !examMode && onlyProof && aiAvailable() && (
+            <button className="secondary" onClick={aiMark} disabled={marking}>
+              {marking ? 'Marking…' : 'Mark with Claude'}
             </button>
           )}
-          {!examMode && <button onClick={() => setShowSol((s) => !s)}>{showSol ? 'Hide solution' : 'Solution'}</button>}
-          {!examMode && aiAvailable() && <button onClick={() => setTutorOpen((t) => !t)}>Tutor</button>}
           <span className="grow" />
           {(done || examMode) && onNext && (
             <button
@@ -352,6 +354,40 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
             <button className="ghost" onClick={onNext}>
               Skip
             </button>
+          )}
+          {!examMode && (
+            <div className="q-more">
+              <button type="button" className={`ghost more-toggle ${moreOpen ? 'on' : ''}`} onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen}>
+                More
+              </button>
+              {moreOpen && (
+                <div className="q-more-menu" role="menu">
+                  {q.hints && hints < q.hints.length && !done && (
+                    <button type="button" role="menuitem" onClick={() => { setHints((h) => h + 1); setMoreOpen(false) }}>
+                      <Icon name="bulb" size={14} /> Hint {q.hints.length > 1 ? `${hints + 1}/${q.hints.length}` : ''}
+                    </button>
+                  )}
+                  {!showSol && !done && solStep < q.solution.length && (
+                    <button type="button" role="menuitem" onClick={() => { setSolStep((n) => n + 1); setMoreOpen(false) }}>
+                      <Icon name="steps" size={14} /> {solStep ? `Next step ${solStep + 1}/${q.solution.length}` : 'Next step'}
+                    </button>
+                  )}
+                  <button type="button" role="menuitem" onClick={() => { setShowSol((s) => !s); setMoreOpen(false) }}>
+                    {showSol ? 'Hide solution' : 'Solution'}
+                  </button>
+                  {aiAvailable() && (
+                    <button type="button" role="menuitem" onClick={() => { setTutorOpen((t) => !t); setMoreOpen(false) }}>
+                      Tutor
+                    </button>
+                  )}
+                  {!done && aiAvailable() && !onlyProof && (
+                    <button type="button" role="menuitem" disabled={marking} onClick={() => { void aiMark(); setMoreOpen(false) }}>
+                      {marking ? 'Marking…' : 'Mark with Claude'}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -443,7 +479,20 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
 
       {paperOpen && (
         <div className="paper-pane">
-          <InkCanvas ref={ink} notes={localNotes ?? mark?.lines.map((l) => ({ y: l.y, verdict: l.verdict, comment: l.comment }))} noteBox={localNotes ? { y: 0, h: 1 } : noteBox} />
+          <InkCanvas
+            ref={ink}
+            storageKey={inkKey}
+            firstBreakY={firstBreakY}
+            notes={
+              localNotes ??
+              mark?.lines.map((l) => ({
+                y: l.y,
+                verdict: l.verdict,
+                comment: l.comment || (l.verdict === 'error' ? 'Check this step' : ''),
+              }))
+            }
+            noteBox={localNotes ? { y: 0, h: 1 } : noteBox}
+          />
         </div>
       )}
     </div>

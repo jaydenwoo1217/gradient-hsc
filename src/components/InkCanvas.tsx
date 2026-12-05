@@ -3,6 +3,7 @@
 // Apple Pencil write + finger scroll when finger-draw is off, palm rejection.
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { store, useStore } from '../lib/store'
+import { clearInk, loadInk, saveInk, type StoredStroke } from '../lib/inkstore'
 import { Tex } from './Tex'
 import { Icon } from './Icon'
 
@@ -32,8 +33,17 @@ const MARGIN = 52
 
 export const InkCanvas = forwardRef<
   InkHandle,
-  { notes?: Note[]; noteBox?: { y: number; h: number } | null; onChange?: () => void; compact?: boolean }
->(function InkCanvas({ notes, noteBox, onChange, compact }, ref) {
+  {
+    notes?: Note[]
+    noteBox?: { y: number; h: number } | null
+    onChange?: () => void
+    compact?: boolean
+    /** Persist strokes under this key (practice question id, etc.) */
+    storageKey?: string
+    /** Absolute canvas Y of first OCR break — draws a gutter band */
+    firstBreakY?: number | null
+  }
+>(function InkCanvas({ notes, noteBox, onChange, compact, storageKey, firstBreakY }, ref) {
   const wrap = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const cv = useRef<HTMLCanvasElement>(null)
@@ -46,10 +56,59 @@ export const InkCanvas = forwardRef<
   const [hiColor, setHiColor] = useState(HI_COLORS[0])
   const [widthIdx, setWidthIdx] = useState(1)
   const [fingerDraw, setFingerDraw] = useState(false)
+  const [ready, setReady] = useState(!storageKey)
   const [, force] = useState(0)
   const pencilOnly = useStore((s) => s.settings.pencilOnly)
   const sawPen = useRef(false)
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const height = pages * PAGE
+
+  const persist = useCallback(() => {
+    if (!storageKey) return
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => {
+      const snap = {
+        pages,
+        strokes: strokes.current.map(
+          (s): StoredStroke => ({
+            pts: s.pts.map((p) => ({ x: p.x, y: p.y, p: p.p })),
+            color: s.color,
+            w: s.w,
+            tool: s.tool,
+          }),
+        ),
+      }
+      if (!snap.strokes.length) void clearInk(storageKey)
+      else void saveInk(storageKey, snap)
+    }, 280)
+  }, [storageKey, pages])
+
+  useEffect(() => {
+    let dead = false
+    setReady(!storageKey)
+    strokes.current = []
+    redo.current = []
+    cur.current = null
+    setPages(1)
+    if (!storageKey) {
+      force((n) => n + 1)
+      return
+    }
+    ;(async () => {
+      const snap = await loadInk(storageKey)
+      if (dead) return
+      if (snap?.strokes?.length) {
+        strokes.current = snap.strokes as Stroke[]
+        setPages(Math.max(1, snap.pages || 1))
+      }
+      setReady(true)
+      force((n) => n + 1)
+    })()
+    return () => {
+      dead = true
+      if (saveTimer.current) clearTimeout(saveTimer.current)
+    }
+  }, [storageKey])
 
   const draw = useCallback(() => {
     const c = cv.current
@@ -173,6 +232,7 @@ export const InkCanvas = forwardRef<
     if (strokes.current.length !== before) {
       draw()
       onChange?.()
+      persist()
       force((n) => n + 1)
     }
   }
@@ -225,6 +285,7 @@ export const InkCanvas = forwardRef<
       cur.current = null
       draw()
       onChange?.()
+      persist()
       force((n) => n + 1)
     }
   }
@@ -237,6 +298,8 @@ export const InkCanvas = forwardRef<
       redo.current = []
       draw()
       force((n) => n + 1)
+      if (storageKey) void clearInk(storageKey)
+      onChange?.()
     },
     getDocument: () => ({
       v: 1 as const,
@@ -351,12 +414,14 @@ export const InkCanvas = forwardRef<
     draw()
     force((n) => n + 1)
     onChange?.()
+    persist()
   }
   const redoFn = () => {
     const s = redo.current.pop()
     if (s) strokes.current.push(s)
     draw()
     force((n) => n + 1)
+    persist()
   }
   const clearAll = () => {
     strokes.current = []
@@ -364,6 +429,7 @@ export const InkCanvas = forwardRef<
     draw()
     force((n) => n + 1)
     onChange?.()
+    if (storageKey) void clearInk(storageKey)
   }
   const deleteLastPage = () => {
     if (pages <= 1) return
@@ -371,21 +437,35 @@ export const InkCanvas = forwardRef<
     strokes.current = strokes.current.filter((s) => Math.min(...s.pts.map((p) => p.y)) < cut - 4)
     setPages((p) => p - 1)
     onChange?.()
+    persist()
   }
+
+  useEffect(() => {
+    if (!ready) return
+    draw()
+  }, [ready, draw, pages])
 
   const swatches = tool === 'highlighter' ? HI_COLORS : COLORS
   const activeColor = tool === 'highlighter' ? hiColor : color
 
+  const absNoteY = (n: Note) => (noteBox ? noteBox.y + n.y * noteBox.h : n.y)
+
   return (
-    <div className={`ink ${compact ? 'compact' : ''}`}>
+    <div className={`ink ${compact ? 'compact' : ''}${!ready ? ' loading' : ''}`}>
       <div className="ink-pagebar">
         <span className="ink-page-label">
           <Icon name="write" size={14} /> Writing paper
           <span className="ink-page-count">
             · {pages} page{pages === 1 ? '' : 's'}
+            {storageKey ? ' · saved on this device' : ''}
           </span>
         </span>
         <span className="grow" />
+        {typeof firstBreakY === 'number' && (
+          <span className="ink-break-chip" title="First step that doesn’t follow">
+            First break
+          </span>
+        )}
         <button type="button" onClick={() => setPages((p) => p + 1)} title="Add another page">
           + page
         </button>
@@ -405,12 +485,15 @@ export const InkCanvas = forwardRef<
             onPointerCancel={onUp}
             onPointerLeave={onUp}
           />
+          {typeof firstBreakY === 'number' && (
+            <div className="ink-break-band" style={{ top: Math.max(0, firstBreakY - 10) }} aria-hidden />
+          )}
           {notes && noteBox && (
             <div className="ink-notes">
               {notes
                 .filter((n) => n.comment || n.verdict !== 'ok')
                 .map((n, i) => (
-                  <div key={i} className={`ink-note ${n.verdict}`} style={{ top: noteBox.y + n.y * noteBox.h - 14 }}>
+                  <div key={i} className={`ink-note ${n.verdict}`} style={{ top: absNoteY(n) - 14 }}>
                     <span className="dot">{n.verdict === 'ok' ? '✓' : n.verdict === 'error' ? '✗' : '?'}</span>
                     <Tex src={n.comment || (n.verdict === 'ok' ? 'Good' : '')} block={false} />
                   </div>

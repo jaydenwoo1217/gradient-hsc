@@ -25,6 +25,7 @@ export function Practice({ route }: { route: Route }) {
   const [sheetOpen, setSheetOpen] = useState(!skillParam && !qidParam)
   const [areas, setAreas] = useState<string[]>([])
   const [pickedSkills, setPickedSkills] = useState<string[]>([])
+  const [cmdMore, setCmdMore] = useState(false)
   const seen = useRef(new Set<string>())
 
   useEffect(() => {
@@ -191,7 +192,7 @@ export function Practice({ route }: { route: Route }) {
             >
               <Icon name="spark" size={16} /> Smart mix
             </button>
-            <button className="primary" onClick={applyTopics} disabled={!selectedCount}>
+            <button className="secondary" onClick={applyTopics} disabled={!selectedCount}>
               Practise selected{selectedCount ? ` · ${selectedCount}` : ''}
             </button>
           </div>
@@ -253,12 +254,38 @@ export function Practice({ route }: { route: Route }) {
           <option value="3">D3 · Band 5–6</option>
           <option value="4">D4 · last question</option>
         </select>
-        {aiAvailable() && (
-          <button onClick={() => load({ preferAI: true })} disabled={loading} title="Have Claude write a fresh HSC-style question">
-            <Icon name="spark" size={16} />
-            <span className="tb-label">Claude</span>
+        <div className="cmd-more">
+          <button type="button" className={`ghost ${cmdMore ? 'on' : ''}`} onClick={() => setCmdMore((o) => !o)} aria-expanded={cmdMore}>
+            More
           </button>
-        )}
+          {cmdMore && (
+            <div className="cmd-more-menu" role="menu">
+              {aiAvailable() && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={loading}
+                  onClick={() => {
+                    setCmdMore(false)
+                    load({ preferAI: true })
+                  }}
+                >
+                  <Icon name="spark" size={14} /> Claude question
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setCmdMore(false)
+                  setSheetOpen(true)
+                }}
+              >
+                <Icon name="sliders" size={14} /> Change topics
+              </button>
+            </div>
+          )}
+        </div>
         <button className="go" onClick={() => load()} disabled={loading} title="New question">
           <Icon name="chevron" size={20} />
         </button>
