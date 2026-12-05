@@ -1,12 +1,54 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { Field } from '../lib/types'
 import type { CheckResult } from '../lib/check'
 import { toTex } from '../lib/check'
 import { MathTex, Tex } from './Tex'
+import { Icon } from './Icon'
 
-export function AnswerField({ f, value, onChange, result, disabled, onEnter }: { f: Field; value: string; onChange: (v: string) => void; result?: CheckResult; disabled?: boolean; onEnter?: () => void }) {
+const KEYS: { label: string; insert: string; wide?: boolean }[] = [
+  { label: 'x²', insert: '^2' },
+  { label: 'xⁿ', insert: '^' },
+  { label: '√', insert: 'sqrt(' },
+  { label: 'π', insert: 'pi' },
+  { label: 'θ', insert: 'theta' },
+  { label: '∞', insert: 'oo' },
+  { label: '÷', insert: '/' },
+  { label: '×', insert: '*' },
+  { label: '(', insert: '(' },
+  { label: ')', insert: ')' },
+  { label: 'sin', insert: 'sin(' },
+  { label: 'cos', insert: 'cos(' },
+  { label: 'tan', insert: 'tan(' },
+  { label: 'ln', insert: 'ln(' },
+  { label: 'eˣ', insert: 'e^' },
+  { label: '|x|', insert: 'abs(' },
+  { label: '≤', insert: '<=' },
+  { label: '≥', insert: '>=' },
+  { label: '±', insert: '+-' },
+  { label: ',', insert: ', ' },
+]
+
+export function AnswerField({
+  f,
+  value,
+  onChange,
+  result,
+  disabled,
+  onEnter,
+  onHandwrite,
+}: {
+  f: Field
+  value: string
+  onChange: (v: string) => void
+  result?: CheckResult
+  disabled?: boolean
+  onEnter?: () => void
+  /** Switch the parent card into writing-paper mode for this answer */
+  onHandwrite?: () => void
+}) {
   const preview = useMemo(() => (f.kind === 'mcq' || f.kind === 'proof' || f.kind === 'text' ? null : toTex(value)), [value, f.kind])
   const status = result ? (result.ok ? 'ok' : 'bad') : ''
+  const [pad, setPad] = useState(false)
 
   if (f.kind === 'mcq')
     return (
@@ -29,9 +71,16 @@ export function AnswerField({ f, value, onChange, result, disabled, onEnter }: {
     return (
       <div className="field">
         {f.label && <div className="field-label">{f.label}</div>}
-        <textarea className="proof-input" placeholder="Write your proof in the handwriting area, or type it here…" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} rows={4} />
+        <textarea className="proof-input" placeholder="Write your proof on the writing paper, or type it here…" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} rows={4} />
+        {onHandwrite && (
+          <button type="button" className="ghost hw-btn" onClick={onHandwrite}>
+            <Icon name="pen" size={14} /> Handwrite
+          </button>
+        )}
       </div>
     )
+
+  const insert = (s: string) => onChange(value + s)
 
   return (
     <div className={`field ${status}`}>
@@ -48,9 +97,30 @@ export function AnswerField({ f, value, onChange, result, disabled, onEnter }: {
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
+          onFocus={() => setPad(true)}
         />
+        <button type="button" className={`ghost pad-toggle ${pad ? 'on' : ''}`} onClick={() => setPad((p) => !p)} title="Maths keypad" disabled={disabled}>
+          ⌨
+        </button>
+        {onHandwrite && (
+          <button type="button" className="ghost hw-btn" onClick={onHandwrite} title="Answer on writing paper" disabled={disabled}>
+            <Icon name="pen" size={14} />
+          </button>
+        )}
         {result && <span className={`mark ${status}`}>{result.ok ? '✓' : '✗'}</span>}
       </div>
+      {pad && !disabled && (
+        <div className="math-pad">
+          {KEYS.map((k) => (
+            <button key={k.label} type="button" onClick={() => insert(k.insert)}>
+              {k.label}
+            </button>
+          ))}
+          <button type="button" className="wide" onClick={() => onChange(value.slice(0, -1))}>
+            ⌫
+          </button>
+        </div>
+      )}
       {value && (
         <div className="preview">{preview ? <MathTex tex={preview} /> : <span className="muted">…</span>}</div>
       )}

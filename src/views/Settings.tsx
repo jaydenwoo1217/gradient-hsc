@@ -82,7 +82,7 @@ export function Settings() {
       <div className="card form">
         <h3>Handwriting recognition</h3>
         <p className="muted small">
-          “Check my working” reads your handwriting on this device and checks every line. It’s free, needs no account, and nothing you write leaves the device. The recogniser is a one-time download of about 120 MB, then it works offline.
+          “Check my working” reads your handwriting on this device with pix2text-mfr 1.5 and checks every line. It’s free, needs no account, and nothing you write leaves the device. The recogniser is a one-time download of about 120 MB, then it works offline.
         </p>
         <div className="row static">
           <span className="grow">
@@ -211,7 +211,7 @@ export function Settings() {
       <div className="card form">
         <h3>About</h3>
         <p className="muted small">
-          Gradient is an independent study tool, not affiliated with NESA or any other app. Syllabus content is paraphrased from the NSW 2024 Mathematics Advanced, Extension 1 and Extension 2 syllabuses. Generated questions are original and every one is checked by an automated verifier. Past papers are linked where NESA and THSC Online host them, not copied. Exam weightings come from NESA's published marking-guideline mapping grids. Handwriting recognition uses the open pix2text-mfr model (MIT licence).
+          Gradient is an independent study tool, not affiliated with NESA or any other app. Syllabus content is paraphrased from the NSW 2024 Mathematics Advanced, Extension 1 and Extension 2 syllabuses. Generated questions are original and every one is checked by an automated verifier. Past papers are linked where NESA and THSC Online host them, not copied. Exam weightings come from NESA's published marking-guideline mapping grids. Handwriting recognition uses the open pix2text-mfr 1.5 model (MIT licence).
         </p>
       </div>
     </div>

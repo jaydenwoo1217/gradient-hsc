@@ -34,6 +34,8 @@ type State = {
   paperLog: Record<string, PaperLog>
   packs: Pack[]
   recall: Record<string, RecallCard>
+  /** Syllabus mind-map checkpoints — skill ids the student has ticked as done */
+  checkpoints: Record<string, boolean>
 }
 
 const DEFAULTS: State = {
@@ -45,6 +47,7 @@ const DEFAULTS: State = {
   paperLog: {},
   packs: [],
   recall: {},
+  checkpoints: {},
 }
 
 const KEY = 'gradient.v1'
@@ -87,6 +90,25 @@ export const store = {
   setProfile(p: Partial<Profile>) {
     store.update((s) => ({ profile: { ...s.profile, ...p } }))
   },
+  toggleCheckpoint(skillId: string, on?: boolean) {
+    store.update((s) => {
+      const next = { ...s.checkpoints }
+      const want = on ?? !next[skillId]
+      if (want) next[skillId] = true
+      else delete next[skillId]
+      return { checkpoints: next }
+    })
+  },
+  setAreaCheckpoints(skillIds: string[], on: boolean) {
+    store.update((s) => {
+      const next = { ...s.checkpoints }
+      for (const id of skillIds) {
+        if (on) next[id] = true
+        else delete next[id]
+      }
+      return { checkpoints: next }
+    })
+  },
   exportJSON(): string {
     const { settings, ...rest } = state
     return JSON.stringify({ app: 'gradient-hsc', version: 1, exported: new Date().toISOString(), ...rest, settings: { ...settings, apiKey: '' } }, null, 2)
@@ -103,6 +125,7 @@ export const store = {
       paperLog: d.paperLog ?? state.paperLog,
       recall: d.recall ?? state.recall,
       packs: d.packs ?? state.packs,
+      checkpoints: d.checkpoints ?? state.checkpoints,
     }
     emit()
   },
