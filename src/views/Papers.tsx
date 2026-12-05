@@ -634,7 +634,7 @@ export function Papers() {
           </div>
           <div className="paper-results">
             {libraryItems.slice(0, limit).map((it) => (
-              <div key={it.id} className="paper-card card">
+              <div key={it.id} className="paper-card">
                 <div className="paper-card-top">
                   <span className={`tag kind-${it.kind}`}>{it.kind}</span>
                   <div className="paper-card-body">
@@ -647,11 +647,13 @@ export function Papers() {
                       {it.bytes ? ` · ${formatBytes(it.bytes)}` : ''}
                     </div>
                   </div>
-                  <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
                 </div>
-                <button className="primary start-btn" onClick={() => openLibrary(it)}>
-                  Open in workspace
-                </button>
+                <div className="paper-card-foot">
+                  <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
+                  <button className="primary start-btn" onClick={() => openLibrary(it)}>
+                    Open in workspace
+                  </button>
+                </div>
               </div>
             ))}
           </div>

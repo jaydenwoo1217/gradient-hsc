@@ -176,9 +176,15 @@ export function MapView({ route }: { route: Route }) {
                         </text>
                       </g>
                     )}
-                    <foreignObject x={-78} y={n.r + 4} width={156} height={52}>
+                    <foreignObject x={-72} y={n.r + 2} width={144} height={44}>
                       <div className={`mmap-label ${n.kind}`} title={n.label}>
-                        {n.kind === 'area' && n.label.length > 28 ? `${n.label.slice(0, 26)}…` : n.label}
+                        {n.kind === 'skill'
+                          ? n.label.length > 22
+                            ? `${n.label.slice(0, 20)}…`
+                            : n.label
+                          : n.kind === 'area' && n.label.length > 24
+                            ? `${n.label.slice(0, 22)}…`
+                            : n.label}
                       </div>
                     </foreignObject>
                   </g>

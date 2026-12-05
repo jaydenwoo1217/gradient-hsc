@@ -58,13 +58,13 @@ export function Insights() {
         ))}
       </div>
 
-      <div className="grid2">
-        <section>
+      <div className="grid2 insights-grid">
+        <section className="insights-panel">
           <h3>Worth the most to you</h3>
           <p className="muted small">Marks per paper on this topic × how much of it you haven't mastered yet.</p>
-          <div className="card list">
+          <div className="list mistake-list">
             {value.slice(0, 6).map((v) => (
-              <button key={v.area} className="row" onClick={() => practise(v.area)}>
+              <button key={v.area} className="mistake-row ghost-row-btn" onClick={() => practise(v.area)}>
                 <div className="row-main">
                   <div>{areaById.get(v.area)?.name}</div>
                   <div className="muted small">
@@ -77,10 +77,10 @@ export function Insights() {
             ))}
           </div>
         </section>
-        <section>
+        <section className="insights-panel">
           <h3>Where the marks go</h3>
           <p className="muted small">Average share of the paper, 2020–2025.</p>
-          <div className="card shares">
+          <div className="shares">
             {ts.map((t) => (
               <div key={t.code} className="share-row" title={`${t.code}: ${t.total} marks over ${ys.length} papers`}>
                 <span className="share-name">{t.name}</span>

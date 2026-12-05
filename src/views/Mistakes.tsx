@@ -39,7 +39,7 @@ export function Mistakes() {
           </div>
         </div>
       )}
-      <label className="check">
+      <label className="check check-inline">
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show cleared mistakes too
       </label>
       {!list.length && (

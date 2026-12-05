@@ -1542,9 +1542,21 @@ button.linkish:hover {
   gap: 16px;
   padding: 4px 0 24px;
   border-top: 1px solid var(--line);
+  min-height: min(62vh, 640px);
+}
+.practice-setup .topic-picker {
+  flex: 1;
+  min-height: 280px;
+}
+.practice-setup .topic-col {
+  max-height: none;
+  min-height: 260px;
 }
 .practice-hero h1 {
   font-size: clamp(1.9rem, 3.5vw, 2.4rem);
+}
+.page.practice-sheet {
+  animation: map-in 420ms ease-out;
 }
 /* Practice: command bar */
 .practice-top {
@@ -2232,10 +2244,25 @@ button.linkish:hover {
 }
 .map-skill-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-start;
-  padding: 6px 0;
+  padding: 10px 0;
   border-top: 1px solid var(--line);
+}
+.map-skill-row .ghost-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.map-skill-row .ghost-row > div:first-child {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.map-skill-row .muted.small {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .check-tick {
   width: 28px;
@@ -2976,4 +3003,82 @@ button.linkish:hover {
 .session-hint strong {
   color: var(--text);
   font-weight: 600;
+}
+
+/* Cycle 4 polish */
+.paper-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+.paper-card-foot .start-btn {
+  flex: 1;
+  margin-top: 0;
+}
+.paper-card-foot .logbtn {
+  flex: none;
+}
+.check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  width: auto;
+}
+.ghost-row-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.ghost-row-btn:hover {
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+.exam-setup {
+  animation: map-in 420ms ease-out;
+}
+.exam-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+.exam-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.insights-panel {
+  padding: 4px 0;
+}
+.insights-panel .shares {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.insights-grid h3 {
+  font-family: var(--serif);
+  margin-bottom: 4px;
+}
+.pws-head {
+  animation: map-in 360ms ease-out;
+}
+.pws-panes {
+  animation: map-in 480ms ease-out 40ms both;
+}
+.page.map-page,
+.page.narrow,
+.page.practice,
+.page.recall {
+  animation: map-in 380ms ease-out;
 }

@@ -136,7 +136,21 @@ async function syncThsc(manifest) {
   const limit = args.limit ? Number(args.limit) : args.all ? Infinity : 40
   let list = catalogue.filter((p) => p.y)
   if (years) list = list.filter((p) => p.y >= years[0] && p.y <= years[1])
+  if (args.course) {
+    const courses = String(args.course)
+      .split(',')
+      .map((c) => c.trim().toUpperCase())
+    list = list.filter((p) => courses.includes(String(p.c).toUpperCase()))
+  }
+  // Prefer papers not already on disk so repeat syncs fill gaps
   list = list.sort((a, b) => (b.y ?? 0) - (a.y ?? 0) || a.c.localeCompare(b.c))
+  if (!args.force) {
+    const missing = list.filter((p) => {
+      const rel = `thsc/${p.c}/${p.k}/${p.y ?? 'na'}-${slug(p.t)}.pdf`
+      return !existsSync(path.join(LIB, rel))
+    })
+    if (missing.length) list = missing
+  }
   list = list.slice(0, limit)
   const dir = path.join(LIB, 'thsc')
   mkdirSync(dir, { recursive: true })

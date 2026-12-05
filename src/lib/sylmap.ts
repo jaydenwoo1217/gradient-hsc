@@ -35,8 +35,13 @@ export type SylMap = {
   cy: number
 }
 
-const AREA_R = 260
-const SKILL_R = 128
+const AREA_R = 280
+const SKILL_R = 150
+const PAD = 56
+
+function clamp(v: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, v))
+}
 
 function hueColor(m: number, touched: boolean): string {
   if (!touched) return 'var(--muted)'
@@ -60,10 +65,10 @@ export function buildSylMap(
     errBySkill.set(m.skill, (errBySkill.get(m.skill) ?? 0) + 1)
   }
 
-  const width = 1100
-  const height = 860
+  const width = 1180
+  const height = 920
   const cx = width / 2
-  const cy = height / 2 + 10
+  const cy = height / 2 + 8
   const nodes: MapNode[] = []
   const edges: MapEdge[] = []
 
@@ -88,8 +93,8 @@ export function buildSylMap(
   const placeAreas = (list: FocusArea[], start: number, sweep: number) => {
     list.forEach((a, i) => {
       const t = list.length === 1 ? start + sweep / 2 : start + (sweep * i) / (list.length - 1)
-      const x = cx + Math.cos(t) * AREA_R
-      const y = cy + Math.sin(t) * AREA_R
+      const x = clamp(cx + Math.cos(t) * AREA_R, PAD + 40, width - PAD - 40)
+      const y = clamp(cy + Math.sin(t) * AREA_R, PAD + 40, height - PAD - 40)
       const m = areaMastery(a.id, skills)
       const areaSkills = SKILLS.filter((s) => s.area === a.id)
       const touched = areaSkills.some((s) => skills[s.id]?.n)
@@ -102,7 +107,7 @@ export function buildSylMap(
         label: a.name,
         x,
         y,
-        r: 36,
+        r: 34,
         course,
         areaId: a.id,
         year: a.year,
@@ -115,12 +120,12 @@ export function buildSylMap(
       edges.push({ from: courseId, to: id })
 
       if (!expanded.has(a.id)) return
-      placeSkills(a, areaSkills, x, y, cx, cy, errBySkill, skills, checkpoints, nodes, edges)
+      placeSkills(a, areaSkills, x, y, cx, cy, width, height, errBySkill, skills, checkpoints, nodes, edges)
     })
   }
 
-  placeAreas(y11, -Math.PI * 0.95, Math.PI * 0.85)
-  placeAreas(y12, Math.PI * 0.1, Math.PI * 0.85)
+  placeAreas(y11, -Math.PI * 0.92, Math.PI * 0.78)
+  placeAreas(y12, Math.PI * 0.12, Math.PI * 0.78)
 
   return { nodes, edges, width, height, cx, cy }
 }
@@ -132,6 +137,8 @@ function placeSkills(
   ay: number,
   cx: number,
   cy: number,
+  width: number,
+  height: number,
   errBySkill: Map<string, number>,
   skills: Record<string, SkillState>,
   checkpoints: Record<string, boolean>,
@@ -140,13 +147,19 @@ function placeSkills(
 ) {
   const n = areaSkills.length
   if (!n) return
-  // Fan skills outward from the area, away from the course centre
-  const outward = Math.atan2(ay - cy, ax - cx)
-  const spread = Math.min(Math.PI * 0.9, 0.42 * n)
+  // Fan skills outward from the area, away from the course centre; clamp to canvas
+  let outward = Math.atan2(ay - cy, ax - cx)
+  // Prefer downward fan when near the top edge so children stay on-canvas
+  if (ay < PAD + 120) outward = Math.PI / 2
+  if (ay > height - PAD - 120) outward = -Math.PI / 2
+  if (ax < PAD + 120) outward = 0
+  if (ax > width - PAD - 120) outward = Math.PI
+  const spread = Math.min(Math.PI * 0.75, 0.48 * n)
+  const radius = SKILL_R + Math.max(0, n - 3) * 8
   areaSkills.forEach((s, i) => {
     const t = n === 1 ? outward : outward - spread / 2 + (spread * i) / (n - 1)
-    const x = ax + Math.cos(t) * SKILL_R
-    const y = ay + Math.sin(t) * SKILL_R
+    const x = clamp(ax + Math.cos(t) * radius, PAD + 28, width - PAD - 28)
+    const y = clamp(ay + Math.sin(t) * radius, PAD + 28, height - PAD - 28)
     const st = getState(s.id, skills)
     const touched = Boolean(st.n)
     const id = `skill:${s.id}`
@@ -156,7 +169,7 @@ function placeSkills(
       label: s.name,
       x,
       y,
-      r: 22,
+      r: 20,
       course: area.course,
       areaId: area.id,
       skillId: s.id,
