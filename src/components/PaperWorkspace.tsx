@@ -1,8 +1,8 @@
 // Split workspace: Exam / Solutions / Writing paper. Local PDFs render with pdf.js;
 // remote NESA can be cached on-device; THSC stays external/protected.
 // Ink + pane layout persist per paperId (Proed-style Start/Continue desk).
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { InkCanvas, type InkHandle } from './InkCanvas'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { InkCanvas, type InkDocument, type InkHandle } from './InkCanvas'
 import { PdfViewer } from './PdfViewer'
 import { Icon } from './Icon'
 import { cacheRemotePdf, getLocalObjectUrl } from '../lib/localdocs'
@@ -138,7 +138,9 @@ export function PaperWorkspace({
   const ink = useRef<InkHandle>(null)
   const started = useRef(Date.now())
   const paperId = doc.paperId || `anon:${doc.title}`
+  /** Mount canvas first, then apply restore ink in useLayoutEffect (ref is live). */
   const [ready, setReady] = useState(!doc.continueAttempt)
+  const [restoreInk, setRestoreInk] = useState<InkDocument | null>(null)
   const [savedFlash, setSavedFlash] = useState(false)
   const [panes, setPanes] = useState<Pane[]>(() => {
     const init: Pane[] = []
@@ -163,6 +165,7 @@ export function PaperWorkspace({
     let dead = false
     ;(async () => {
       if (!doc.continueAttempt) {
+        setRestoreInk(null)
         setReady(true)
         return
       }
@@ -173,17 +176,22 @@ export function PaperWorkspace({
         if (prev.panes?.length) setPanes(prev.panes)
         if (typeof prev.writingFocus === 'boolean') setWritingFocus(prev.writingFocus)
         if (prev.endAt && prev.endAt > Date.now()) setEndAt(prev.endAt)
-        // Wait a tick so InkCanvas mount exists
-        requestAnimationFrame(() => {
-          ink.current?.loadDocument(prev.ink)
-          setReady(true)
-        })
-      } else setReady(true)
+        setRestoreInk(prev.ink ?? null)
+      } else {
+        setRestoreInk(null)
+      }
+      setReady(true)
     })()
     return () => {
       dead = true
     }
   }, [paperId, doc.continueAttempt])
+
+  useLayoutEffect(() => {
+    if (!ready || !restoreInk) return
+    ink.current?.loadDocument(restoreInk)
+    setRestoreInk(null)
+  }, [ready, restoreInk])
 
   const persist = async () => {
     const handle = ink.current
