@@ -527,7 +527,7 @@ div.error {
   display: inline-block;
   font-size: 0.72rem;
   padding: 1px 8px;
-  border-radius: 99px;
+  border-radius: var(--radius-sm);
   background: var(--panel2);
   color: var(--muted);
   margin-left: 6px;
