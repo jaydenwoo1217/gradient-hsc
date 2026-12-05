@@ -180,10 +180,15 @@ export function Exam() {
           <button className="primary big" onClick={start}>
             Start quick mock
           </button>
-          <button className="ghost" onClick={() => go('papers?tab=library')}>
-            Sit a library paper
+          <button className="ghost" onClick={() => go('papers?tab=smart')}>
+            Sit a past paper
           </button>
-          <p className="muted small">Library papers open the real PDF desk with writing that auto-saves — use Timed on a card for exam conditions.</p>
+          <button className="ghost" onClick={() => go('papers?tab=library')}>
+            Browse library
+          </button>
+          <p className="muted small">
+            Past papers open the real PDF desk with Timed exam conditions and writing that auto-saves. Quick mock stays offline generators.
+          </p>
         </div>
       </div>
     )

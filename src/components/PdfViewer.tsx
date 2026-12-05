@@ -118,8 +118,14 @@ export function PdfViewer({ src, title, className }: Props) {
         </button>
       </div>
       <div className="pdfv-scroll">
-        {loading && <div className="muted pdfv-loading">Loading PDF…</div>}
-        <div ref={host} className="pdfv-host" />
+        {loading && (
+          <div className="pdfv-skeleton" aria-busy="true" aria-live="polite">
+            <div className="pdfv-skeleton-bar" />
+            <div className="pdfv-skeleton-page" />
+            <p className="muted small">Loading PDF…</p>
+          </div>
+        )}
+        <div ref={host} className="pdfv-host" hidden={loading} />
       </div>
     </div>
   )

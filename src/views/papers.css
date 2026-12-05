@@ -123,11 +123,21 @@
   gap: 8px;
 }
 .continue-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
   max-width: 100%;
   text-align: left;
-  white-space: nowrap;
+}
+.continue-chip-title {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 16rem;
+}
+.continue-chip-ago {
+  flex: none;
+  font-size: 0.75rem;
 }
 .desk-actions {
   flex-wrap: wrap;
@@ -154,4 +164,93 @@
 }
 .pws-saved {
   color: var(--ok);
+}
+
+/* Cycle 3 — monetisable For you + timed session */
+.for-you {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+.for-you-lede {
+  margin: 0;
+  max-width: 40rem;
+  line-height: 1.45;
+}
+.for-you-weak {
+  margin: 0;
+}
+.next-paper-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+.next-paper-kicker strong {
+  color: var(--text);
+}
+.next-paper-card {
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  background: color-mix(in srgb, var(--accent-soft) 40%, var(--panel));
+}
+.for-you-more-h {
+  margin: 8px 0 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.pws-session-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--line));
+  background: color-mix(in srgb, var(--bad) 8%, var(--panel));
+}
+.pws-session-done p {
+  margin: 2px 0 0;
+}
+.pws-session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* PdfViewer skeleton — scoped under workspace (do not edit Lane B index.css) */
+.pws .pdfv-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  min-height: 220px;
+}
+.pws .pdfv-skeleton-bar {
+  height: 10px;
+  width: 42%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--panel2), var(--line), var(--panel2));
+  background-size: 200% 100%;
+  animation: pws-shimmer 1.2s ease-in-out infinite;
+}
+.pws .pdfv-skeleton-page {
+  flex: 1;
+  min-height: 180px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--panel2), color-mix(in srgb, var(--line) 55%, var(--panel)), var(--panel2));
+  background-size: 200% 100%;
+  animation: pws-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes pws-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }

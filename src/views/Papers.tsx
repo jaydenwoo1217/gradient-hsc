@@ -133,6 +133,15 @@ function libraryPaperType(it: LibraryItem): string | undefined {
   return m?.[1]?.toLowerCase()
 }
 
+function relativeAgo(ts: number): string {
+  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000))
+  if (s < 60) return 'just now'
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`
+  if (s < 86400 * 7) return `${Math.floor(s / 86400)}d ago`
+  return new Date(ts).toLocaleDateString()
+}
+
 export function Papers() {
   const route = useRoute()
   const profile = useStore((s) => s.profile)
@@ -607,6 +616,7 @@ export function Papers() {
                 key={a.paperId}
                 type="button"
                 className="continue-chip"
+                title={a.title}
                 onClick={() => {
                   const lib = library.find((i) => `lib:${i.id}` === a.paperId)
                   if (lib) {
@@ -640,7 +650,8 @@ export function Papers() {
                   setTopTab('library')
                 }}
               >
-                {a.title}
+                <span className="continue-chip-title">{a.title}</span>
+                <span className="continue-chip-ago muted">{relativeAgo(a.updated)}</span>
               </button>
             ))}
           </div>
@@ -649,7 +660,9 @@ export function Papers() {
 
       {tab !== 'local' && (
         <div className="paper-search">
-          {(topTab === 'smart' || topTab === 'browse') && <TopicPicker course={course} value={topics} onChange={setTopics} />}
+          {(topTab === 'smart' || (topTab === 'browse' && browseSub === 'official')) && (
+            <TopicPicker course={course} value={topics} onChange={setTopics} />
+          )}
           <div className="paper-meta">
             {(tab === 'hsc' || tab === 'trial' || tab === 'task') && (
               <>
@@ -720,18 +733,16 @@ export function Papers() {
                 onChange={(e) => setQ(e.target.value)}
               />
             </label>
-            <button
-              className="primary search-cta"
-              onClick={() => {
-                setSearched(true)
-                if (topTab === 'smart') {
-                  setTopTab('browse')
-                  setBrowseSub('official')
-                }
-              }}
-            >
-              Search
-            </button>
+            {(topTab === 'smart' || (topTab === 'browse' && browseSub === 'official')) && (
+              <button
+                className="primary search-cta"
+                onClick={() => {
+                  setSearched(true)
+                }}
+              >
+                Rank papers
+              </button>
+            )}
             <button
               className="ghost"
               onClick={() => {
@@ -752,78 +763,137 @@ export function Papers() {
         </div>
       )}
 
-      {tab === 'smart' && (
-        <div className="smart-strip card">
-          <div className="smart-head">
-            <Icon name="spark" size={18} />
-            <strong>Suggested from your mastery</strong>
-          </div>
-          {weakPri.length ? (
-            <div className="chip-row">
-              {weakPri.map((p) => (
-                <button
-                  key={p.skill.id}
-                  type="button"
-                  className="chip sel"
-                  onClick={() => {
-                    const a = areaById.get(p.skill.area)?.id
-                    if (a) setTopics((t) => (t.includes(a) ? t : [...t, a]))
-                    setSearched(true)
-                    setTopTab('browse')
-                    setBrowseSub('official')
-                  }}
-                >
-                  {p.skill.name} · {Math.round(p.mastery * 100)}%
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p className="muted small">Practise a few questions and we’ll rank papers against your weak topics.</p>
-          )}
-          <div className="paper-results" style={{ marginTop: 12 }}>
-            {official.slice(0, 4).map(({ p, score, examined }) => {
-              const { selectedTopics, other } = splitTopics(
-                examined.map((t) => ({ areaId: t.areaId, name: t.name })),
-                topics,
-              )
-              const showTopics = topics.length > 0 && examined.length > 0
-              return (
-                <div key={p.y} className="paper-card card">
+      {tab === 'smart' && (() => {
+        const next = official[0]
+        const more = official.slice(1, 4)
+        const nextExamined = next?.examined ?? []
+        const nextTopics = next
+          ? splitTopics(
+              nextExamined.map((t) => ({ areaId: t.areaId, name: t.name })),
+              topics,
+            )
+          : null
+        const showNextTopics = Boolean(topics.length && nextExamined.length)
+        return (
+          <div className="for-you">
+            <p className="for-you-lede muted">
+              One next past paper that targets your weak topics — Timed for exam conditions, ink auto-saves.
+            </p>
+            {weakPri.length > 0 && (
+              <div className="chip-row for-you-weak">
+                {weakPri.map((p) => {
+                  const a = areaById.get(p.skill.area)?.id
+                  const on = a ? topics.includes(a) : false
+                  return (
+                    <button
+                      key={p.skill.id}
+                      type="button"
+                      className={`chip ${on ? 'sel' : ''}`}
+                      onClick={() => {
+                        if (!a) return
+                        setTopics((t) => (t.includes(a) ? t.filter((x) => x !== a) : [...t, a]))
+                        setSearched(true)
+                      }}
+                    >
+                      {p.skill.name} · {Math.round(p.mastery * 100)}%
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {!weakPri.length && (
+              <p className="muted small">Practise a few questions and we’ll rank the next paper against your weak topics.</p>
+            )}
+            {next ? (
+              <div className="next-paper">
+                <div className="next-paper-kicker">
+                  <Icon name="recommend" size={16} />
+                  <strong>Sit this next</strong>
+                </div>
+                <div className="paper-card next-paper-card">
                   <div className="paper-card-top">
-                    <div className="paper-year">{p.y}</div>
+                    <div className="paper-year">{next.p.y}</div>
                     <div>
-                      <div className="paper-title">{p.y} HSC {COURSES[course].name}</div>
-                      <div className="muted small">Match score {Math.round(score)} · tap Start to open locally</div>
+                      <div className="paper-title">
+                        {next.p.y} HSC {COURSES[course].name}
+                      </div>
+                      <div className="muted small">
+                        Best match for your focus · {COURSES[course].examMins} min timed sit
+                        {hostedNesa.has(`nesa-${course}-${next.p.y}-exam`) ? ' · in library' : ''}
+                      </div>
                     </div>
                     <span className="grow" />
-                    <LogButton id={`nesa:${course}:${p.y}`} outOf={COURSES[course].examMarks} />
+                    <LogButton id={`nesa:${course}:${next.p.y}`} outOf={COURSES[course].examMarks} />
                   </div>
-                  {showTopics && (
+                  {showNextTopics && nextTopics && (
                     <div className="topic-split">
                       <div>
-                        <div className="topic-split-h">Selected topics</div>
-                        {selectedTopics.length ? selectedTopics.map((t) => <span key={t.name} className="chip sel">{t.name}</span>) : <span className="muted small">—</span>}
-                      </div>
-                      <div>
-                        <div className="topic-split-h">Other topics</div>
-                        {other.slice(0, 6).map((t) => (
-                          <span key={t.name} className="chip">{t.name}</span>
-                        ))}
+                        <div className="topic-split-h">Your weak topics in this paper</div>
+                        {nextTopics.selectedTopics.length
+                          ? nextTopics.selectedTopics.map((t) => (
+                              <span key={t.name} className="chip sel">
+                                {t.name}
+                              </span>
+                            ))
+                          : <span className="muted small">—</span>}
                       </div>
                     </div>
                   )}
                   <StartContinue
-                    paperId={`nesa:${course}:${p.y}`}
+                    paperId={`nesa:${course}:${next.p.y}`}
                     timedMins={COURSES[course].examMins}
-                    onStart={(o) => openNesa(p, o)}
-                    onContinue={() => openNesa(p, { continueAttempt: true })}
+                    onStart={(o) => openNesa(next.p, o)}
+                    onContinue={() => openNesa(next.p, { continueAttempt: true })}
                   />
                 </div>
-              )
-            })}
+              </div>
+            ) : (
+              <div className="empty-state">
+                <Icon name="paper" size={28} />
+                <h3>No official papers for this course yet</h3>
+                <p className="muted small">Open Library for packed trials, or Browse the catalogue.</p>
+              </div>
+            )}
+            {more.length > 0 && (
+              <div className="for-you-more">
+                <h3 className="for-you-more-h">Also strong matches</h3>
+                <div className="paper-results">
+                  {more.map(({ p, examined }) => {
+                    const { selectedTopics } = splitTopics(
+                      examined.map((t) => ({ areaId: t.areaId, name: t.name })),
+                      topics,
+                    )
+                    const showTopics = topics.length > 0 && examined.length > 0
+                    return (
+                      <div key={p.y} className="paper-card">
+                        <div className="paper-card-top">
+                          <div className="paper-year">{p.y}</div>
+                          <div>
+                            <div className="paper-title">
+                              {p.y} HSC {COURSES[course].name}
+                            </div>
+                            {showTopics && selectedTopics.length > 0 && (
+                              <div className="muted small">{selectedTopics.map((t) => t.name).slice(0, 3).join(' · ')}</div>
+                            )}
+                          </div>
+                          <span className="grow" />
+                          <LogButton id={`nesa:${course}:${p.y}`} outOf={COURSES[course].examMarks} />
+                        </div>
+                        <StartContinue
+                          paperId={`nesa:${course}:${p.y}`}
+                          timedMins={COURSES[course].examMins}
+                          onStart={(o) => openNesa(p, o)}
+                          onContinue={() => openNesa(p, { continueAttempt: true })}
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )
+      })()}
 
       {tab === 'official' && (
         <div className="paper-results">

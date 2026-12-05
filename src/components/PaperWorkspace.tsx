@@ -267,6 +267,8 @@ export function PaperWorkspace({
   const cols = writingFocus && active.includes('writing') ? 1 : active.length
   const show = writingFocus ? (['writing'] as Pane[]) : active
   const timeLeft = endAt ? endAt - now : null
+  const timedUp = timeLeft !== null && timeLeft <= 0
+  const [dismissTimeUp, setDismissTimeUp] = useState(false)
 
   return (
     <div className={`pws ${writingFocus ? 'focus-write' : ''}`}>
@@ -283,8 +285,8 @@ export function PaperWorkspace({
         </button>
         <div className="pws-title">{doc.title}</div>
         {timeLeft !== null && (
-          <span className={`pws-timer ${timeLeft <= 0 ? 'done' : timeLeft < 300_000 ? 'warn' : ''}`}>
-            {timeLeft <= 0 ? 'Time up' : fmtLeft(timeLeft)}
+          <span className={`pws-timer ${timedUp ? 'done' : timeLeft < 300_000 ? 'warn' : ''}`}>
+            {timedUp ? 'Time up' : fmtLeft(timeLeft)}
           </span>
         )}
         {savedFlash && <span className="muted small pws-saved">Saved</span>}
@@ -332,10 +334,40 @@ export function PaperWorkspace({
           <Icon name="write" size={16} />
         </button>
       </div>
-      {(doc.note || (doc.topics && doc.topics.length > 0) || doc.course) && (
+      {timedUp && !dismissTimeUp && (
+        <div className="pws-session-done" role="status">
+          <div>
+            <strong>Time’s up</strong>
+            <p className="muted small">Ink is saved on this device. Log your mark from the paper list, or keep writing.</p>
+          </div>
+          <div className="pws-session-actions">
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                setDismissTimeUp(true)
+                setWritingFocus(true)
+              }}
+            >
+              Keep writing
+            </button>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                void persist().finally(onClose)
+              }}
+            >
+              Save &amp; finish
+            </button>
+          </div>
+        </div>
+      )}
+      {(doc.note || (doc.topics && doc.topics.length > 0) || doc.course || endAt) && (
         <div className="pws-meta">
           <div className="pws-meta-row">
             {doc.course && <span className="tag">{doc.course}</span>}
+            {endAt && <span className="tag">{doc.timedMins ? `Timed · ${doc.timedMins} min` : 'Timed'}</span>}
             {doc.solutionsUrl || doc.solutionsLocalId ? (
               <span className="tag ok">solutions linked</span>
             ) : (
