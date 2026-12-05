@@ -26,9 +26,7 @@ export function PredictionCard({ course }: { course: CourseId }) {
         {lowConf ? '—' : p.mark}
         <span>/{p.outOf}</span>
       </div>
-      <div className="muted small">
-        {lowConf ? `${Math.round(p.coverage * 100)}% covered` : `likely ${p.lo}–${p.hi}`}
-      </div>
+      <div className="muted small">{lowConf ? `${Math.round(p.coverage * 100)}% covered` : `likely ${p.lo}–${p.hi}`}</div>
     </div>
   )
 }
@@ -57,6 +55,7 @@ export function Home() {
 
   return (
     <div className="page home">
+      {/* First viewport: brand + greeting + lede + one CTA only (Leibniz audit P0) */}
       <header className="home-hero">
         <div className="brand-mark" aria-hidden>
           ∇
@@ -80,90 +79,89 @@ export function Home() {
             <Icon name="practice" size={18} />
             {top ? `Practise ${top.skill.name}` : 'Start smart practice'}
           </button>
-          <nav className="home-links" aria-label="Quick links">
-            <button type="button" className="linkish" onClick={() => go('papers')}>
-              Papers
-            </button>
-            <button type="button" className="linkish" onClick={() => go('exam')}>
-              Mock exam
-            </button>
-            <button type="button" className="linkish" onClick={() => go('recall')}>
-              Recall{dueCards > 0 ? ` (${dueCards})` : ''}
-            </button>
-            <button type="button" className="linkish" onClick={() => go('map')}>
-              Syllabus
-            </button>
-          </nav>
         </div>
       </header>
 
-      <section className="home-pulse" aria-label="Today at a glance">
-        <div className="pulse-stats">
-          <div>
-            <strong>{today.length}</strong>
-            <span className="muted small">today</span>
+      <div className="home-below">
+        <section className="home-pulse" aria-label="Today at a glance">
+          <div className="pulse-stats">
+            <div>
+              <strong>{today.length}</strong>
+              <span className="muted small">today</span>
+            </div>
+            <div>
+              <strong>{last50.length ? `${Math.round(acc * 100)}%` : '—'}</strong>
+              <span className="muted small">accuracy</span>
+            </div>
+            <button type="button" onClick={() => go('mistakes')}>
+              <strong>{openMistakes}</strong>
+              <span className="muted small">mistakes</span>
+            </button>
           </div>
-          <div>
-            <strong>{last50.length ? `${Math.round(acc * 100)}%` : '—'}</strong>
-            <span className="muted small">accuracy</span>
-          </div>
-          <button type="button" onClick={() => go('mistakes')}>
-            <strong>{openMistakes}</strong>
-            <span className="muted small">mistakes</span>
-          </button>
-        </div>
-        <div className="pred-row">
-          {courses.map((c) => (
-            <PredictionCard key={c} course={c} />
-          ))}
-        </div>
-      </section>
-
-      <section className="home-next">
-        <div className="section-head">
-          <h2>Up next</h2>
-          <button type="button" className="ghost sm" onClick={() => go('practice')}>
-            Smart mix
-          </button>
-        </div>
-        {pri.length ? (
-          <ul className="next-list">
-            {pri.map((p) => (
-              <li key={p.skill.id}>
-                <button type="button" className="next-row" onClick={() => go(`practice?skill=${p.skill.id}`)}>
-                  <div>
-                    <div className="next-title">{p.skill.name}</div>
-                    <div className="muted small">{p.reason}</div>
-                  </div>
-                  <Bar v={p.mastery} className="w80" />
-                </button>
-              </li>
+          <div className="pred-row">
+            {courses.map((c) => (
+              <PredictionCard key={c} course={c} />
             ))}
-          </ul>
-        ) : (
-          <p className="muted">Answer a few questions and we’ll rank what to practise next.</p>
-        )}
-      </section>
+          </div>
+        </section>
 
-      <section className="home-focus">
-        <div className="section-head">
-          <h2>Focus areas</h2>
-          <button type="button" className="ghost sm" onClick={() => go('map')}>
-            Full syllabus
-          </button>
-        </div>
-        <div className="focus-rail">
-          {AREAS.filter((a) => a.course === profile.course)
-            .slice(0, 8)
-            .map((a) => (
-              <button key={a.id} type="button" className="focus-item" onClick={() => go(`map?area=${a.id}`)}>
-                <span className="muted small">Year {a.year}</span>
-                <span className="focus-name">{a.name}</span>
-                <Bar v={areaMastery(a.id, skills)} />
+        <section className="home-next">
+          <div className="section-head">
+            <h2>Up next</h2>
+            <button type="button" className="ghost sm" onClick={() => go('practice')}>
+              Smart mix
+            </button>
+          </div>
+          {pri.length ? (
+            <ul className="next-list">
+              {pri.map((p) => (
+                <li key={p.skill.id}>
+                  <button type="button" className="next-row" onClick={() => go(`practice?skill=${p.skill.id}`)}>
+                    <div>
+                      <div className="next-title">{p.skill.name}</div>
+                      <div className="muted small">{p.reason}</div>
+                    </div>
+                    <Bar v={p.mastery} className="w80" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Answer a few questions and we’ll rank what to practise next.</p>
+          )}
+          {dueCards > 0 && (
+            <p className="muted small home-quiet-link">
+              <button type="button" className="linkish" onClick={() => go('recall')}>
+                {dueCards} recall card{dueCards === 1 ? '' : 's'} due
               </button>
-            ))}
-        </div>
-      </section>
+              {' · '}
+              <button type="button" className="linkish" onClick={() => go('papers')}>
+                Papers
+              </button>
+            </p>
+          )}
+        </section>
+
+        <section className="home-focus">
+          <div className="section-head">
+            <h2>Focus areas</h2>
+            <button type="button" className="ghost sm" onClick={() => go('map')}>
+              Full syllabus
+            </button>
+          </div>
+          <div className="focus-rail">
+            {AREAS.filter((a) => a.course === profile.course)
+              .slice(0, 8)
+              .map((a) => (
+                <button key={a.id} type="button" className="focus-item" onClick={() => go(`map?area=${a.id}`)}>
+                  <span className="muted small">Year {a.year}</span>
+                  <span className="focus-name">{a.name}</span>
+                  <Bar v={areaMastery(a.id, skills)} />
+                </button>
+              ))}
+          </div>
+        </section>
+      </div>
     </div>
   )
 }

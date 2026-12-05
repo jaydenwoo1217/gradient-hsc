@@ -86,8 +86,8 @@ export function Library() {
 
   return (
     <div className="page narrow">
-      <h1>Library</h1>
-      <p className="muted">Your private question bank. Import trial papers, past papers or worksheets you have, and Claude turns each into marked, tagged practice questions with worked solutions. Everything stays on this device; nothing is uploaded except to Claude for extraction.</p>
+      <h1>Question bank</h1>
+      <p className="muted">Import trial papers, past papers or worksheets you have, and Claude turns each into marked, tagged practice questions with worked solutions. Everything stays on this device; nothing is uploaded except to Claude for extraction. (Packed past-paper PDFs live under Papers.)</p>
 
       {!aiAvailable() && (
         <div className="card tip">

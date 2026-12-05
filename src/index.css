@@ -331,6 +331,36 @@ nav.side a.on .icon {
 nav.side a.bottom {
   margin-top: auto;
 }
+nav.side .nav-more-btn {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 4px 8px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  width: 100%;
+  min-height: 0;
+  white-space: normal;
+}
+nav.side .nav-more-btn:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+}
+nav.side .nav-more-btn.on {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--panel));
+}
+nav.side .nav-more-btn.on .icon {
+  color: var(--accent);
+}
 nav.side .brand {
   display: flex;
   flex-direction: column;
@@ -428,9 +458,122 @@ nav.tabbar {
   nav.tabbar a.on .icon {
     color: var(--accent);
   }
+  nav.tabbar .tab-more {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 2px 7px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 0.66rem;
+    font-weight: 550;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  nav.tabbar .tab-more.on {
+    color: var(--text);
+    background: color-mix(in srgb, var(--accent-soft) 50%, transparent);
+  }
+  nav.tabbar .tab-more.on .icon {
+    color: var(--accent);
+  }
   .page {
     padding: 20px 16px 110px;
     padding-top: max(20px, env(safe-area-inset-top));
+  }
+}
+
+/* More destinations sheet */
+.more-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--text) 28%, transparent);
+  animation: more-fade 180ms ease-out;
+}
+.more-panel {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  bottom: 0;
+  left: var(--rail);
+  width: min(320px, calc(100vw - var(--rail)));
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  box-shadow: 8px 0 32px rgba(16, 28, 27, 0.08);
+  transform: translateX(-105%);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 24px;
+  padding-top: max(18px, env(safe-area-inset-top));
+  pointer-events: none;
+}
+.more-panel.open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.more-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.more-panel-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+.more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+}
+.more-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px;
+  border-radius: var(--control-radius);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 550;
+  font-size: var(--fs-sm);
+}
+.more-list a:hover {
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+.more-list a.on {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--panel));
+  color: var(--accent);
+}
+@keyframes more-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 820px) {
+  .more-panel {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    max-height: min(72vh, 520px);
+    border-right: none;
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transform: translateY(105%);
+    box-shadow: 0 -12px 40px rgba(16, 28, 27, 0.12);
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .more-panel.open {
+    transform: translateY(0);
   }
 }
 
@@ -1390,15 +1533,28 @@ label.check {
   line-height: var(--lh-body);
 }
 
-/* Home — one composition, brand-led */
+/* Home — one composition, brand-led; hero owns first viewport */
 .page.home {
   max-width: 920px;
+  padding-top: 0;
 }
 .home-hero {
   position: relative;
   text-align: center;
-  padding: clamp(2.75rem, 9vh, 6rem) 0 2rem;
+  min-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 6vh, 4rem) 0 clamp(2.5rem, 7vh, 4.5rem);
   animation: home-in 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-sizing: border-box;
+}
+.home-below {
+  padding-bottom: var(--space-6);
+}
+.home-quiet-link {
+  margin-top: 14px;
 }
 .home-hero::before {
   content: '';
