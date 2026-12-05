@@ -19,7 +19,7 @@ import {
   type LocalKind,
 } from '../lib/localdocs'
 import { clearPaperAttempt, listPaperAttempts, type PaperAttemptMeta } from '../lib/paperAttempts'
-import { findHostedThsc, findLibraryPair, loadLibraryManifest, type LibraryItem } from '../lib/library'
+import { findHostedThsc, findLibraryPair, libraryAssetUrl, loadLibraryManifest, type LibraryItem } from '../lib/library'
 import { buildStudyPlan } from '../lib/studyPlan'
 import './papers.css'
 import { Icon } from '../components/Icon'
@@ -374,8 +374,8 @@ export function Papers() {
       {
         paperId,
         title: exam.title,
-        examUrl: exam.path,
-        solutionsUrl: sol?.path,
+        examUrl: libraryAssetUrl(exam.path),
+        solutionsUrl: sol ? libraryAssetUrl(sol.path) : undefined,
         examExternal: false,
         solutionsExternal: false,
         course,
@@ -422,8 +422,8 @@ export function Papers() {
         {
           paperId,
           title: `${p.y} HSC ${COURSES[course].name}`,
-          examUrl: libExam.path,
-          solutionsUrl: libSol?.path,
+          examUrl: libraryAssetUrl(libExam.path),
+          solutionsUrl: libSol ? libraryAssetUrl(libSol.path) : undefined,
           examExternal: false,
           solutionsExternal: false,
           course,

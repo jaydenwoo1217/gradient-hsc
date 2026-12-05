@@ -32,10 +32,23 @@ export type LibraryManifest = {
 
 let cache: LibraryManifest | null = null
 
+/** Resolve a library path for GitHub Pages (`base: './'`) and local preview. */
+export function libraryAssetUrl(path: string): string {
+  if (!path) return path
+  if (/^https?:\/\//i.test(path) || path.startsWith('blob:') || path.startsWith('data:')) return path
+  const rel = path.replace(/^\//, '')
+  // BASE_URL is './' on Pages — resolve against the current document so /gradient-hsc/ works
+  try {
+    return new URL(rel, new URL(import.meta.env.BASE_URL || './', window.location.href)).href
+  } catch {
+    return rel
+  }
+}
+
 export async function loadLibraryManifest(force = false): Promise<LibraryManifest> {
   if (cache && !force) return cache
   try {
-    const res = await fetch(`/library/manifest.json?t=${force ? Date.now() : '1'}`)
+    const res = await fetch(`${libraryAssetUrl('library/manifest.json')}${force ? `?t=${Date.now()}` : ''}`)
     if (!res.ok) throw new Error(String(res.status))
     cache = (await res.json()) as LibraryManifest
   } catch {

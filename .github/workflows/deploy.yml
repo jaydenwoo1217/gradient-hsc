@@ -19,6 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 1
+      - name: Ensure Git LFS objects are present
+        run: |
+          git lfs install --local
+          git lfs pull
+          # Fail the deploy if PDFs are still pointer stubs (would break the library)
+          if head -1 public/library/nesa/MA-2020-exam.pdf 2>/dev/null | grep -q 'git-lfs'; then
+            echo "LFS pull left pointer files — aborting" >&2
+            exit 1
+          fi
+          du -sh public/library
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -26,6 +39,12 @@ jobs:
       - run: npm ci
       - run: npm run selftest
       - run: npm run build
+      - name: Confirm built library PDFs are real
+        run: |
+          sample=dist/library/nesa/MA-2020-exam.pdf
+          test -f "$sample"
+          head -c 5 "$sample" | grep -q '%PDF'
+          du -sh dist/library
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
