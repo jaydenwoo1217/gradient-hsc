@@ -3133,3 +3133,301 @@ button.linkish:hover {
   font-weight: 600;
   font-size: 0.9rem;
 }
+
+/* ═══════════════════════════════════════════
+   Lane C — Practice & writing polish
+   (Practice / QuestionCard / AnswerField / InkCanvas only)
+   ═══════════════════════════════════════════ */
+
+.practice-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.practice-hero h1 {
+  font-family: var(--serif);
+  letter-spacing: -0.02em;
+}
+.practice-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.practice-focus {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.practice-progress {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--panel2);
+  overflow: hidden;
+  margin-top: 8px;
+}
+.practice-progress > div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 280ms ease;
+}
+.practice-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  margin-bottom: 12px;
+}
+.practice-banner.error {
+  border-color: color-mix(in srgb, var(--bad) 35%, var(--line));
+  background: color-mix(in srgb, var(--bad-soft) 55%, var(--panel));
+  justify-content: space-between;
+}
+.practice-q {
+  animation: practice-in 420ms ease-out;
+}
+@keyframes practice-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.practice-sheet .sheet-actions .smart-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.practice-sheet .sheet-actions .primary:disabled {
+  opacity: 0.45;
+}
+
+/* Question card — exam desk */
+.qcard.hsc-look {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: none;
+}
+.qcard.hsc-look.split {
+  border-radius: 18px;
+}
+.qhead {
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.qskill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.qcourse {
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.qskill-name {
+  color: var(--text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qmarks {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.stem {
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+.mode-toggle {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel2) 80%, transparent);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+}
+.mode-toggle button {
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.mode-toggle button.on {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+.mode-toggle .paper-toggle.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.qcard.hsc-look.split .q-pane {
+  padding: 22px 24px 28px;
+}
+.qcard.hsc-look.split .paper-pane {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 70%, var(--paper)), var(--paper) 28%);
+}
+
+/* Answer fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label {
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  font-weight: 650;
+}
+.field-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.answer-input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 1.02rem !important;
+  border-radius: 12px !important;
+  min-height: 44px !important;
+}
+.pad-toggle,
+.hw-btn {
+  border-radius: 12px !important;
+  min-width: 42px;
+  justify-content: center;
+}
+.preview {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--panel2);
+  border: 1px dashed var(--line);
+  min-height: 36px;
+}
+.math-pad {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 14px;
+}
+.math-pad button {
+  border-radius: 10px;
+  background: var(--panel2);
+  border-color: transparent;
+}
+.mcq-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.mcq-opt.chosen {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--panel));
+}
+.mcq-letter {
+  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  margin-right: 0;
+  background: var(--panel2);
+}
+.mcq-opt.chosen .mcq-letter {
+  background: var(--accent);
+  color: #fff;
+}
+.mcq-body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+.proof-input {
+  border-radius: 12px !important;
+  line-height: 1.55;
+}
+
+/* Writing paper — solid chrome, never washed out */
+.ink-pagebar {
+  position: relative;
+  z-index: 2;
+  background: var(--panel) !important;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  padding: 8px 12px;
+  flex: none;
+}
+.ink-page-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text) !important;
+  font-size: 0.88rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.ink-page-count {
+  color: var(--muted);
+  font-weight: 500;
+}
+.ink-toolbar {
+  position: relative;
+  z-index: 2;
+  background: var(--panel) !important;
+  border-top: 1px solid var(--line);
+  backdrop-filter: none;
+}
+.ink-toolbar button.on {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.ink.compact .ink-toolbar .tb-label {
+  display: inline;
+  font-size: 0.68rem;
+}
+.page.practice .cmdbar {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  box-shadow: 0 8px 24px rgba(20, 40, 36, 0.08);
+}
+.page.practice .cmdbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.page.practice .cmdbar .go {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.verdict {
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+.solution {
+  border-radius: 14px;
+  margin-top: 12px;
+}
+.qfoot {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}

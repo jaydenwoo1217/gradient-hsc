@@ -380,11 +380,14 @@ export const InkCanvas = forwardRef<
     <div className={`ink ${compact ? 'compact' : ''}`}>
       <div className="ink-pagebar">
         <span className="ink-page-label">
-          Writing paper · {pages} page{pages === 1 ? '' : 's'}
+          <Icon name="write" size={14} /> Writing paper
+          <span className="ink-page-count">
+            · {pages} page{pages === 1 ? '' : 's'}
+          </span>
         </span>
         <span className="grow" />
         <button type="button" onClick={() => setPages((p) => p + 1)} title="Add another page">
-          + more space
+          + page
         </button>
         <button type="button" className="danger-soft" onClick={deleteLastPage} disabled={pages <= 1} title="Delete last page">
           Delete

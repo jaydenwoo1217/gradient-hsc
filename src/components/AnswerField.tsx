@@ -58,9 +58,16 @@ export function AnswerField({
           const chosen = value === String(i)
           const correct = result && String(i) === String(f.value)
           return (
-            <button key={i} disabled={disabled} className={`mcq-opt ${chosen ? 'chosen' : ''} ${result ? (correct ? 'correct' : chosen ? 'wrong' : '') : ''}`} onClick={() => onChange(String(i))}>
+            <button
+              key={i}
+              disabled={disabled}
+              className={`mcq-opt ${chosen ? 'chosen' : ''} ${result ? (correct ? 'correct' : chosen ? 'wrong' : '') : ''}`}
+              onClick={() => onChange(String(i))}
+            >
               <span className="mcq-letter">{'ABCD'[i]}</span>
-              <Tex src={c} block={false} />
+              <span className="mcq-body">
+                <Tex src={c} block={false} />
+              </span>
             </button>
           )
         })}
@@ -69,9 +76,16 @@ export function AnswerField({
 
   if (f.kind === 'proof' || f.kind === 'text')
     return (
-      <div className="field">
+      <div className="field field-proof">
         {f.label && <div className="field-label">{f.label}</div>}
-        <textarea className="proof-input" placeholder="Write your proof on the writing paper, or type it here…" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} rows={4} />
+        <textarea
+          className="proof-input"
+          placeholder="Write on the lined paper, or type your reasoning here…"
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          rows={4}
+        />
         {onHandwrite && (
           <button type="button" className="ghost hw-btn" onClick={onHandwrite}>
             <Icon name="pen" size={14} /> Handwrite
@@ -84,23 +98,36 @@ export function AnswerField({
 
   return (
     <div className={`field ${status}`}>
+      {f.label && <div className="field-label">{f.label}</div>}
       <div className="field-row">
-        {f.label && <span className="field-label">{f.label}</span>}
         <input
           className="answer-input"
           inputMode="text"
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder={f.placeholder ?? (f.kind === 'set' ? 'Separate answers with commas' : f.kind === 'expr' || f.kind === 'antideriv' ? 'e.g. 3x^2 - 2/x + sqrt(x)' : 'e.g. 3sqrt(2)/2, pi/6, ln(5)')}
+          placeholder={
+            f.placeholder ??
+            (f.kind === 'set'
+              ? 'Separate answers with commas'
+              : f.kind === 'expr' || f.kind === 'antideriv'
+                ? 'e.g. 3x^2 - 2/x + sqrt(x)'
+                : 'e.g. 3sqrt(2)/2, pi/6, ln(5)')
+          }
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
           onFocus={() => setPad(true)}
         />
-        <button type="button" className={`ghost pad-toggle ${pad ? 'on' : ''}`} onClick={() => setPad((p) => !p)} title="Maths keypad" disabled={disabled}>
-          ⌨
+        <button
+          type="button"
+          className={`ghost pad-toggle ${pad ? 'on' : ''}`}
+          onClick={() => setPad((p) => !p)}
+          title="Maths keypad"
+          disabled={disabled}
+        >
+          <Icon name="keyboard" size={15} />
         </button>
         {onHandwrite && (
           <button type="button" className="ghost hw-btn" onClick={onHandwrite} title="Answer on writing paper" disabled={disabled}>
@@ -110,7 +137,7 @@ export function AnswerField({
         {result && <span className={`mark ${status}`}>{result.ok ? '✓' : '✗'}</span>}
       </div>
       {pad && !disabled && (
-        <div className="math-pad">
+        <div className="math-pad" role="group" aria-label="Maths keypad">
           {KEYS.map((k) => (
             <button key={k.label} type="button" onClick={() => insert(k.insert)}>
               {k.label}
@@ -122,7 +149,9 @@ export function AnswerField({
         </div>
       )}
       {value && (
-        <div className="preview">{preview ? <MathTex tex={preview} /> : <span className="muted">…</span>}</div>
+        <div className="preview" aria-live="polite">
+          {preview ? <MathTex tex={preview} /> : <span className="muted">…</span>}
+        </div>
       )}
       {result?.msg && !result.ok && <div className="field-msg">{result.msg}</div>}
     </div>

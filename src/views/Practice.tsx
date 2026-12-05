@@ -3,7 +3,7 @@ import { QuestionCard } from '../components/QuestionCard'
 import { TopicPicker } from '../components/TopicPicker'
 import { nextQuestion, loadQuestion } from '../lib/session'
 import { useStore } from '../lib/store'
-import { skillById, areaById, SKILLS } from '../data/syllabus'
+import { skillById, areaById, SKILLS, COURSES } from '../data/syllabus'
 import { aiAvailable } from '../lib/ai'
 import type { Difficulty, Question } from '../lib/types'
 import { go, type Route } from '../lib/router'
@@ -100,6 +100,9 @@ export function Practice({ route }: { route: Route }) {
     else load()
   }
 
+  const qIndex = (scores.length % SESSION) + 1
+  const progressPct = ((scores.length % SESSION) / SESSION) * 100
+
   if (summary) {
     const slice = scores.slice(-SESSION)
     const avg = slice.reduce((a, b) => a + b.score, 0) / SESSION
@@ -110,7 +113,7 @@ export function Practice({ route }: { route: Route }) {
       (a, b) => a[1].reduce((x, y) => x + y, 0) / a[1].length - b[1].reduce((x, y) => x + y, 0) / b[1].length,
     )[0]
     return (
-      <div className="page narrow">
+      <div className="page narrow practice-summary">
         <div className="session-done">
           <Icon name="spark" size={28} />
           <h2>Session complete</h2>
@@ -164,17 +167,19 @@ export function Practice({ route }: { route: Route }) {
   }
 
   if (sheetOpen && !qidParam) {
+    const selectedCount = areas.length + pickedSkills.length
     return (
       <div className="page practice-sheet">
         <header className="pagehead practice-hero">
+          <p className="practice-kicker">{COURSES[course].short} · {SESSION}-question session</p>
           <h1>Practice</h1>
-          <p className="muted">One session. Pick topics, or let Gradient aim at your weak spots.</p>
+          <p className="muted">Pick topics for a focused drill, or let Gradient aim at your weak spots.</p>
         </header>
         <div className="practice-setup">
           <TopicPicker course={course} value={areas} onChange={setAreas} showSkills skills={pickedSkills} onSkillsChange={setPickedSkills} />
           <div className="sheet-actions">
             <button
-              className="primary"
+              className="primary smart-cta"
               onClick={() => {
                 setAreas([])
                 setPickedSkills([])
@@ -184,10 +189,10 @@ export function Practice({ route }: { route: Route }) {
                 load({ skills: null })
               }}
             >
-              Smart mix
+              <Icon name="spark" size={16} /> Smart mix
             </button>
-            <button className="primary" onClick={applyTopics} disabled={!areas.length && !pickedSkills.length}>
-              Practise selected
+            <button className="primary" onClick={applyTopics} disabled={!selectedCount}>
+              Practise selected{selectedCount ? ` · ${selectedCount}` : ''}
             </button>
           </div>
         </div>
@@ -204,31 +209,43 @@ export function Practice({ route }: { route: Route }) {
   return (
     <div className="page practice wide">
       <div className="practice-top">
-        <span className="muted small">
-          {label} · question {(scores.length % SESSION) + 1} of {SESSION}
-        </span>
-        <div className="progress">
-          <div style={{ width: `${((scores.length % SESSION) / SESSION) * 100}%` }} />
+        <div className="practice-meta">
+          <span className="practice-focus">{label}</span>
+          <span className="muted small">
+            Question {qIndex} of {SESSION}
+          </span>
+        </div>
+        <div className="progress practice-progress" aria-hidden>
+          <div style={{ width: `${progressPct}%` }} />
         </div>
       </div>
       {err && (
-        <div className="card error">
-          {err} <button onClick={() => load()}>Try again</button>
+        <div className="practice-banner error">
+          <span>{err}</span>
+          <button type="button" onClick={() => load()}>
+            Try again
+          </button>
         </div>
       )}
-      {loading && !q && <div className="card skeleton">Choosing your next question…</div>}
+      {loading && !q && (
+        <div className="practice-banner muted">
+          <Icon name="shuffle" size={16} /> Choosing your next question…
+        </div>
+      )}
       {q && (
-        <div className={loading ? 'fading' : ''}>
+        <div className={loading ? 'fading' : 'practice-q'}>
           <QuestionCard q={q} onDone={onDone} onNext={onNext} />
         </div>
       )}
       <div className="cmdbar">
         <button type="button" onClick={() => setSheetOpen(true)} title="Change topics">
-          <Icon name="sliders" size={16} /> Topics
+          <Icon name="sliders" size={16} />
+          <span className="tb-label">Topics</span>
         </button>
         <select
           value={diff ?? ''}
           onChange={(e) => setDiff(e.target.value ? (Number(e.target.value) as Difficulty) : undefined)}
+          aria-label="Difficulty"
         >
           <option value="">Auto difficulty</option>
           <option value="1">D1 · routine</option>
@@ -238,7 +255,8 @@ export function Practice({ route }: { route: Route }) {
         </select>
         {aiAvailable() && (
           <button onClick={() => load({ preferAI: true })} disabled={loading} title="Have Claude write a fresh HSC-style question">
-            Claude question
+            <Icon name="spark" size={16} />
+            <span className="tb-label">Claude</span>
           </button>
         )}
         <button className="go" onClick={() => load()} disabled={loading} title="New question">

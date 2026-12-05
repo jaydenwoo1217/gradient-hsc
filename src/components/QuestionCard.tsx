@@ -184,34 +184,53 @@ export function QuestionCard({ q, mode = 'practice', onDone, onNext, examMode, o
     <div className={`qcard hsc-look ${paperOpen ? 'split' : ''}`}>
       <div className="q-pane">
         <div className="qhead">
-          <span className={`dbadge d${q.difficulty}`}>D{q.difficulty}</span>
+          <span className={`dbadge d${q.difficulty}`} title={`Difficulty ${q.difficulty}`}>
+            D{q.difficulty}
+          </span>
           <span className="qskill">
-            {area?.course} · {sk?.name ?? q.skill}
+            <span className="qcourse">{area?.course}</span>
+            <span className="qskill-name">{sk?.name ?? q.skill}</span>
           </span>
           <span className="qmarks">
             {q.marks} mark{q.marks === 1 ? '' : 's'}
           </span>
-          {q.source !== 'generated' && <span className={`src ${q.source}`}>{q.source === 'ai' ? 'AI-written' : q.sourceNote ?? 'Imported'}</span>}
+          {q.source !== 'generated' && (
+            <span className={`src ${q.source}`}>{q.source === 'ai' ? 'AI-written' : q.sourceNote ?? 'Imported'}</span>
+          )}
         </div>
         <Tex src={q.stem} className="stem" />
         {q.image && <img className="qimg" src={q.image} alt="question diagram" />}
 
-        <div className="mode-toggle">
-          <button className={input === 'type' ? 'on' : ''} onClick={() => setInputMode('type')}>
-            <Icon name="keyboard" /> Type
+        <div className="mode-toggle" role="tablist" aria-label="Answer mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={input === 'type'}
+            className={input === 'type' ? 'on' : ''}
+            onClick={() => setInputMode('type')}
+          >
+            <Icon name="keyboard" size={15} /> Type
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={input === 'write'}
             className={input === 'write' ? 'on' : ''}
             onClick={() => {
               setInputMode('write')
               setShowPaper(true)
             }}
           >
-            <Icon name="pen" /> Write
+            <Icon name="pen" size={15} /> Write
           </button>
           {input === 'write' && (
-            <button className={showPaper ? 'on' : ''} onClick={() => setShowPaper((s) => !s)} title="Toggle writing paper panel">
-              Paper {showPaper ? 'on' : 'off'}
+            <button
+              type="button"
+              className={`paper-toggle ${showPaper ? 'on' : ''}`}
+              onClick={() => setShowPaper((s) => !s)}
+              title="Toggle writing paper panel"
+            >
+              <Icon name="write" size={14} /> {showPaper ? 'Hide paper' : 'Show paper'}
             </button>
           )}
         </div>
