@@ -1,37 +1,114 @@
-// Handwriting canvas tuned for Apple Pencil: pressure-sensitive strokes,
-// coalesced events for smooth lines, palm rejection (finger touches are ignored
-// once a pencil has been used), stroke eraser, undo/redo, and growable paper.
+// HSC-style lined writing paper: pages with a red margin warning, floating toolbar
+// (pen / highlighter / eraser / select, colours, thickness, finger-draw, undo/redo),
+// Apple Pencil write + finger scroll when finger-draw is off, palm rejection.
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { store, useStore } from '../lib/store'
+import { clearInk, loadInk, saveInk, type StoredStroke } from '../lib/inkstore'
 import { Tex } from './Tex'
+import { Icon } from './Icon'
 
 type Pt = { x: number; y: number; p: number }
-type Stroke = { pts: Pt[]; color: string; w: number }
+type Tool = 'pen' | 'highlighter' | 'eraser' | 'select'
+type Stroke = { pts: Pt[]; color: string; w: number; tool: 'pen' | 'highlighter' }
+/** Serializable writing paper — used by Papers desk persistence (Lane A). */
+export type InkDocument = { v: 1; pages: number; strokes: Stroke[] }
 export type InkHandle = {
   exportImage: () => { dataUrl: string; box: { x: number; y: number; w: number; h: number } } | null
   isEmpty: () => boolean
   clear: () => void
   height: () => number
-  /** Split the writing into lines (top to bottom) and render each as a PNG for recognition */
   exportLines: () => InkLine[]
+  getDocument: () => InkDocument
+  loadDocument: (doc: InkDocument) => void
 }
 export type InkLine = { canvas: HTMLCanvasElement; y0: number; y1: number }
 export type Note = { y: number; verdict: 'ok' | 'error' | 'unclear'; comment: string }
 
-const COLORS = ['#111827', '#1d4ed8', '#b91c1c']
+const COLORS = ['#111827', '#1d4ed8', '#b91c1c', '#ca8a04']
+const HI_COLORS = ['#fde047aa', '#86efacaa', '#7dd3fcaa', '#f9a8d4aa']
+const WIDTHS = [1.6, 2.4, 3.6, 5.2]
+const PAGE = 640
+const RULE = 36
+const MARGIN = 52
 
-export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: number; h: number } | null; onChange?: () => void }>(function InkCanvas({ notes, noteBox, onChange }, ref) {
+export const InkCanvas = forwardRef<
+  InkHandle,
+  {
+    notes?: Note[]
+    noteBox?: { y: number; h: number } | null
+    onChange?: () => void
+    compact?: boolean
+    /** Persist strokes under this key (practice question id, etc.) */
+    storageKey?: string
+    /** Absolute canvas Y of first OCR break — draws a gutter band */
+    firstBreakY?: number | null
+  }
+>(function InkCanvas({ notes, noteBox, onChange, compact, storageKey, firstBreakY }, ref) {
   const wrap = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
   const cv = useRef<HTMLCanvasElement>(null)
   const strokes = useRef<Stroke[]>([])
   const redo = useRef<Stroke[]>([])
   const cur = useRef<Stroke | null>(null)
-  const [height, setHeight] = useState(520)
-  const [tool, setTool] = useState<'pen' | 'eraser'>('pen')
+  const [pages, setPages] = useState(1)
+  const [tool, setTool] = useState<Tool>('pen')
   const [color, setColor] = useState(COLORS[0])
+  const [hiColor, setHiColor] = useState(HI_COLORS[0])
+  const [widthIdx, setWidthIdx] = useState(1)
+  const [fingerDraw, setFingerDraw] = useState(false)
+  const [ready, setReady] = useState(!storageKey)
   const [, force] = useState(0)
   const pencilOnly = useStore((s) => s.settings.pencilOnly)
   const sawPen = useRef(false)
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const height = pages * PAGE
+
+  const persist = useCallback(() => {
+    if (!storageKey) return
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => {
+      const snap = {
+        pages,
+        strokes: strokes.current.map(
+          (s): StoredStroke => ({
+            pts: s.pts.map((p) => ({ x: p.x, y: p.y, p: p.p })),
+            color: s.color,
+            w: s.w,
+            tool: s.tool,
+          }),
+        ),
+      }
+      if (!snap.strokes.length) void clearInk(storageKey)
+      else void saveInk(storageKey, snap)
+    }, 280)
+  }, [storageKey, pages])
+
+  useEffect(() => {
+    let dead = false
+    setReady(!storageKey)
+    strokes.current = []
+    redo.current = []
+    cur.current = null
+    setPages(1)
+    if (!storageKey) {
+      force((n) => n + 1)
+      return
+    }
+    ;(async () => {
+      const snap = await loadInk(storageKey)
+      if (dead) return
+      if (snap?.strokes?.length) {
+        strokes.current = snap.strokes as Stroke[]
+        setPages(Math.max(1, snap.pages || 1))
+      }
+      setReady(true)
+      force((n) => n + 1)
+    })()
+    return () => {
+      dead = true
+      if (saveTimer.current) clearTimeout(saveTimer.current)
+    }
+  }, [storageKey])
 
   const draw = useCallback(() => {
     const c = cv.current
@@ -39,21 +116,61 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
     const ctx = c.getContext('2d')!
     const dpr = window.devicePixelRatio || 1
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.clearRect(0, 0, c.width, c.height)
-    // ruled lines
-    ctx.strokeStyle = getComputedStyle(c).getPropertyValue('--rule') || '#e5e7eb'
-    ctx.lineWidth = 1
-    for (let y = 48; y < c.height / dpr; y += 48) {
+    const w = c.width / dpr
+    const h = c.height / dpr
+    ctx.clearRect(0, 0, w, h)
+
+    // paper background
+    ctx.fillStyle = getComputedStyle(c).getPropertyValue('--paper-bg') || '#fffef9'
+    ctx.fillRect(0, 0, w, h)
+
+    for (let p = 0; p < pages; p++) {
+      const y0 = p * PAGE
+      // margin band
+      ctx.fillStyle = getComputedStyle(c).getPropertyValue('--margin-band') || '#f8e9e9'
+      ctx.fillRect(0, y0, MARGIN, PAGE)
+      ctx.strokeStyle = '#c45c5c'
+      ctx.lineWidth = 1.5
       ctx.beginPath()
-      ctx.moveTo(0, y)
-      ctx.lineTo(c.width / dpr, y)
+      ctx.moveTo(MARGIN, y0 + 8)
+      ctx.lineTo(MARGIN, y0 + PAGE - 8)
       ctx.stroke()
+      ctx.fillStyle = '#a35454'
+      ctx.font = '10px ui-sans-serif, system-ui, sans-serif'
+      ctx.save()
+      ctx.translate(14, y0 + PAGE / 2)
+      ctx.rotate(-Math.PI / 2)
+      ctx.textAlign = 'center'
+      ctx.fillText('Do NOT write in this area', 0, 0)
+      ctx.restore()
+      // ruled lines
+      ctx.strokeStyle = getComputedStyle(c).getPropertyValue('--rule') || '#e5e7eb'
+      ctx.lineWidth = 1
+      for (let y = y0 + RULE; y < y0 + PAGE; y += RULE) {
+        ctx.beginPath()
+        ctx.moveTo(MARGIN + 4, y)
+        ctx.lineTo(w - 8, y)
+        ctx.stroke()
+      }
+      // page break
+      if (p < pages - 1) {
+        ctx.strokeStyle = '#d4d0c4'
+        ctx.setLineDash([4, 4])
+        ctx.beginPath()
+        ctx.moveTo(0, y0 + PAGE)
+        ctx.lineTo(w, y0 + PAGE)
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
     }
+
     const all = cur.current ? [...strokes.current, cur.current] : strokes.current
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     for (const s of all) {
+      ctx.globalCompositeOperation = s.tool === 'highlighter' ? 'multiply' : 'source-over'
       ctx.strokeStyle = s.color
+      ctx.globalAlpha = s.tool === 'highlighter' ? 0.55 : 1
       const pts = s.pts
       if (pts.length === 1) {
         ctx.beginPath()
@@ -65,7 +182,7 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1]
         const b = pts[i]
-        ctx.lineWidth = s.w * (0.55 + 0.9 * ((a.p + b.p) / 2))
+        ctx.lineWidth = s.w * (s.tool === 'highlighter' ? 1 : 0.55 + 0.9 * ((a.p + b.p) / 2))
         ctx.beginPath()
         if (i >= 2) {
           const z = pts[i - 2]
@@ -78,7 +195,9 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
         ctx.stroke()
       }
     }
-  }, [])
+    ctx.globalAlpha = 1
+    ctx.globalCompositeOperation = 'source-over'
+  }, [pages])
 
   const resize = useCallback(() => {
     const c = cv.current
@@ -108,39 +227,57 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
 
   const eraseAt = (pt: Pt) => {
     const before = strokes.current.length
-    strokes.current = strokes.current.filter((s) => !s.pts.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < 14))
+    const rad = 16 + WIDTHS[widthIdx]
+    strokes.current = strokes.current.filter((s) => !s.pts.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < rad))
     if (strokes.current.length !== before) {
       draw()
       onChange?.()
+      persist()
+      force((n) => n + 1)
     }
   }
 
-  const ignore = (e: React.PointerEvent) => {
-    if (e.pointerType === 'pen') sawPen.current = true
-    return e.pointerType === 'touch' && (pencilOnly || sawPen.current)
+  /** Finger should scroll the paper unless finger-draw is on; pencil always draws. */
+  const shouldDraw = (e: React.PointerEvent) => {
+    if (e.pointerType === 'pen') {
+      sawPen.current = true
+      return tool !== 'select'
+    }
+    if (e.pointerType === 'touch') {
+      if (pencilOnly || (sawPen.current && !fingerDraw)) return false
+      return fingerDraw && tool !== 'select'
+    }
+    // mouse
+    return tool !== 'select'
   }
 
   const onDown = (e: React.PointerEvent) => {
-    if (ignore(e)) return
+    if (!shouldDraw(e)) return
     e.preventDefault()
     cv.current!.setPointerCapture(e.pointerId)
     const pt = pos(e)
     if (tool === 'eraser' || e.button === 5) return eraseAt(pt)
-    cur.current = { pts: [pt], color, w: 2.4 }
+    if (tool === 'select') return
+    const inkTool = tool === 'highlighter' ? 'highlighter' : 'pen'
+    cur.current = {
+      pts: [pt],
+      color: inkTool === 'highlighter' ? hiColor : color,
+      w: inkTool === 'highlighter' ? WIDTHS[widthIdx] * 3.2 : WIDTHS[widthIdx],
+      tool: inkTool,
+    }
     redo.current = []
     draw()
   }
   const onMove = (e: React.PointerEvent) => {
-    if (ignore(e)) return
+    if (!shouldDraw(e)) return
     if (tool === 'eraser' && e.buttons) return eraseAt(pos(e))
     if (!cur.current) return
     const co = (e.nativeEvent as PointerEvent).getCoalescedEvents?.()
     const evs = co && co.length ? co : [e.nativeEvent]
     for (const ce of evs) cur.current.pts.push(pos(ce))
     draw()
-    // grow the page when writing near the bottom
     const last = cur.current.pts[cur.current.pts.length - 1]
-    if (last.y > height - 80) setHeight((h) => h + 240)
+    if (last.y > height - 80) setPages((p) => p + 1)
   }
   const onUp = () => {
     if (cur.current) {
@@ -148,6 +285,7 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
       cur.current = null
       draw()
       onChange?.()
+      persist()
       force((n) => n + 1)
     }
   }
@@ -160,11 +298,31 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
       redo.current = []
       draw()
       force((n) => n + 1)
+      if (storageKey) void clearInk(storageKey)
+      onChange?.()
+    },
+    getDocument: () => ({
+      v: 1 as const,
+      pages,
+      strokes: strokes.current.map((s) => ({ ...s, pts: s.pts.map((p) => ({ ...p })) })),
+    }),
+    loadDocument: (doc: InkDocument) => {
+      strokes.current = (doc?.strokes ?? []).map((s) => ({
+        ...s,
+        pts: (s.pts ?? []).map((p) => ({ ...p })),
+        tool: s.tool === 'highlighter' ? 'highlighter' : 'pen',
+      }))
+      redo.current = []
+      setPages(Math.max(1, doc?.pages || 1))
+      requestAnimationFrame(() => {
+        draw()
+        force((n) => n + 1)
+      })
     },
     exportLines: () => {
       type G = { ss: Stroke[]; t: number; b: number; l: number; r: number }
       const boxes = strokes.current
-        .filter((st) => st.pts.length)
+        .filter((st) => st.tool === 'pen' && st.pts.length)
         .map((st) => {
           const ys = st.pts.map((p) => p.y)
           const xs = st.pts.map((p) => p.x)
@@ -174,8 +332,6 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
       const groups: G[] = []
       for (const bx of boxes) {
         const g = groups[groups.length - 1]
-        // A new line starts when the stroke begins clearly below everything so far
-        // (fractions and exponents stay with their line because they overlap or nearly touch it)
         if (g && bx.t < g.b + 10) {
           g.ss.push(bx.st)
           g.b = Math.max(g.b, bx.b)
@@ -241,7 +397,7 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
       ctx.translate(-x0, -y0)
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
-      for (const s of strokes.current) {
+      for (const s of strokes.current.filter((st) => st.tool === 'pen')) {
         ctx.strokeStyle = s.color === COLORS[0] ? '#000' : s.color
         ctx.beginPath()
         s.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
@@ -258,55 +414,155 @@ export const InkCanvas = forwardRef<InkHandle, { notes?: Note[]; noteBox?: { y: 
     draw()
     force((n) => n + 1)
     onChange?.()
+    persist()
   }
   const redoFn = () => {
     const s = redo.current.pop()
     if (s) strokes.current.push(s)
     draw()
     force((n) => n + 1)
+    persist()
+  }
+  const clearAll = () => {
+    strokes.current = []
+    redo.current = []
+    draw()
+    force((n) => n + 1)
+    onChange?.()
+    if (storageKey) void clearInk(storageKey)
+  }
+  const deleteLastPage = () => {
+    if (pages <= 1) return
+    const cut = (pages - 1) * PAGE
+    strokes.current = strokes.current.filter((s) => Math.min(...s.pts.map((p) => p.y)) < cut - 4)
+    setPages((p) => p - 1)
+    onChange?.()
+    persist()
   }
 
+  useEffect(() => {
+    if (!ready) return
+    draw()
+  }, [ready, draw, pages])
+
+  const swatches = tool === 'highlighter' ? HI_COLORS : COLORS
+  const activeColor = tool === 'highlighter' ? hiColor : color
+
+  const absNoteY = (n: Note) => (noteBox ? noteBox.y + n.y * noteBox.h : n.y)
+
   return (
-    <div className="ink">
-      <div className="ink-tools">
-        <button className={tool === 'pen' ? 'on' : ''} onClick={() => setTool('pen')} title="Pen">✏️</button>
-        <button className={tool === 'eraser' ? 'on' : ''} onClick={() => setTool('eraser')} title="Stroke eraser">🧽</button>
-        {COLORS.map((c) => (
-          <button key={c} className={`swatch ${color === c && tool === 'pen' ? 'on' : ''}`} style={{ background: c }} onClick={() => { setColor(c); setTool('pen') }} aria-label="colour" />
-        ))}
+    <div className={`ink ${compact ? 'compact' : ''}${!ready ? ' loading' : ''}`}>
+      <div className="ink-pagebar">
+        <span className="ink-page-label">
+          <Icon name="write" size={14} /> Writing paper
+          <span className="ink-page-count">
+            · {pages} page{pages === 1 ? '' : 's'}
+            {storageKey ? ' · saved on this device' : ''}
+          </span>
+        </span>
         <span className="grow" />
-        <button onClick={undo} disabled={!strokes.current.length} title="Undo">↶</button>
-        <button onClick={redoFn} disabled={!redo.current.length} title="Redo">↷</button>
-        <button onClick={() => setHeight((h) => h + 300)} title="More paper">＋ space</button>
-        <button
-          onClick={() => {
-            strokes.current = []
-            draw()
-            force((n) => n + 1)
-            onChange?.()
-          }}
-          title="Clear"
-        >
-          Clear
-        </button>
-        <label className="pencil-toggle" title="Ignore finger touches (palm rejection)">
-          <input type="checkbox" checked={pencilOnly} onChange={(e) => store.setSettings({ pencilOnly: e.target.checked })} /> Pencil only
-        </label>
-      </div>
-      <div className="ink-wrap" ref={wrap}>
-        <canvas ref={cv} className="ink-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onUp} />
-        {notes && noteBox && (
-          <div className="ink-notes">
-            {notes
-              .filter((n) => n.comment || n.verdict !== 'ok')
-              .map((n, i) => (
-                <div key={i} className={`ink-note ${n.verdict}`} style={{ top: noteBox.y + n.y * noteBox.h - 14 }}>
-                  <span className="dot">{n.verdict === 'ok' ? '✓' : n.verdict === 'error' ? '✗' : '?'}</span>
-                  <Tex src={n.comment || (n.verdict === 'ok' ? 'Good' : '')} block={false} />
-                </div>
-              ))}
-          </div>
+        {typeof firstBreakY === 'number' && (
+          <span className="ink-break-chip" title="First step that doesn’t follow">
+            First break
+          </span>
         )}
+        <button type="button" onClick={() => setPages((p) => p + 1)} title="Add another page">
+          + page
+        </button>
+        <button type="button" className="danger-soft" onClick={deleteLastPage} disabled={pages <= 1} title="Delete last page">
+          Delete
+        </button>
+      </div>
+      <div className="ink-scroll" ref={scroller}>
+        <div className="ink-wrap" ref={wrap}>
+          <canvas
+            ref={cv}
+            className="ink-canvas"
+            style={{ touchAction: fingerDraw || tool === 'select' ? 'none' : 'pan-y' }}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            onPointerLeave={onUp}
+          />
+          {typeof firstBreakY === 'number' && (
+            <div className="ink-break-band" style={{ top: Math.max(0, firstBreakY - 10) }} aria-hidden />
+          )}
+          {notes && noteBox && (
+            <div className="ink-notes">
+              {notes
+                .filter((n) => n.comment || n.verdict !== 'ok')
+                .map((n, i) => (
+                  <div key={i} className={`ink-note ${n.verdict}`} style={{ top: absNoteY(n) - 14 }}>
+                    <span className="dot">{n.verdict === 'ok' ? '✓' : n.verdict === 'error' ? '✗' : '?'}</span>
+                    <Tex src={n.comment || (n.verdict === 'ok' ? 'Good' : '')} block={false} />
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="ink-toolbar" role="toolbar" aria-label="Writing tools">
+        <button type="button" className={tool === 'pen' ? 'on' : ''} onClick={() => setTool('pen')} title="Pen">
+          <Icon name="pen" size={16} />
+          <span className="tb-label">Pen</span>
+        </button>
+        <button type="button" className={tool === 'highlighter' ? 'on' : ''} onClick={() => setTool('highlighter')} title="Highlighter">
+          <Icon name="highlighter" size={16} />
+          <span className="tb-label">Highlight</span>
+        </button>
+        <button type="button" className={tool === 'eraser' ? 'on' : ''} onClick={() => setTool('eraser')} title="Eraser">
+          <Icon name="eraser" size={16} />
+          <span className="tb-label">Erase</span>
+        </button>
+        <button type="button" className={tool === 'select' ? 'on' : ''} onClick={() => setTool('select')} title="Scroll / select">
+          <Icon name="hand" size={16} />
+          <span className="tb-label">Scroll</span>
+        </button>
+        <span className="ink-sep" />
+        <button
+          type="button"
+          className={`finger-toggle ${fingerDraw ? 'on' : ''}`}
+          onClick={() => {
+            setFingerDraw((f) => !f)
+            if (!fingerDraw) store.setSettings({ pencilOnly: false })
+          }}
+          title="Allow finger drawing"
+        >
+          <Icon name="finger" size={16} />
+          <span className="tb-label">Finger {fingerDraw ? 'ON' : 'OFF'}</span>
+        </button>
+        <span className="ink-sep" />
+        {swatches.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className={`swatch ${activeColor === c && (tool === 'pen' || tool === 'highlighter') ? 'on' : ''}`}
+            style={{ background: c.length === 9 ? c.slice(0, 7) : c }}
+            onClick={() => {
+              if (tool === 'highlighter') setHiColor(c)
+              else {
+                setColor(c)
+                setTool('pen')
+              }
+            }}
+            aria-label="colour"
+          />
+        ))}
+        <label className="width-slider" title="Stroke width">
+          <input type="range" min={0} max={WIDTHS.length - 1} value={widthIdx} onChange={(e) => setWidthIdx(Number(e.target.value))} />
+          <span>{['S', 'M', 'L', 'XL'][widthIdx]}</span>
+        </label>
+        <span className="grow" />
+        <button type="button" onClick={undo} disabled={!strokes.current.length} title="Undo">
+          <Icon name="undo" size={16} />
+        </button>
+        <button type="button" onClick={redoFn} disabled={!redo.current.length} title="Redo">
+          <Icon name="redo" size={16} />
+        </button>
+        <button type="button" onClick={clearAll} title="Clear all ink">
+          <Icon name="trash" size={16} />
+        </button>
       </div>
     </div>
   )

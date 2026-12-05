@@ -11,6 +11,7 @@ import { useStore } from '../lib/store'
 import { R, newSeed } from '../lib/rng'
 import { QuestionCard } from '../components/QuestionCard'
 import { Tex } from '../components/Tex'
+import { Icon } from '../components/Icon'
 import { go } from '../lib/router'
 import type { CourseId, Difficulty, Question } from '../lib/types'
 import { hasGenerator } from '../gen'
@@ -151,10 +152,12 @@ export function Exam() {
 
   if (!paper)
     return (
-      <div className="page narrow">
-        <h1>Mock exam</h1>
-        <p className="muted">A freshly generated paper in HSC format: multiple choice first, then free response that gets harder as you go. Write in the handwriting area or type answers. Feedback comes at the end, like the real thing.</p>
-        <div className="card form">
+      <div className="page narrow exam-setup">
+        <header className="pagehead">
+          <h1>Mock exam</h1>
+          <p className="muted">HSC format: multiple choice first, then free response that gets harder. Feedback at the end, like the real thing.</p>
+        </header>
+        <div className="exam-form">
           <label>
             Course
             <select value={course} onChange={(e) => setCourse(e.target.value as CourseId)}>
@@ -173,10 +176,19 @@ export function Exam() {
               <option value="quick">Quick paper: ~{Math.round(COURSES[course].examMarks / 4)} marks, {COURSES[course].examMins / 4} min</option>
             </select>
           </label>
-          <p className="muted small">{COURSES[course].items}. Generated questions cover dot points with offline generators; AI marking of written working needs an API key.</p>
+          <p className="muted small">{COURSES[course].items}. Offline generators cover the syllabus; AI marking of written working needs an API key.</p>
           <button className="primary big" onClick={start}>
-            Start exam
+            Start quick mock
           </button>
+          <button className="ghost" onClick={() => go('papers?tab=smart')}>
+            Sit a past paper
+          </button>
+          <button className="ghost" onClick={() => go('papers?tab=library')}>
+            Browse library
+          </button>
+          <p className="muted small">
+            Past papers open the real PDF desk with Timed exam conditions and writing that auto-saves. Quick mock stays offline generators.
+          </p>
         </div>
       </div>
     )
@@ -196,22 +208,25 @@ export function Exam() {
     const mins = Math.round((Date.now() - started.current) / 60000)
     return (
       <div className="page narrow">
-        <div className="card center">
+        <div className="session-done">
+          <Icon name="exam" size={28} />
           <h2>Exam results</h2>
-          <div className="big-number">
-            {Math.round(got * 10) / 10}
-            <span>/{total}</span>
+          <div className="session-score">
+            <span className="big-number">
+              {Math.round(got * 10) / 10}
+              <span className="muted">/{total}</span>
+            </span>
+            <span className="muted small">
+              {Math.round((got / total) * 100)}% · {mins} min · {COURSES[course].name}
+            </span>
           </div>
-          <p className="muted">
-            {Math.round((got / total) * 100)}% · {mins} min · {COURSES[course].name}
-          </p>
         </div>
         <h3>By focus area</h3>
-        <div className="card list">
+        <div className="list mistake-list">
           {[...byArea.entries()]
             .sort((a, b) => a[1].got / a[1].of - b[1].got / b[1].of)
             .map(([a, v]) => (
-              <button key={a} className="row" onClick={() => go(`map?area=${a}`)}>
+              <button key={a} className="mistake-row ghost-row-btn" onClick={() => go(`map?area=${a}`)}>
                 <span className="row-main">{areaById.get(a)!.name}</span>
                 <span className="muted">
                   {Math.round(v.got * 10) / 10}/{v.of}

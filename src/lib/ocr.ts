@@ -1,13 +1,12 @@
 // Free, on-device handwritten maths recognition. No API key, nothing leaves the device.
-// Model: pix2text-mfr (MIT), a TrOCR-style encoder-decoder trained on printed and
-// handwritten formulas. It is downloaded once (~120 MB) from the Hugging Face CDN,
-// kept in Cache Storage, and run with onnxruntime-web (WebAssembly).
+// Model: pix2text-mfr 1.5 (MIT), a TrOCR-style encoder-decoder. Downloaded once (~120 MB)
+// from the Hugging Face CDN, kept in Cache Storage, run with onnxruntime-web (WASM).
 import type * as OrtNS from 'onnxruntime-web'
 
-const REPO = 'https://huggingface.co/breezedeus/pix2text-mfr/resolve/main/'
-const CACHE = 'gradient-models-v1'
+const REPO = 'https://huggingface.co/breezedeus/pix2text-mfr-1.5/resolve/main/'
+const CACHE = 'gradient-models-v2-mfr15'
 const SIZE = 384
-const BOS = 2
+const BOS = 1 // decoder_start_token_id for mfr 1.5
 const EOS = 2
 
 type Ort = typeof OrtNS
@@ -49,7 +48,7 @@ export async function modelCached(): Promise<boolean> {
   return Boolean((await c.match(REPO + 'encoder_model.onnx')) && (await c.match(REPO + 'decoder_model.onnx')))
 }
 
-// GPT-2 style byte-level BPE decoding
+// GPT-2 / ByteLevel BPE decoding (mfr 1.5 tokenizer uses ByteLevel decoder)
 function byteDecoder(): Map<string, number> {
   const bs: number[] = []
   for (let i = 33; i <= 126; i++) bs.push(i)
@@ -75,7 +74,7 @@ export function loadRecogniser(onProgress?: Progress) {
       return ort
     })
     const ort = await ortP
-    const sizes = { enc: 87_496_990, dec: 30_114_937 }
+    const sizes = { enc: 87_510_770, dec: 32_026_253 }
     const got = { enc: 0, dec: 0 }
     const report = () => onProgress?.({ stage: 'download', loaded: got.enc + got.dec, total: sizes.enc + sizes.dec })
     const [encBuf, decBuf, tokJson] = await Promise.all([
@@ -101,7 +100,7 @@ function toTensor(ort: Ort, src: HTMLCanvasElement): OrtNS.Tensor {
   c.height = SIZE
   const ctx = c.getContext('2d')!
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(src, 0, 0, SIZE, SIZE) // the model was trained on squashed (non-padded) resizes
+  ctx.drawImage(src, 0, 0, SIZE, SIZE)
   const d = ctx.getImageData(0, 0, SIZE, SIZE).data
   const px = new Float32Array(3 * SIZE * SIZE)
   for (let i = 0; i < SIZE * SIZE; i++) for (let k = 0; k < 3; k++) px[k * SIZE * SIZE + i] = (d[i * 4 + k] / 255 - 0.5) / 0.5
@@ -148,7 +147,6 @@ export function cleanLatex(s: string): string {
     .replace(/\\[,;:! ]/g, ' ')
     .replace(/~/g, ' ')
     .replace(/\s+/g, ' ')
-    // spelled-out words come back letter by letter: "o r" -> "or"
     .replace(/(^|[^a-z\\])o ?r(?![a-z])/g, '$1 or ')
     .replace(/(^|[^a-z\\])a ?n ?d(?![a-z])/g, '$1 and ')
     .replace(/\s*([=+\-^_(){}])\s*/g, '$1')
