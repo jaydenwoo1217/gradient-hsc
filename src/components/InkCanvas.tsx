@@ -1,6 +1,6 @@
 // HSC-style lined writing paper: pages with a red margin warning, floating toolbar
 // (pen / highlighter / eraser / select, colours, thickness, finger-draw, undo/redo),
-// Apple Pencil write + finger scroll when finger-draw is off, palm rejection.
+// Apple Pencil writes, finger scrolls when finger-draw is off, palm rejection.
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { store, useStore } from '../lib/store'
 import { clearInk, loadInk, saveInk, type StoredStroke } from '../lib/inkstore'
@@ -30,6 +30,48 @@ const WIDTHS = [1.6, 2.4, 3.6, 5.2]
 const PAGE = 640
 const RULE = 36
 const MARGIN = 52
+/** After the Pencil lifts, ignore leftover palm / touch so the page does not jump. */
+const PALM_GRACE_MS = 420
+/** Contact larger than this (CSS px) is treated as a palm, not a finger. */
+const PALM_SPAN = 28
+
+type ScrollSnap = { el: HTMLElement; top: number; left: number }
+
+function collectScroll(from: HTMLElement | null): ScrollSnap[] {
+  const out: ScrollSnap[] = []
+  let n: HTMLElement | null = from
+  while (n) {
+    out.push({ el: n, top: n.scrollTop, left: n.scrollLeft })
+    n = n.parentElement
+  }
+  const root = document.scrollingElement
+  if (root instanceof HTMLElement && !out.some((s) => s.el === root)) {
+    out.push({ el: root, top: root.scrollTop, left: root.scrollLeft })
+  }
+  return out
+}
+
+function restoreScroll(snaps: ScrollSnap[], skip?: HTMLElement | null) {
+  for (const s of snaps) {
+    if (skip && s.el === skip) continue
+    if (s.el.scrollTop !== s.top) s.el.scrollTop = s.top
+    if (s.el.scrollLeft !== s.left) s.el.scrollLeft = s.left
+  }
+}
+
+function isPenEvent(e: { pointerType: string }) {
+  return e.pointerType === 'pen'
+}
+
+function isTouchEvent(e: { pointerType: string }) {
+  return e.pointerType === 'touch'
+}
+
+function isPalmContact(e: { width?: number; height?: number }) {
+  const w = e.width ?? 0
+  const h = e.height ?? 0
+  return w >= PALM_SPAN || h >= PALM_SPAN
+}
 
 export const InkCanvas = forwardRef<
   InkHandle,
@@ -62,6 +104,26 @@ export const InkCanvas = forwardRef<
   const sawPen = useRef(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const height = pages * PAGE
+
+  const ui = useRef({ tool, color, hiColor, widthIdx, fingerDraw, pencilOnly, height })
+  ui.current = { tool, color, hiColor, widthIdx, fingerDraw, pencilOnly, height }
+
+  const penId = useRef<number | null>(null)
+  const drawId = useRef<number | null>(null)
+  const eraseId = useRef<number | null>(null)
+  const scrollPtr = useRef<{
+    id: number
+    y: number
+    t: number
+    v: number
+    moved: boolean
+  } | null>(null)
+  const rejected = useRef(new Set<number>())
+  const palmUntil = useRef(0)
+  const scrollLock = useRef<ScrollSnap[]>([])
+  const pageLock = useRef<ScrollSnap[]>([])
+  const momentumRaf = useRef(0)
+  const drawRaf = useRef(0)
 
   const persist = useCallback(() => {
     if (!storageKey) return
@@ -199,6 +261,17 @@ export const InkCanvas = forwardRef<
     ctx.globalCompositeOperation = 'source-over'
   }, [pages])
 
+  const drawRef = useRef(draw)
+  drawRef.current = draw
+
+  const scheduleDraw = useCallback(() => {
+    if (drawRaf.current) return
+    drawRaf.current = requestAnimationFrame(() => {
+      drawRaf.current = 0
+      drawRef.current()
+    })
+  }, [])
+
   const resize = useCallback(() => {
     const c = cv.current
     const w = wrap.current
@@ -221,13 +294,14 @@ export const InkCanvas = forwardRef<
 
   const pos = (e: PointerEvent | React.PointerEvent): Pt => {
     const r = cv.current!.getBoundingClientRect()
-    const p = e.pointerType === 'pen' ? e.pressure || 0.5 : 0.5
+    const raw = 'pressure' in e ? e.pressure : 0
+    const p = e.pointerType === 'pen' ? (raw > 0 ? raw : 0.5) : 0.5
     return { x: e.clientX - r.left, y: e.clientY - r.top, p }
   }
 
   const eraseAt = (pt: Pt) => {
     const before = strokes.current.length
-    const rad = 16 + WIDTHS[widthIdx]
+    const rad = 16 + WIDTHS[ui.current.widthIdx]
     strokes.current = strokes.current.filter((s) => !s.pts.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < rad))
     if (strokes.current.length !== before) {
       draw()
@@ -237,49 +311,101 @@ export const InkCanvas = forwardRef<
     }
   }
 
-  /** Finger should scroll the paper unless finger-draw is on; pencil always draws. */
-  const shouldDraw = (e: React.PointerEvent) => {
-    if (e.pointerType === 'pen') {
-      sawPen.current = true
-      return tool !== 'select'
+  const stopMomentum = () => {
+    if (momentumRaf.current) {
+      cancelAnimationFrame(momentumRaf.current)
+      momentumRaf.current = 0
     }
-    if (e.pointerType === 'touch') {
-      if (pencilOnly || (sawPen.current && !fingerDraw)) return false
-      return fingerDraw && tool !== 'select'
-    }
-    // mouse
-    return tool !== 'select'
   }
 
-  const onDown = (e: React.PointerEvent) => {
-    if (!shouldDraw(e)) return
-    e.preventDefault()
-    cv.current!.setPointerCapture(e.pointerId)
+  const startMomentum = (v0: number) => {
+    stopMomentum()
+    const el = scroller.current
+    if (!el || Math.abs(v0) < 0.04) return
+    let v = v0
+    let last = performance.now()
+    const tick = (now: number) => {
+      const dt = Math.min(32, now - last)
+      last = now
+      el.scrollTop += v * dt
+      v *= Math.pow(0.92, dt / 16)
+      const max = el.scrollHeight - el.clientHeight
+      if (el.scrollTop <= 0 || el.scrollTop >= max - 0.5 || Math.abs(v) < 0.02) {
+        momentumRaf.current = 0
+        return
+      }
+      momentumRaf.current = requestAnimationFrame(tick)
+    }
+    momentumRaf.current = requestAnimationFrame(tick)
+  }
+
+  const lockPaper = () => {
+    scrollLock.current = collectScroll(scroller.current)
+  }
+
+  const holdPaper = () => {
+    restoreScroll(scrollLock.current)
+  }
+
+  const lockOuterPage = () => {
+    const sc = scroller.current
+    pageLock.current = collectScroll(sc?.parentElement ?? null)
+  }
+
+  const holdOuterPage = () => {
+    restoreScroll(pageLock.current)
+  }
+
+  const palmBlocking = () => penId.current != null || performance.now() < palmUntil.current
+
+  const fingerMayDraw = () => {
+    const { fingerDraw: fd, pencilOnly: po, tool: t } = ui.current
+    if (t === 'select') return false
+    if (po) return false
+    if (!fd) return false
+    if (sawPen.current && !fd) return false
+    return true
+  }
+
+  const beginStroke = (e: React.PointerEvent) => {
+    const { tool: t, color: col, hiColor: hi, widthIdx: wi } = ui.current
     const pt = pos(e)
-    if (tool === 'eraser' || e.button === 5) return eraseAt(pt)
-    if (tool === 'select') return
-    const inkTool = tool === 'highlighter' ? 'highlighter' : 'pen'
+    if (t === 'eraser' || e.button === 5) {
+      eraseId.current = e.pointerId
+      eraseAt(pt)
+      return
+    }
+    if (t === 'select') return
+    const inkTool = t === 'highlighter' ? 'highlighter' : 'pen'
     cur.current = {
       pts: [pt],
-      color: inkTool === 'highlighter' ? hiColor : color,
-      w: inkTool === 'highlighter' ? WIDTHS[widthIdx] * 3.2 : WIDTHS[widthIdx],
+      color: inkTool === 'highlighter' ? hi : col,
+      w: inkTool === 'highlighter' ? WIDTHS[wi] * 3.2 : WIDTHS[wi],
       tool: inkTool,
     }
+    drawId.current = e.pointerId
     redo.current = []
     draw()
   }
-  const onMove = (e: React.PointerEvent) => {
-    if (!shouldDraw(e)) return
-    if (tool === 'eraser' && e.buttons) return eraseAt(pos(e))
-    if (!cur.current) return
-    const co = (e.nativeEvent as PointerEvent).getCoalescedEvents?.()
-    const evs = co && co.length ? co : [e.nativeEvent]
+
+  const extendStroke = (e: React.PointerEvent) => {
+    if (eraseId.current === e.pointerId) {
+      eraseAt(pos(e))
+      return
+    }
+    if (drawId.current !== e.pointerId || !cur.current) return
+    const native = e.nativeEvent as PointerEvent
+    const co = native.getCoalescedEvents?.()
+    const evs = co && co.length ? co : [native]
     for (const ce of evs) cur.current.pts.push(pos(ce))
-    draw()
+    scheduleDraw()
     const last = cur.current.pts[cur.current.pts.length - 1]
-    if (last.y > height - 80) setPages((p) => p + 1)
+    if (last.y > ui.current.height - 80) setPages((p) => p + 1)
   }
-  const onUp = () => {
+
+  const finishStroke = () => {
+    eraseId.current = null
+    drawId.current = null
     if (cur.current) {
       strokes.current.push(cur.current)
       cur.current = null
@@ -289,6 +415,199 @@ export const InkCanvas = forwardRef<
       force((n) => n + 1)
     }
   }
+
+  const startScroll = (e: React.PointerEvent) => {
+    stopMomentum()
+    lockOuterPage()
+    scrollPtr.current = {
+      id: e.pointerId,
+      y: e.clientY,
+      t: performance.now(),
+      v: 0,
+      moved: false,
+    }
+  }
+
+  const moveScroll = (e: React.PointerEvent) => {
+    const s = scrollPtr.current
+    const el = scroller.current
+    if (!s || s.id !== e.pointerId || !el) return
+    const now = performance.now()
+    const dy = s.y - e.clientY
+    if (Math.abs(dy) > 0.5) s.moved = true
+    el.scrollTop += dy
+    const dt = now - s.t
+    if (dt > 0) s.v = dy / dt
+    s.y = e.clientY
+    s.t = now
+    holdOuterPage()
+  }
+
+  const endScroll = (pointerId: number) => {
+    const s = scrollPtr.current
+    if (!s || s.id !== pointerId) return
+    scrollPtr.current = null
+    if (s.moved) startMomentum(s.v)
+    holdOuterPage()
+  }
+
+  const capture = (e: React.PointerEvent) => {
+    try {
+      cv.current?.setPointerCapture(e.pointerId)
+    } catch {
+      /* already released */
+    }
+  }
+
+  const onDown = (e: React.PointerEvent) => {
+    if (isPenEvent(e)) {
+      sawPen.current = true
+      // A resting palm must not keep scrolling once the Pencil lands.
+      if (scrollPtr.current) {
+        rejected.current.add(scrollPtr.current.id)
+        scrollPtr.current = null
+        stopMomentum()
+      }
+      penId.current = e.pointerId
+      palmUntil.current = performance.now() + PALM_GRACE_MS
+      lockPaper()
+      e.preventDefault()
+      capture(e)
+      if (ui.current.tool === 'select') {
+        startScroll(e)
+        return
+      }
+      beginStroke(e)
+      return
+    }
+
+    if (isTouchEvent(e)) {
+      if (palmBlocking() || isPalmContact(e) || rejected.current.has(e.pointerId)) {
+        rejected.current.add(e.pointerId)
+        e.preventDefault()
+        return
+      }
+      if (fingerMayDraw()) {
+        e.preventDefault()
+        capture(e)
+        beginStroke(e)
+        return
+      }
+      // Finger (or select): scroll the writing paper, never draw.
+      e.preventDefault()
+      capture(e)
+      startScroll(e)
+      return
+    }
+
+    // mouse
+    e.preventDefault()
+    capture(e)
+    if (ui.current.tool === 'select') {
+      startScroll(e)
+      return
+    }
+    beginStroke(e)
+  }
+
+  const onMove = (e: React.PointerEvent) => {
+    if (rejected.current.has(e.pointerId)) {
+      e.preventDefault()
+      return
+    }
+    if (isPenEvent(e) && penId.current === e.pointerId) {
+      e.preventDefault()
+      if (scrollPtr.current?.id === e.pointerId) moveScroll(e)
+      else {
+        holdPaper()
+        extendStroke(e)
+        holdPaper()
+      }
+      return
+    }
+    if (isTouchEvent(e) && palmBlocking()) {
+      e.preventDefault()
+      rejected.current.add(e.pointerId)
+      return
+    }
+    if (scrollPtr.current?.id === e.pointerId) {
+      e.preventDefault()
+      moveScroll(e)
+      return
+    }
+    if (drawId.current === e.pointerId || eraseId.current === e.pointerId) {
+      e.preventDefault()
+      extendStroke(e)
+    }
+  }
+
+  const onUp = (e: React.PointerEvent) => {
+    if (rejected.current.has(e.pointerId)) {
+      rejected.current.delete(e.pointerId)
+      return
+    }
+    if (scrollPtr.current?.id === e.pointerId) endScroll(e.pointerId)
+    if (drawId.current === e.pointerId || eraseId.current === e.pointerId) finishStroke()
+    if (penId.current === e.pointerId) {
+      penId.current = null
+      palmUntil.current = performance.now() + PALM_GRACE_MS
+      holdPaper()
+      scrollLock.current = []
+    }
+  }
+
+  // Native, non-passive touch listeners: iPad Safari scrolls from touch events,
+  // so CSS touch-action plus preventDefault keeps the page still under the Pencil.
+  useEffect(() => {
+    const canvas = cv.current
+    if (!canvas) return
+
+    const stylusTouch = (ev: TouchEvent) => {
+      for (let i = 0; i < ev.changedTouches.length; i++) {
+        const t = ev.changedTouches[i] as Touch & { touchType?: string }
+        if (t.touchType === 'stylus') return true
+      }
+      return false
+    }
+
+    const onTouchStart = (ev: TouchEvent) => {
+      if (stylusTouch(ev) || palmBlocking()) ev.preventDefault()
+    }
+    const onTouchMove = (ev: TouchEvent) => {
+      if (stylusTouch(ev) || palmBlocking() || scrollPtr.current || drawId.current != null || eraseId.current != null) {
+        ev.preventDefault()
+      }
+      if (penId.current != null) holdPaper()
+      else if (scrollPtr.current) holdOuterPage()
+    }
+    const onDocTouchMove = (ev: TouchEvent) => {
+      if (penId.current != null || (palmBlocking() && stylusTouch(ev))) ev.preventDefault()
+      if (penId.current != null) holdPaper()
+    }
+
+    const opts: AddEventListenerOptions = { passive: false }
+    canvas.addEventListener('touchstart', onTouchStart, opts)
+    canvas.addEventListener('touchmove', onTouchMove, opts)
+    document.addEventListener('touchmove', onDocTouchMove, opts)
+
+    const onScroll = () => {
+      if (penId.current != null) holdPaper()
+      else if (scrollPtr.current) holdOuterPage()
+    }
+    const locked = collectScroll(scroller.current)
+    for (const s of locked) s.el.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => {
+      canvas.removeEventListener('touchstart', onTouchStart, opts)
+      canvas.removeEventListener('touchmove', onTouchMove, opts)
+      document.removeEventListener('touchmove', onDocTouchMove, opts)
+      for (const s of locked) s.el.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onScroll)
+      stopMomentum()
+      if (drawRaf.current) cancelAnimationFrame(drawRaf.current)
+    }
+  }, [])
 
   useImperativeHandle(ref, () => ({
     isEmpty: () => strokes.current.length === 0,
@@ -478,12 +797,11 @@ export const InkCanvas = forwardRef<
           <canvas
             ref={cv}
             className="ink-canvas"
-            style={{ touchAction: fingerDraw || tool === 'select' ? 'none' : 'pan-y' }}
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerCancel={onUp}
-            onPointerLeave={onUp}
+            onLostPointerCapture={onUp}
           />
           {typeof firstBreakY === 'number' && (
             <div className="ink-break-band" style={{ top: Math.max(0, firstBreakY - 10) }} aria-hidden />
