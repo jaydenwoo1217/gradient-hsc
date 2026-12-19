@@ -289,6 +289,76 @@
   }
 }
 
+/* Catalogue shelves */
+.catalogue-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-height: none;
+}
+.catalogue-group-h {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.catalogue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.papers-page .paper-title .tag {
+  margin-left: 6px;
+}
+
+/* Continuous PDF scroll — exam/solutions only. Writing pane stays overflow:hidden. */
+.pws .pws-pane:not(.writing) {
+  overflow: hidden;
+}
+.pws .pdfv {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.pdfv-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.pdfv-page-slot {
+  position: relative;
+  flex: none;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(20, 20, 30, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.pdfv-page-slot canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pdfv-page-mark {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.72rem;
+  color: #6b7280;
+  pointer-events: none;
+}
+.pws-nav {
+  display: inline-flex;
+  gap: 6px;
+  flex: none;
+}
+.pws-nav button {
+  min-height: 34px;
+}
+.pws-source {
+  font-weight: 650;
+}
+
 /* Cycle 4 — motion, empties, scroll perf */
 .papers-panel,
 .for-you,

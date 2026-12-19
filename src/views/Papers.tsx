@@ -19,7 +19,19 @@ import {
   type LocalKind,
 } from '../lib/localdocs'
 import { clearPaperAttempt, listPaperAttempts, type PaperAttemptMeta } from '../lib/paperAttempts'
-import { findHostedThsc, findLibraryPair, libraryAssetUrl, loadLibraryManifest, type LibraryItem } from '../lib/library'
+import {
+  buildCatalogue,
+  catalogueGroupLabel,
+  catalogueNeighbours,
+  courseLabel,
+  findHostedThsc,
+  findLibraryPair,
+  libraryAssetUrl,
+  loadLibraryManifest,
+  sourceLabel,
+  type CatalogueEntry,
+  type LibraryItem,
+} from '../lib/library'
 import { buildStudyPlan } from '../lib/studyPlan'
 import './papers.css'
 import { Icon } from '../components/Icon'
@@ -128,12 +140,6 @@ function guessKind(name: string): LocalKind {
   return 'exam'
 }
 
-function libraryPaperType(it: LibraryItem): string | undefined {
-  if (it.paperType) return it.paperType
-  const m = it.path?.match(/\/thsc\/[^/]+\/(hsc|trial|task)\//i)
-  return m?.[1]?.toLowerCase()
-}
-
 function relativeAgo(ts: number): string {
   const s = Math.max(0, Math.floor((Date.now() - ts) / 1000))
   if (s < 60) return 'just now'
@@ -171,6 +177,8 @@ export function Papers() {
   const [searched, setSearched] = useState(false)
   const [limit, setLimit] = useState(60)
   const [workspace, setWorkspace] = useState<WorkspaceDoc | null>(null)
+  const [readerIds, setReaderIds] = useState<string[] | null>(null)
+  const [readerId, setReaderId] = useState<string | null>(null)
   const [localDocs, setLocalDocs] = useState<LocalDocMeta[]>([])
   const [localBytes, setLocalBytes] = useState(0)
   const [uploading, setUploading] = useState(false)
@@ -285,20 +293,44 @@ export function Papers() {
     [library, course],
   )
 
-  const libraryItems = useMemo(() => {
+  const catalogue = useMemo(() => buildCatalogue(library), [library])
+
+  const catalogueItems = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean)
     const schoolQ = school.toLowerCase().trim()
-    return library
-      .filter((it) => {
-        if (it.course !== course && it.course !== 'ALL') return false
-        if (libSource !== 'all' && it.source !== libSource) return false
-        if (libKind !== 'all' && it.kind !== libKind) return false
-        if (year && String(it.year ?? '') !== year) return false
-        if (schoolQ && !`${it.school ?? ''} ${it.title} ${it.folder ?? ''}`.toLowerCase().includes(schoolQ)) return false
-        return words.every((w) => `${it.title} ${it.school ?? ''} ${it.folder ?? ''} ${it.kind} ${it.source}`.toLowerCase().includes(w))
-      })
-      .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.title.localeCompare(b.title))
-  }, [library, course, q, year, libSource, libKind, school])
+    return catalogue.filter((it) => {
+      if (it.course !== course && it.course !== 'ALL') return false
+      if (libSource !== 'all' && it.source !== libSource) return false
+      if (libKind === 'exam' && it.kind !== 'exam') return false
+      if (libKind === 'notes' && it.kind !== 'notes') return false
+      if (libKind === 'solutions' && !it.hasSolutions) return false
+      if (year && it.year && String(it.year) !== year) return false
+      if (schoolQ && !`${it.school ?? ''} ${it.title} ${it.folder ?? ''} ${it.solutions?.title ?? ''}`.toLowerCase().includes(schoolQ)) return false
+      return words.every((w) =>
+        `${it.title} ${it.school ?? ''} ${it.folder ?? ''} ${it.kind} ${it.source} ${it.sourceLabel} ${it.solutions?.title ?? ''} ${courseLabel(it.course)}`
+          .toLowerCase()
+          .includes(w),
+      )
+    })
+  }, [catalogue, course, q, year, libSource, libKind, school])
+
+  const catalogueGroups = useMemo(() => {
+    const groups: { key: string; label: string; year: number | null; items: CatalogueEntry[] }[] = []
+    const index = new Map<string, number>()
+    for (const it of catalogueItems) {
+      const headingKey = it.source === 'nesa' ? `${it.groupKey}:${it.year ?? 'noyear'}` : it.groupKey
+      const heading =
+        it.source === 'nesa'
+          ? [it.groupLabel, it.year ?? null].filter(Boolean).join(' · ')
+          : it.groupLabel
+      const at = index.get(headingKey)
+      if (at === undefined) {
+        index.set(headingKey, groups.length)
+        groups.push({ key: headingKey, label: heading, year: it.year, items: [it] })
+      } else groups[at].items.push(it)
+    }
+    return groups
+  }, [catalogueItems])
 
   const hostedNesa = useMemo(() => {
     const map = new Map<string, LibraryItem>()
@@ -356,34 +388,54 @@ export function Papers() {
     setWorkspace({ ...doc, continueAttempt })
   }
 
-  const openLibrary = (it: LibraryItem, opts?: { continueAttempt?: boolean; timedMins?: number }) => {
+  const withCatalogue = (doc: WorkspaceDoc, it: LibraryItem, entry?: CatalogueEntry): WorkspaceDoc => ({
+    ...doc,
+    source: it.source,
+    sourceLabel: sourceLabel(it.source),
+    school: it.school,
+    year: it.year ?? null,
+    groupLabel: entry?.groupLabel ?? catalogueGroupLabel(it),
+  })
+
+  const openLibrary = (it: LibraryItem, opts?: { continueAttempt?: boolean; timedMins?: number; shelf?: CatalogueEntry[] }) => {
     const pair = findLibraryPair(library, it)
-    const titleLooksSol = /sol|mark|guideline|answer/i.test(`${it.kind} ${it.title}`)
-    const exam = titleLooksSol && pair ? pair : it
-    const solCandidate =
-      titleLooksSol && pair
+    const entry = catalogue.find((e) => e.id === it.id || e.solutions?.id === it.id)
+    const titleLooksSol = /sol|mark|guideline|answer/i.test(`${it.kind} ${it.title}`) && it.kind !== 'exam'
+    const exam = titleLooksSol && pair ? pair : entry?.item ?? it
+    const solCandidate = entry?.solutions
+      ? entry.solutions
+      : titleLooksSol && pair
         ? it
-        : pair && /sol|mark|guideline|answer/i.test(`${pair.kind} ${pair.title}`)
+        : pair && pair.kind === 'solutions'
           ? pair
           : undefined
     // Combined "w. sol" PDFs are one file — don't open the same PDF in both panes
     const sol = solCandidate && solCandidate.path !== exam.path ? solCandidate : undefined
-    const combined = titleLooksSol && !sol
-    const paperId = `lib:${it.id}`
+    const combined = Boolean(exam.hasSolutions) && !sol
+    const paperId = `lib:${exam.id}`
+    const shelf = opts?.shelf ?? catalogueItems
+    setReaderIds(shelf.map((e) => e.id))
+    setReaderId(entry?.id ?? exam.id)
     openWorkspace(
-      {
-        paperId,
-        title: exam.title,
-        examUrl: libraryAssetUrl(exam.path),
-        solutionsUrl: sol ? libraryAssetUrl(sol.path) : undefined,
-        examExternal: false,
-        solutionsExternal: false,
-        course,
-        timedMins: opts?.timedMins,
-        note: combined
-          ? `Served from the Gradient library (${it.source}). Solutions are in the same PDF — scroll within Exam.`
-          : `Served from the Gradient library (${it.source}). Ink auto-saves on this device.`,
-      },
+      withCatalogue(
+        {
+          paperId,
+          title: exam.title,
+          examUrl: libraryAssetUrl(exam.path),
+          solutionsUrl: sol ? libraryAssetUrl(sol.path) : undefined,
+          examExternal: false,
+          solutionsExternal: false,
+          course,
+          timedMins: opts?.timedMins,
+          note: combined
+            ? `Solutions are in the same PDF — scroll the exam.`
+            : sol
+              ? `Paired with ${sol.title}. Ink auto-saves on this device.`
+              : 'Ink auto-saves on this device.',
+        },
+        exam,
+        entry,
+      ),
       opts?.continueAttempt,
     )
   }
@@ -391,7 +443,8 @@ export function Papers() {
   const openThsc = (p: Thsc, opts?: { continueAttempt?: boolean; timedMins?: number }) => {
     const hosted = findHostedThsc(library, p)
     if (hosted) {
-      openLibrary(hosted, opts)
+      const shelf = catalogue.filter((e) => e.source === 'thsc' && e.course === p.c && (p.y == null || e.year === p.y))
+      openLibrary(hosted, { ...opts, shelf })
       return
     }
     const paperId = `thsc:${p.v}`
@@ -404,6 +457,11 @@ export function Papers() {
         course,
         timedMins: opts?.timedMins,
         note: 'Not yet packed in the repo library — opens THSC’s viewer with lined writing paper beside it.',
+        source: 'thsc',
+        sourceLabel: 'School trial',
+        school: p.s,
+        year: p.y,
+        groupLabel: catalogueGroupLabel({ source: 'thsc', course: p.c, year: p.y }),
       },
       opts?.continueAttempt,
     )
@@ -430,9 +488,16 @@ export function Papers() {
           topics: topicNames,
           timedMins: opts?.timedMins,
           note: 'Official NESA paper from the Gradient library. Ink auto-saves on this device.',
+          source: 'nesa',
+          sourceLabel: 'NESA',
+          year: p.y,
+          groupLabel: catalogueGroupLabel({ source: 'nesa', course }),
         },
         opts?.continueAttempt,
       )
+      const nesaShelf = catalogue.filter((e) => e.source === 'nesa' && (e.course === course || e.course === 'ALL'))
+      setReaderIds(nesaShelf.map((e) => e.id))
+      setReaderId(libExam.id)
       return
     }
     openWorkspace(
@@ -450,6 +515,10 @@ export function Papers() {
         topics: topicNames,
         timedMins: opts?.timedMins,
         note: cachedExam ? 'Exam PDF is on this device.' : 'Save the NESA PDFs on this device for offline split-screen practice.',
+        source: 'nesa',
+        sourceLabel: 'NESA',
+        year: p.y,
+        groupLabel: catalogueGroupLabel({ source: 'nesa', course }),
       },
       opts?.continueAttempt,
     )
@@ -578,12 +647,32 @@ export function Papers() {
     }
   }
 
+  const readerEntries = (readerIds ?? catalogueItems.map((e) => e.id))
+    .map((id) => catalogue.find((e) => e.id === id))
+    .filter((e): e is CatalogueEntry => Boolean(e))
+  const readerNav = readerId ? catalogueNeighbours(readerEntries.length ? readerEntries : catalogue, readerId) : { index: -1, group: [] as CatalogueEntry[] }
+
+  const openReaderNeighbour = (entry: CatalogueEntry | undefined) => {
+    if (!entry) return
+    const has = attemptIds.has(`lib:${entry.id}`)
+    openLibrary(entry.item, { continueAttempt: has, shelf: readerEntries.length ? readerEntries : catalogueItems })
+  }
+
   if (workspace)
     return (
       <PaperWorkspace
+        key={workspace.paperId || workspace.title}
         doc={workspace}
-        onClose={() => setWorkspace(null)}
+        onClose={() => {
+          setWorkspace(null)
+          setReaderIds(null)
+          setReaderId(null)
+        }}
         onDocChange={setWorkspace}
+        onPrevPaper={readerNav.prev ? () => openReaderNeighbour(readerNav.prev) : undefined}
+        onNextPaper={readerNav.next ? () => openReaderNeighbour(readerNav.next) : undefined}
+        prevTitle={readerNav.prev?.title}
+        nextTitle={readerNav.next?.title}
       />
     )
 
@@ -595,8 +684,8 @@ export function Papers() {
         <div>
           <h1>Papers</h1>
           <p className="muted">
-            Your paper desk — For you picks, the packed Library, or Browse the catalogue.
-            {library.length > 0 && ` ${library.length.toLocaleString()} files packed.`}
+            Catalogue by source, course, year, and school. Open a paper and scroll every page.
+            {catalogue.length > 0 && ` ${catalogue.length.toLocaleString()} papers packed.`}
             {done > 0 && ` Logged ${done}${avg !== null ? `, avg ${Math.round(avg * 100)}%` : ''}.`}
           </p>
         </div>
@@ -621,7 +710,7 @@ export function Papers() {
             {t.id === 'smart' && <Icon name="recommend" size={14} />}
             {t.id === 'browse' && <Icon name="search" size={14} />}
             {t.label}
-            {t.id === 'library' && library.length > 0 && <span className="tab-count">{library.length}</span>}
+            {t.id === 'library' && catalogue.length > 0 && <span className="tab-count">{catalogue.length}</span>}
           </button>
         ))}
       </div>
@@ -652,7 +741,7 @@ export function Papers() {
                 onClick={() => {
                   const lib = library.find((i) => `lib:${i.id}` === a.paperId)
                   if (lib) {
-                    openLibrary(lib, { continueAttempt: true })
+                    openLibrary(lib, { continueAttempt: true, shelf: catalogue })
                     return
                   }
                   const nesaMatch = a.paperId.match(/^nesa:([^:]+):(\d+)$/)
@@ -826,6 +915,7 @@ export function Papers() {
                     <div>
                       <div className="paper-title">
                         {next.p.y} HSC {COURSES[course].name}
+                        <span className="tag ok">NESA</span>
                       </div>
                       <div className="muted small">
                         Best match for your focus · {COURSES[course].examMins} min timed sit
@@ -955,6 +1045,7 @@ export function Papers() {
                   <div>
                     <div className="paper-title">
                       {p.y} HSC {COURSES[course].name}
+                      <span className="tag ok">NESA</span>
                       {packed ? <span className="tag ok">in library</span> : cached ? <span className="tag ok">on device</span> : null}
                     </div>
                     <div className="links">
@@ -1003,7 +1094,7 @@ export function Papers() {
           <div className="seg lib-source">
             {(['all', 'nesa', 'thsc', 'drive'] as const).map((s) => (
               <button key={s} className={libSource === s ? 'on' : ''} onClick={() => setLibSource(s)}>
-                {s === 'all' ? 'All' : s === 'nesa' ? 'Official' : s === 'thsc' ? 'THSC' : 'Drive maths'}
+                {s === 'all' ? 'All' : s === 'nesa' ? 'NESA' : s === 'thsc' ? 'School trial' : 'Drive'}
               </button>
             ))}
           </div>
@@ -1024,51 +1115,54 @@ export function Papers() {
           ) : (
             <>
               <div className="muted small listcount">
-                {libraryItems.length.toLocaleString()} packed file{libraryItems.length === 1 ? '' : 's'} for {COURSES[course].short}
+                {catalogueItems.length.toLocaleString()} paper{catalogueItems.length === 1 ? '' : 's'} for {COURSES[course].short}
                 {year ? ` · ${year}` : ''}
                 {school ? ` · “${school}”` : ''}
               </div>
-              <div className="paper-results">
-                {libraryItems.slice(0, limit).map((it) => {
-                  const ptype = libraryPaperType(it)
-                  return (
-                    <div key={it.id} className="paper-card">
-                      <div className="paper-card-top">
-                        <span className={`tag kind-${it.kind}`}>{it.kind}</span>
-                        <div className="paper-card-body">
-                          <div className="paper-title">
-                            {it.title}
-                            <span className="tag ok">{it.source}</span>
+              <div className="catalogue-scroll">
+                {catalogueGroups.map((group) => (
+                  <section key={group.key} className="catalogue-group">
+                    <h2 className="catalogue-group-h">{group.label}</h2>
+                    <div className="paper-results catalogue-list">
+                      {group.items.map((it) => {
+                        const ptype = it.paperType
+                        return (
+                          <div key={it.id} className="paper-card">
+                            <div className="paper-card-top">
+                              <span className={`tag kind-${it.kind}`}>{it.kind}</span>
+                              <div className="paper-card-body">
+                                <div className="paper-title">
+                                  {it.title}
+                                  <span className="tag ok">{it.sourceLabel}</span>
+                                </div>
+                                <div className="muted small catalogue-meta">
+                                  <span>{courseLabel(it.course)}</span>
+                                  {it.year ? <span>{it.year}</span> : null}
+                                  {it.school ? <span>{it.school}</span> : null}
+                                  {ptype ? <span>{ptype}</span> : null}
+                                  {it.folder ? <span>{it.folder}</span> : null}
+                                  {it.item.bytes ? <span>{formatBytes(it.item.bytes)}</span> : null}
+                                  {it.hasSolutions ? <span>{it.combinedSolutions ? 'solutions in paper' : 'exam + solutions'}</span> : null}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="paper-card-foot desk-actions">
+                              <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
+                              <StartContinue
+                                paperId={`lib:${it.id}`}
+                                timedMins={COURSES[course].examMins}
+                                onStart={(o) => openLibrary(it.item, { ...o, shelf: catalogueItems })}
+                                onContinue={() => openLibrary(it.item, { continueAttempt: true, shelf: catalogueItems })}
+                              />
+                            </div>
                           </div>
-                          <div className="muted small">
-                            {it.year ?? ''}
-                            {it.school ? ` · ${it.school}` : ''}
-                            {ptype ? ` · ${ptype}` : ''}
-                            {it.folder ? ` · ${it.folder}` : ''}
-                            {it.bytes ? ` · ${formatBytes(it.bytes)}` : ''}
-                            {it.hasSolutions ? ' · w/ solutions' : ''}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="paper-card-foot desk-actions">
-                        <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
-                        <StartContinue
-                          paperId={`lib:${it.id}`}
-                          timedMins={COURSES[course].examMins}
-                          onStart={(o) => openLibrary(it, o)}
-                          onContinue={() => openLibrary(it, { continueAttempt: true })}
-                        />
-                      </div>
+                        )
+                      })}
                     </div>
-                  )
-                })}
+                  </section>
+                ))}
               </div>
-              {libraryItems.length > limit && (
-                <button className="ghost more" onClick={() => setLimit((l) => l + 120)}>
-                  Show more ({(libraryItems.length - limit).toLocaleString()} left)
-                </button>
-              )}
-              {!libraryItems.length && (
+              {!catalogueItems.length && (
                 <div className="empty-state">
                   <Icon name="library" size={28} />
                   <h3>{library.length ? 'No files match these filters' : 'Library still packing'}</h3>
@@ -1125,6 +1219,7 @@ export function Papers() {
                         <div>
                           <div className="paper-title">
                             {tab === 'hsc' ? p.t : p.s}
+                            <span className="tag ok">School trial</span>
                             {packed && <span className="tag ok">in library</span>}
                           </div>
                           <div className="muted small">
@@ -1242,6 +1337,7 @@ export function Papers() {
                     <span className={`tag kind-${it.kind}`}>{it.kind}</span>
                     <div className="paper-title">
                       {it.title}
+                      <span className="tag ok">Drive</span>
                       {it.folder && <span className="muted small"> · {it.folder}</span>}
                     </div>
                     <span className="grow" />
