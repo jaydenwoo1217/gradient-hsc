@@ -7,6 +7,8 @@ import { MapView } from './views/MapView'
 import { Exam } from './views/Exam'
 import { Library } from './views/Library'
 import { Mistakes } from './views/Mistakes'
+import { ErrorLog } from './views/ErrorLog'
+import { SummerPlan } from './views/SummerPlan'
 import { Settings } from './views/Settings'
 import { Onboarding, SharedQuestion, TutorPage } from './views/Misc'
 import { Papers } from './views/Papers'
@@ -24,6 +26,8 @@ const NAV: { path: string; label: string; ai?: boolean; bottom?: boolean }[] = [
   { path: 'insights', label: 'Insights' },
   { path: 'map', label: 'Syllabus' },
   { path: 'mistakes', label: 'Mistakes' },
+  { path: 'errors', label: 'Error log' },
+  { path: 'summer', label: 'Summer' },
   { path: 'tutor', label: 'Tutor', ai: true },
   { path: 'library', label: 'Library', ai: true },
   { path: 'settings', label: 'Settings', bottom: true },
@@ -48,6 +52,10 @@ function View({ route }: { route: Route }) {
       return <Library />
     case 'mistakes':
       return <Mistakes />
+    case 'errors':
+      return <ErrorLog />
+    case 'summer':
+      return <SummerPlan />
     case 'settings':
       return <Settings />
     case 'tutor':
