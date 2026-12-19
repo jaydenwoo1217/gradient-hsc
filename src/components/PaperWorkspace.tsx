@@ -284,7 +284,17 @@ export function PaperWorkspace({
   const timeLeft = endAt ? endAt - now : null
   const timedUp = timeLeft !== null && timeLeft <= 0
   const [dismissTimeUp, setDismissTimeUp] = useState(false)
-  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const swipe = useRef<{ x: number; y: number; fromExam: boolean } | null>(null)
+  const [slide, setSlide] = useState<'next' | 'prev' | null>(null)
+
+  const goNeighbour = (dir: 'next' | 'prev') => {
+    if (dir === 'next' && !onNextPaper) return
+    if (dir === 'prev' && !onPrevPaper) return
+    setSlide(dir)
+    window.setTimeout(() => setSlide(null), 220)
+    if (dir === 'next') onNextPaper?.()
+    else onPrevPaper?.()
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -292,37 +302,50 @@ export function PaperWorkspace({
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
       if (e.key === 'ArrowLeft' && onPrevPaper) {
         e.preventDefault()
-        onPrevPaper()
+        goNeighbour('prev')
       }
       if (e.key === 'ArrowRight' && onNextPaper) {
         e.preventDefault()
-        onNextPaper()
+        goNeighbour('next')
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onPrevPaper, onNextPaper])
 
-  const onHeadPointerDown = (e: PointerEvent) => {
-    swipe.current = { x: e.clientX, y: e.clientY }
+  const onSwipePointerDown = (e: PointerEvent, fromExam: boolean) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    const target = e.target as HTMLElement | null
+    if (target?.closest('button, a, input, textarea, select')) return
+    swipe.current = { x: e.clientX, y: e.clientY, fromExam }
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* capture is optional */
+    }
   }
-  const onHeadPointerUp = (e: PointerEvent) => {
+  const onSwipePointerUp = (e: PointerEvent) => {
     const start = swipe.current
     swipe.current = null
     if (!start) return
     const dx = e.clientX - start.x
     const dy = e.clientY - start.y
-    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return
-    if (dx < 0) onNextPaper?.()
-    else onPrevPaper?.()
+    // Vertical motion stays with the exam scroll. A clear horizontal slide changes paper.
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.25) return
+    if (dx < 0) goNeighbour('next')
+    else goNeighbour('prev')
+  }
+  const onSwipePointerCancel = () => {
+    swipe.current = null
   }
 
   return (
-    <div className={`pws ${writingFocus ? 'focus-write' : ''}`}>
+    <div className={`pws ${writingFocus ? 'focus-write' : ''} ${slide ? `slide-${slide}` : ''}`}>
       <div
         className="pws-head"
-        onPointerDown={onHeadPointerDown}
-        onPointerUp={onHeadPointerUp}
+        onPointerDown={(e) => onSwipePointerDown(e, false)}
+        onPointerUp={onSwipePointerUp}
+        onPointerCancel={onSwipePointerCancel}
       >
         <button
           type="button"
@@ -339,7 +362,7 @@ export function PaperWorkspace({
             type="button"
             className="ghost"
             disabled={!onPrevPaper}
-            onClick={() => onPrevPaper?.()}
+            onClick={() => goNeighbour('prev')}
             title={prevTitle ? `Previous: ${prevTitle}` : 'Previous paper in this shelf'}
           >
             <Icon name="back" size={16} /> Previous
@@ -348,7 +371,7 @@ export function PaperWorkspace({
             type="button"
             className="ghost"
             disabled={!onNextPaper}
-            onClick={() => onNextPaper?.()}
+            onClick={() => goNeighbour('next')}
             title={nextTitle ? `Next: ${nextTitle}` : 'Next paper in this shelf'}
           >
             Next <Icon name="chevron" size={16} />
@@ -463,9 +486,17 @@ export function PaperWorkspace({
           )}
         </div>
       )}
+      {(onPrevPaper || onNextPaper) && (
+        <p className="pws-slide-hint">Slide sideways on the exam, or use Previous and Next, for the neighbouring paper in this shelf.</p>
+      )}
       <div className={`pws-panes cols-${Math.min(3, cols)}`}>
         {show.includes('exam') && (
-          <div className="pws-pane">
+          <div
+            className="pws-pane"
+            onPointerDown={(e) => onSwipePointerDown(e, true)}
+            onPointerUp={onSwipePointerUp}
+            onPointerCancel={onSwipePointerCancel}
+          >
             <LocalPane
               localId={doc.examLocalId}
               remoteUrl={doc.examUrl}

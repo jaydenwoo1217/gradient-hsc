@@ -318,15 +318,10 @@ export function Papers() {
     const groups: { key: string; label: string; year: number | null; items: CatalogueEntry[] }[] = []
     const index = new Map<string, number>()
     for (const it of catalogueItems) {
-      const headingKey = it.source === 'nesa' ? `${it.groupKey}:${it.year ?? 'noyear'}` : it.groupKey
-      const heading =
-        it.source === 'nesa'
-          ? [it.groupLabel, it.year ?? null].filter(Boolean).join(' · ')
-          : it.groupLabel
-      const at = index.get(headingKey)
+      const at = index.get(it.groupKey)
       if (at === undefined) {
-        index.set(headingKey, groups.length)
-        groups.push({ key: headingKey, label: heading, year: it.year, items: [it] })
+        index.set(it.groupKey, groups.length)
+        groups.push({ key: it.groupKey, label: it.groupLabel, year: it.year, items: [it] })
       } else groups[at].items.push(it)
     }
     return groups
@@ -679,7 +674,7 @@ export function Papers() {
   const continueStrip = attempts.filter((a) => a.hasInk).slice(0, 4)
 
   return (
-    <div className="page papers-page">
+    <div className={`page papers-page ${tab === 'library' ? 'catalogue-desk' : ''}`}>
       <header className="pagehead papers-hero">
         <div>
           <h1>Papers</h1>
@@ -780,7 +775,7 @@ export function Papers() {
       )}
 
       {tab !== 'local' && tab !== 'smart' && (
-        <div className="paper-search">
+        <div className={`paper-search ${tab === 'library' ? 'library-search' : ''}`}>
           {topTab === 'browse' && browseSub === 'official' && (
             <TopicPicker course={course} value={topics} onChange={setTopics} />
           )}
@@ -1119,41 +1114,51 @@ export function Papers() {
                 {year ? ` · ${year}` : ''}
                 {school ? ` · “${school}”` : ''}
               </div>
-              <div className="catalogue-scroll">
+              <div className="catalogue-scroll" tabIndex={0} aria-label="Paper catalogue">
                 {catalogueGroups.map((group) => (
                   <section key={group.key} className="catalogue-group">
-                    <h2 className="catalogue-group-h">{group.label}</h2>
-                    <div className="paper-results catalogue-list">
+                    <h2 className="catalogue-group-h">
+                      {group.label}
+                      <span className="muted small"> · {group.items.length}</span>
+                    </h2>
+                    <div className="catalogue-list">
                       {group.items.map((it) => {
                         const ptype = it.paperType
+                        const paperId = `lib:${it.id}`
+                        const hasAttempt = attemptIds.has(paperId)
                         return (
-                          <div key={it.id} className="paper-card">
-                            <div className="paper-card-top">
-                              <span className={`tag kind-${it.kind}`}>{it.kind}</span>
-                              <div className="paper-card-body">
-                                <div className="paper-title">
-                                  {it.title}
-                                  <span className="tag ok">{it.sourceLabel}</span>
-                                </div>
-                                <div className="muted small catalogue-meta">
-                                  <span>{courseLabel(it.course)}</span>
-                                  {it.year ? <span>{it.year}</span> : null}
-                                  {it.school ? <span>{it.school}</span> : null}
-                                  {ptype ? <span>{ptype}</span> : null}
-                                  {it.folder ? <span>{it.folder}</span> : null}
-                                  {it.item.bytes ? <span>{formatBytes(it.item.bytes)}</span> : null}
-                                  {it.hasSolutions ? <span>{it.combinedSolutions ? 'solutions in paper' : 'exam + solutions'}</span> : null}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="paper-card-foot desk-actions">
-                              <LogButton id={`lib:${it.id}`} outOf={COURSES[course].examMarks} />
-                              <StartContinue
-                                paperId={`lib:${it.id}`}
-                                timedMins={COURSES[course].examMins}
-                                onStart={(o) => openLibrary(it.item, { ...o, shelf: catalogueItems })}
-                                onContinue={() => openLibrary(it.item, { continueAttempt: true, shelf: catalogueItems })}
-                              />
+                          <div key={it.id} className="catalogue-row">
+                            <button
+                              type="button"
+                              className="catalogue-row-main"
+                              onClick={() => openLibrary(it.item, { continueAttempt: hasAttempt, shelf: catalogueItems })}
+                            >
+                              <span className="catalogue-row-title" title={it.title}>{it.title}</span>
+                              <span className="catalogue-row-meta">
+                                <span className="tag ok">{it.sourceLabel}</span>
+                                <span>{courseLabel(it.course)}</span>
+                                {it.year ? <span>{it.year}</span> : null}
+                                {it.school ? <span>{it.school}</span> : <span className="muted">No school listed</span>}
+                                {ptype ? <span>{ptype}</span> : null}
+                                {it.folder ? <span>{it.folder}</span> : null}
+                                {it.hasSolutions ? <span>{it.combinedSolutions ? 'solutions in paper' : 'exam + solutions'}</span> : null}
+                              </span>
+                            </button>
+                            <div className="catalogue-row-actions">
+                              <LogButton id={paperId} outOf={COURSES[course].examMarks} />
+                              {hasAttempt ? (
+                                <button
+                                  type="button"
+                                  className="primary sm"
+                                  onClick={() => openLibrary(it.item, { continueAttempt: true, shelf: catalogueItems })}
+                                >
+                                  Continue
+                                </button>
+                              ) : (
+                                <button type="button" className="primary sm" onClick={() => openLibrary(it.item, { shelf: catalogueItems })}>
+                                  Open
+                                </button>
+                              )}
                             </div>
                           </div>
                         )
