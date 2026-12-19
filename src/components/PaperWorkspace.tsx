@@ -1,12 +1,13 @@
 // Split workspace: Exam / Solutions / Writing paper. Local PDFs render with pdf.js;
 // remote NESA can be cached on-device; THSC stays external/protected.
 // Ink + pane layout persist per paperId (Proed-style Start/Continue desk).
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { InkCanvas, type InkDocument, type InkHandle } from './InkCanvas'
 import { PdfViewer } from './PdfViewer'
 import { Icon } from './Icon'
 import { cacheRemotePdf, getLocalObjectUrl } from '../lib/localdocs'
 import { getPaperAttempt, savePaperAttempt } from '../lib/paperAttempts'
+import { courseLabel } from '../lib/library'
 import '../views/papers.css'
 
 export type WorkspaceDoc = {
@@ -27,6 +28,12 @@ export type WorkspaceDoc = {
   continueAttempt?: boolean
   /** Countdown timer (past-paper sit) */
   timedMins?: number
+  /** Catalogue labels already present on the packed item — never invented here */
+  source?: string
+  sourceLabel?: string
+  school?: string
+  year?: number | null
+  groupLabel?: string
 }
 
 type Pane = 'exam' | 'solutions' | 'writing'
@@ -130,10 +137,18 @@ export function PaperWorkspace({
   doc,
   onClose,
   onDocChange,
+  onPrevPaper,
+  onNextPaper,
+  prevTitle,
+  nextTitle,
 }: {
   doc: WorkspaceDoc
   onClose: () => void
   onDocChange?: (d: WorkspaceDoc) => void
+  onPrevPaper?: () => void
+  onNextPaper?: () => void
+  prevTitle?: string
+  nextTitle?: string
 }) {
   const ink = useRef<InkHandle>(null)
   const started = useRef(Date.now())
@@ -269,10 +284,69 @@ export function PaperWorkspace({
   const timeLeft = endAt ? endAt - now : null
   const timedUp = timeLeft !== null && timeLeft <= 0
   const [dismissTimeUp, setDismissTimeUp] = useState(false)
+  const swipe = useRef<{ x: number; y: number; fromExam: boolean } | null>(null)
+  const [slide, setSlide] = useState<'next' | 'prev' | null>(null)
+
+  const goNeighbour = (dir: 'next' | 'prev') => {
+    if (dir === 'next' && !onNextPaper) return
+    if (dir === 'prev' && !onPrevPaper) return
+    setSlide(dir)
+    window.setTimeout(() => setSlide(null), 220)
+    if (dir === 'next') onNextPaper?.()
+    else onPrevPaper?.()
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      if (e.key === 'ArrowLeft' && onPrevPaper) {
+        e.preventDefault()
+        goNeighbour('prev')
+      }
+      if (e.key === 'ArrowRight' && onNextPaper) {
+        e.preventDefault()
+        goNeighbour('next')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onPrevPaper, onNextPaper])
+
+  const onSwipePointerDown = (e: PointerEvent, fromExam: boolean) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    const target = e.target as HTMLElement | null
+    if (target?.closest('button, a, input, textarea, select')) return
+    swipe.current = { x: e.clientX, y: e.clientY, fromExam }
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* capture is optional */
+    }
+  }
+  const onSwipePointerUp = (e: PointerEvent) => {
+    const start = swipe.current
+    swipe.current = null
+    if (!start) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    // Vertical motion stays with the exam scroll. A clear horizontal slide changes paper.
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.25) return
+    if (dx < 0) goNeighbour('next')
+    else goNeighbour('prev')
+  }
+  const onSwipePointerCancel = () => {
+    swipe.current = null
+  }
 
   return (
-    <div className={`pws ${writingFocus ? 'focus-write' : ''}`}>
-      <div className="pws-head">
+    <div className={`pws ${writingFocus ? 'focus-write' : ''} ${slide ? `slide-${slide}` : ''}`}>
+      <div
+        className="pws-head"
+        onPointerDown={(e) => onSwipePointerDown(e, false)}
+        onPointerUp={onSwipePointerUp}
+        onPointerCancel={onSwipePointerCancel}
+      >
         <button
           type="button"
           className="ghost"
@@ -283,6 +357,26 @@ export function PaperWorkspace({
         >
           <Icon name="back" size={16} /> Back
         </button>
+        <div className="pws-nav" role="group" aria-label="Papers in this shelf">
+          <button
+            type="button"
+            className="ghost"
+            disabled={!onPrevPaper}
+            onClick={() => goNeighbour('prev')}
+            title={prevTitle ? `Previous: ${prevTitle}` : 'Previous paper in this shelf'}
+          >
+            <Icon name="back" size={16} /> Previous
+          </button>
+          <button
+            type="button"
+            className="ghost"
+            disabled={!onNextPaper}
+            onClick={() => goNeighbour('next')}
+            title={nextTitle ? `Next: ${nextTitle}` : 'Next paper in this shelf'}
+          >
+            Next <Icon name="chevron" size={16} />
+          </button>
+        </div>
         <div className="pws-title">{doc.title}</div>
         {timeLeft !== null && (
           <span className={`pws-timer ${timedUp ? 'done' : timeLeft < 300_000 ? 'warn' : ''}`}>
@@ -363,10 +457,14 @@ export function PaperWorkspace({
           </div>
         </div>
       )}
-      {(doc.note || (doc.topics && doc.topics.length > 0) || doc.course || endAt) && (
+      {(doc.note || (doc.topics && doc.topics.length > 0) || doc.course || endAt || doc.sourceLabel || doc.school || doc.year) && (
         <div className="pws-meta">
           <div className="pws-meta-row">
-            {doc.course && <span className="tag">{doc.course}</span>}
+            {doc.sourceLabel && <span className="tag ok pws-source">{doc.sourceLabel}</span>}
+            {doc.course && <span className="tag">{courseLabel(doc.course) || doc.course}</span>}
+            {doc.year ? <span className="tag">{doc.year}</span> : null}
+            {doc.school ? <span className="tag">{doc.school}</span> : null}
+            {doc.groupLabel && <span className="muted small">{doc.groupLabel}</span>}
             {endAt && <span className="tag">{doc.timedMins ? `Timed · ${doc.timedMins} min` : 'Timed'}</span>}
             {doc.solutionsUrl || doc.solutionsLocalId ? (
               <span className="tag ok">solutions linked</span>
@@ -388,9 +486,17 @@ export function PaperWorkspace({
           )}
         </div>
       )}
+      {(onPrevPaper || onNextPaper) && (
+        <p className="pws-slide-hint">Slide sideways on the exam, or use Previous and Next, for the neighbouring paper in this shelf.</p>
+      )}
       <div className={`pws-panes cols-${Math.min(3, cols)}`}>
         {show.includes('exam') && (
-          <div className="pws-pane">
+          <div
+            className="pws-pane"
+            onPointerDown={(e) => onSwipePointerDown(e, true)}
+            onPointerUp={onSwipePointerUp}
+            onPointerCancel={onSwipePointerCancel}
+          >
             <LocalPane
               localId={doc.examLocalId}
               remoteUrl={doc.examUrl}
