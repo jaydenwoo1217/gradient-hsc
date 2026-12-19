@@ -17,7 +17,7 @@ Everything below is **free, needs no account and no API key**, and works offline
 - **Recall.** 115 formula cards (reference sheet and beyond) with Leitner spaced repetition. Type the missing part and any equivalent form counts. Missed cards come back within the session.
 - **Step-by-step solutions** revealed one line at a time, plus hints.
 - **Mock exams** in HSC format, with topics weighted like the real paper, timed, and with a report by topic.
-- **A predicted HSC mark** with a confidence range, a **syllabus map**, a **mistake log**, and **shareable question links**.
+- **A predicted HSC mark** with a confidence range, a **syllabus map**, a **mistake log**, an **error log** you classify by course, topic and error type, a **Week 1–2 summer plan** checklist, and **shareable question links**.
 
 ### Optional: Claude
 If you have an Anthropic API key (Settings → Optional: Claude), you also get proof marking in the style of an HSC marker, a tutor chat, AI-written questions and paper importing. The key stays in your browser.
@@ -31,7 +31,7 @@ If you have an Anthropic API key (Settings → Optional: Claude), you also get p
 
 ## Privacy and copyright
 
-- Your progress lives in your browser's storage. Nothing is collected. You can export and import it under Settings to move it between devices.
+- Your progress lives in your browser's storage, including the error log and summer plan. Nothing is collected. You can export and import it under Settings to move it between devices.
 - Gradient **links to** past papers where NESA and THSC Online host them. It does not copy or redistribute them; the papers belong to NESA and the schools that wrote them.
 - Resource packs (for example, links to your own Google Drive) are imported under Settings and stay on your device.
 - Topic weightings come from NESA's published marking-guideline mapping grids (2020–2025).

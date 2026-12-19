@@ -23,7 +23,13 @@ export function Mistakes() {
     <div className="page narrow">
       <header className="pagehead">
         <h1>Mistakes</h1>
-        <p className="muted">Redo the exact question, or try a fresh one of the same type. A later correct answer clears it.</p>
+        <p className="muted">
+          Redo the exact question, or try a fresh one of the same type. A later correct answer clears it. For papers and trials, classify each miss in the{' '}
+          <button type="button" className="linkish" onClick={() => go('errors')}>
+            Error log
+          </button>
+          .
+        </p>
       </header>
       {errorCounts.size > 0 && (
         <div className="pattern-card">

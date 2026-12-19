@@ -92,6 +92,12 @@ export function Home() {
             <button type="button" className="linkish" onClick={() => go('map')}>
               Syllabus
             </button>
+            <button type="button" className="linkish" onClick={() => go('errors')}>
+              Error log
+            </button>
+            <button type="button" className="linkish" onClick={() => go('summer')}>
+              Summer plan
+            </button>
           </div>
         </div>
       </header>
