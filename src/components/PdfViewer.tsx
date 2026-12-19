@@ -40,6 +40,7 @@ export function PdfViewer({ src, title, className }: Props) {
   const [loading, setLoading] = useState(false)
   const [loadPct, setLoadPct] = useState(0)
   const [width, setWidth] = useState(640)
+  const [pageReady, setPageReady] = useState(false)
 
   useEffect(() => {
     let dead = false
@@ -51,6 +52,7 @@ export function PdfViewer({ src, title, className }: Props) {
       setPage(1)
       setPages(0)
       setSizes([])
+      setPageReady(false)
       try {
         const pdfjs = await import('pdfjs-dist')
         pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
@@ -128,10 +130,29 @@ export function PdfViewer({ src, title, className }: Props) {
     const root = scrollRef.current
     if (!pdf || !root || !pages || loading) return
     let dead = false
+    let current = 1
+    let active = 0
+    const pending = new Set<number>()
+    const painted = new Map<number, HTMLCanvasElement>()
+    const fitKey = `${Math.round(width)}:${scale}`
 
-    const clearSlot = (n: number) => {
+    const markFor = (n: number) => {
+      const mark = document.createElement('span')
+      mark.className = 'pdfv-page-mark'
+      mark.textContent = String(n)
+      return mark
+    }
+
+    const attach = (n: number) => {
       const slot = slotRefs.current[n]
-      if (slot) slot.replaceChildren()
+      const canvas = painted.get(n)
+      if (!slot || !canvas) return
+      if (slot.querySelector('canvas') !== canvas) slot.replaceChildren(canvas, markFor(n))
+      slot.dataset.painted = '1'
+      if (n === 1) setPageReady(true)
+    }
+
+    const release = (n: number) => {
       const task = rendered.current.get(n)
       if (task) {
         try {
@@ -141,73 +162,148 @@ export function PdfViewer({ src, title, className }: Props) {
         }
         rendered.current.delete(n)
       }
+      painted.delete(n)
+      pending.delete(n)
+      const slot = slotRefs.current[n]
+      if (slot) {
+        slot.replaceChildren(markFor(n))
+        delete slot.dataset.painted
+      }
     }
 
-    const renderPage = async (n: number) => {
-      if (dead || rendered.current.has(n)) return
-      const slot = slotRefs.current[n]
+    const paint = async (n: number) => {
       const size = sizes[n - 1]
-      if (!slot || !size) return
+      if (!size || dead) return
       const fit = (width / size.width) * scale
+      const existing = painted.get(n)
+      if (existing?.dataset.fit === fitKey) {
+        attach(n)
+        return
+      }
       try {
         const p = await pdf.getPage(n)
         if (dead) return
         const viewport = p.getViewport({ scale: fit })
         const canvas = document.createElement('canvas')
-        const ctx = canvas.getContext('2d')
+        const ctx = canvas.getContext('2d', { alpha: false })
         if (!ctx) return
         canvas.width = Math.floor(viewport.width)
         canvas.height = Math.floor(viewport.height)
         canvas.style.width = '100%'
         canvas.style.height = 'auto'
+        canvas.dataset.fit = fitKey
         canvas.setAttribute('aria-label', `Page ${n}`)
-        slot.replaceChildren(canvas)
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
         const task = p.render({ canvasContext: ctx, viewport })
         rendered.current.set(n, task)
         await task.promise
+        if (dead) return
+        rendered.current.delete(n)
+        painted.set(n, canvas)
+        attach(n)
       } catch (e) {
         const msg = (e as Error).message || ''
+        rendered.current.delete(n)
         if (!dead && !/cancel/i.test(msg)) setErr(msg)
       }
     }
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const n = Number((entry.target as HTMLElement).dataset.page)
-          if (!n) continue
-          if (entry.isIntersecting) void renderPage(n)
-          else if (entry.boundingClientRect.bottom < -1200 || entry.boundingClientRect.top > window.innerHeight + 1200) {
-            clearSlot(n)
+    const pump = () => {
+      while (!dead && active < 3 && pending.size) {
+        let next = 0
+        let best = Infinity
+        for (const n of pending) {
+          const dist = Math.abs(n - current) * 10 + (n < current ? 1 : 0)
+          if (dist < best) {
+            best = dist
+            next = n
           }
         }
-      },
-      { root, rootMargin: '1400px 0px', threshold: 0.01 },
-    )
-
-    for (let n = 1; n <= pages; n++) {
-      const slot = slotRefs.current[n]
-      if (slot) io.observe(slot)
+        if (!next) return
+        pending.delete(next)
+        active += 1
+        void paint(next).finally(() => {
+          active -= 1
+          pump()
+        })
+      }
     }
 
-    const onScroll = () => {
-      const top = root.getBoundingClientRect().top + 48
-      let current = 1
+    const want = (n: number) => {
+      if (n < 1 || n > pages) return
+      const canvas = painted.get(n)
+      if (canvas?.dataset.fit === fitKey) {
+        attach(n)
+        return
+      }
+      pending.add(n)
+      pump()
+    }
+
+    const visiblePages = () => {
+      const box = root.getBoundingClientRect()
+      const found: number[] = []
       for (let n = 1; n <= pages; n++) {
         const slot = slotRefs.current[n]
         if (!slot) continue
-        if (slot.getBoundingClientRect().top <= top) current = n
+        const rect = slot.getBoundingClientRect()
+        if (rect.bottom > box.top && rect.top < box.bottom) found.push(n)
       }
-      setPage(current)
+      return found
     }
+
+    const ensureAround = (center: number) => {
+      current = center
+      const visible = visiblePages()
+      for (const n of visible) want(n)
+      for (let d = 0; d <= 16; d++) {
+        want(center + d)
+        if (d) want(center - d)
+      }
+      const keep = new Set<number>(visible)
+      for (let n = center - 18; n <= center + 18; n++) keep.add(n)
+      for (const n of [...painted.keys()]) {
+        if (!keep.has(n)) release(n)
+      }
+      for (const n of [...pending]) {
+        if (!keep.has(n)) pending.delete(n)
+      }
+    }
+
+    const readCurrent = () => {
+      const top = root.getBoundingClientRect().top + 48
+      let next = 1
+      for (let n = 1; n <= pages; n++) {
+        const slot = slotRefs.current[n]
+        if (!slot) continue
+        if (slot.getBoundingClientRect().top <= top) next = n
+      }
+      return next
+    }
+
+    const onScroll = () => {
+      const next = readCurrent()
+      setPage(next)
+      ensureAround(next)
+    }
+
+    ensureAround(1)
     root.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
 
     return () => {
       dead = true
-      io.disconnect()
       root.removeEventListener('scroll', onScroll)
-      for (let n = 1; n <= pages; n++) clearSlot(n)
+      for (const task of rendered.current.values()) {
+        try {
+          task.cancel()
+        } catch {
+          /* ignore */
+        }
+      }
+      rendered.current.clear()
+      painted.clear()
     }
   }, [pages, sizes, scale, width, loading, src])
 
@@ -239,17 +335,17 @@ export function PdfViewer({ src, title, className }: Props) {
           +
         </button>
       </div>
-      {loading && (
+      {(loading || (pages > 0 && !pageReady)) && (
         <div className="pdfv-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loadPct}>
           <div className="pdfv-progress-fill" style={{ width: `${Math.max(8, loadPct)}%` }} />
         </div>
       )}
       <div className="pdfv-scroll" ref={scrollRef}>
-        {loading && (
+        {(loading || (pages > 0 && !pageReady)) && (
           <div className="pdfv-skeleton" aria-busy="true" aria-live="polite">
             <div className="pdfv-skeleton-bar" />
             <div className="pdfv-skeleton-page" />
-            <p className="muted small">{loadPct > 0 ? `Loading PDF… ${loadPct}%` : 'Loading PDF…'}</p>
+            <p className="muted small">{loading ? (loadPct > 0 ? `Loading PDF… ${loadPct}%` : 'Loading PDF…') : 'Rendering page…'}</p>
           </div>
         )}
         {!loading &&

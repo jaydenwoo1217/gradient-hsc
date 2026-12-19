@@ -470,9 +470,25 @@
 .pdfv-page-slot {
   position: relative;
   flex: none;
-  background: #fff;
+  background: #f7f4ec;
   box-shadow: 0 8px 28px rgba(20, 20, 30, 0.12);
   border-radius: 2px;
+  overflow: hidden;
+}
+.pdfv-page-slot:not([data-painted='1'])::after {
+  content: 'Rendering page…';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #6b7280;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.pdfv-scroll:has(.pdfv-skeleton) .pdfv-page-slot {
+  visibility: hidden;
+  height: 0 !important;
+  margin: 0;
   overflow: hidden;
 }
 .pdfv-page-slot canvas {
