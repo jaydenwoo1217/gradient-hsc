@@ -1,6 +1,6 @@
-// Local PDF viewer powered by pdf.js — renders pages on this device (no iframe, works offline).
-// Cycle 4: skeleton + page-progress while LFS PDFs load/render (Lane A desk).
+// Local PDF viewer powered by pdf.js — every page in one continuous scroll.
 import { useEffect, useRef, useState } from 'react'
+import { loadPdfBytes } from '../lib/library'
 import { Icon } from './Icon'
 
 type Props = {
@@ -10,17 +10,37 @@ type Props = {
   className?: string
 }
 
+type PdfDoc = {
+  numPages: number
+  getPage: (n: number) => Promise<PdfPage>
+  cleanup?: () => Promise<void>
+  destroy?: () => Promise<void>
+}
+
+type PdfPage = {
+  getViewport: (o: { scale: number }) => { width: number; height: number }
+  render: (o: {
+    canvasContext: CanvasRenderingContext2D
+    viewport: { width: number; height: number }
+  }) => { promise: Promise<void>; cancel: () => void }
+}
+
+type PageSize = { width: number; height: number }
+
 export function PdfViewer({ src, title, className }: Props) {
-  const host = useRef<HTMLDivElement>(null)
-  const [page, setPage] = useState(1)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const pdfRef = useRef<PdfDoc | null>(null)
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([])
+  const rendered = useRef(new Map<number, { cancel: () => void }>())
   const [pages, setPages] = useState(0)
-  const [scale, setScale] = useState(1.15)
+  const [page, setPage] = useState(1)
+  const [sizes, setSizes] = useState<PageSize[]>([])
+  const [scale, setScale] = useState(1)
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(false)
   const [loadPct, setLoadPct] = useState(0)
-  const [rendering, setRendering] = useState(false)
-  const pdfRef = useRef<{ numPages: number; getPage: (n: number) => Promise<unknown> } | null>(null)
-  const renderTask = useRef<{ cancel: () => void; promise: Promise<void> } | null>(null)
+  const [width, setWidth] = useState(640)
+  const [pageReady, setPageReady] = useState(false)
 
   useEffect(() => {
     let dead = false
@@ -31,24 +51,42 @@ export function PdfViewer({ src, title, className }: Props) {
       setErr('')
       setPage(1)
       setPages(0)
+      setSizes([])
+      setPageReady(false)
       try {
         const pdfjs = await import('pdfjs-dist')
         pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
-        const data = typeof src === 'string' ? { url: src, withCredentials: false } : { data: src }
+        const bytes = await loadPdfBytes(src)
+        if (dead) return
+        const assetRoot = new URL(import.meta.env.BASE_URL || './', window.location.href)
         const loadingTask = pdfjs.getDocument({
-          ...data,
-          // Progress for large LFS PDFs
+          data: new Uint8Array(bytes),
+          wasmUrl: new URL('pdfjs/wasm/', assetRoot).href,
+          cMapUrl: new URL('pdfjs/cmaps/', assetRoot).href,
+          cMapPacked: true,
+          standardFontDataUrl: new URL('pdfjs/standard_fonts/', assetRoot).href,
         })
         loadingTask.onProgress = (p: { loaded: number; total: number }) => {
           if (dead || !p.total) return
           setLoadPct(Math.min(99, Math.round((100 * p.loaded) / p.total)))
         }
-        const doc = await loadingTask.promise
+        const doc = (await loadingTask.promise) as unknown as PdfDoc
         if (dead) {
-          await doc.cleanup()
+          await doc.destroy?.()
           return
         }
-        pdfRef.current = doc as unknown as typeof pdfRef.current
+        const nextSizes: PageSize[] = []
+        for (let n = 1; n <= doc.numPages; n++) {
+          const p = await doc.getPage(n)
+          const vp = p.getViewport({ scale: 1 })
+          nextSizes.push({ width: vp.width, height: vp.height })
+        }
+        if (dead) {
+          await doc.destroy?.()
+          return
+        }
+        pdfRef.current = doc
+        setSizes(nextSizes)
         setPages(doc.numPages)
         setLoadPct(100)
         setLoading(false)
@@ -60,69 +98,214 @@ export function PdfViewer({ src, title, className }: Props) {
       }
     }
     run()
+    const tasks = rendered.current
     return () => {
       dead = true
+      for (const task of tasks.values()) {
+        try {
+          task.cancel()
+        } catch {
+          /* ignore */
+        }
+      }
+      tasks.clear()
+      const doc = pdfRef.current
       pdfRef.current = null
+      void doc?.destroy?.()
     }
   }, [src])
 
   useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const measure = () => setWidth(Math.max(280, el.clientWidth - 24))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [loading, pages])
+
+  useEffect(() => {
+    const pdf = pdfRef.current
+    const root = scrollRef.current
+    if (!pdf || !root || !pages || loading) return
     let dead = false
-    const render = async () => {
-      const pdf = pdfRef.current
-      const el = host.current
-      if (!pdf || !el || !pages || loading) return
-      if (renderTask.current) {
+    let current = 1
+    let active = 0
+    const pending = new Set<number>()
+    const painted = new Map<number, HTMLCanvasElement>()
+    const fitKey = `${Math.round(width)}:${scale}`
+
+    const markFor = (n: number) => {
+      const mark = document.createElement('span')
+      mark.className = 'pdfv-page-mark'
+      mark.textContent = String(n)
+      return mark
+    }
+
+    const attach = (n: number) => {
+      const slot = slotRefs.current[n]
+      const canvas = painted.get(n)
+      if (!slot || !canvas) return
+      if (slot.querySelector('canvas') !== canvas) slot.replaceChildren(canvas, markFor(n))
+      slot.dataset.painted = '1'
+      if (n === 1) setPageReady(true)
+    }
+
+    const release = (n: number) => {
+      const task = rendered.current.get(n)
+      if (task) {
         try {
-          renderTask.current.cancel()
+          task.cancel()
         } catch {
           /* ignore */
         }
-        renderTask.current = null
+        rendered.current.delete(n)
       }
-      el.innerHTML = ''
-      setRendering(true)
+      painted.delete(n)
+      pending.delete(n)
+      const slot = slotRefs.current[n]
+      if (slot) {
+        slot.replaceChildren(markFor(n))
+        delete slot.dataset.painted
+      }
+    }
+
+    const paint = async (n: number) => {
+      const size = sizes[n - 1]
+      if (!size || dead) return
+      const fit = (width / size.width) * scale
+      const existing = painted.get(n)
+      if (existing?.dataset.fit === fitKey) {
+        attach(n)
+        return
+      }
       try {
-        const p = (await pdf.getPage(page)) as {
-          getViewport: (o: { scale: number }) => { width: number; height: number }
-          render: (o: {
-            canvasContext: CanvasRenderingContext2D
-            viewport: { width: number; height: number }
-          }) => { promise: Promise<void>; cancel: () => void }
-        }
+        const p = await pdf.getPage(n)
         if (dead) return
-        const viewport = p.getViewport({ scale })
+        const viewport = p.getViewport({ scale: fit })
         const canvas = document.createElement('canvas')
-        const ctx = canvas.getContext('2d')!
+        const ctx = canvas.getContext('2d', { alpha: false })
+        if (!ctx) return
         canvas.width = Math.floor(viewport.width)
         canvas.height = Math.floor(viewport.height)
         canvas.style.width = '100%'
         canvas.style.height = 'auto'
-        el.appendChild(canvas)
+        canvas.dataset.fit = fitKey
+        canvas.setAttribute('aria-label', `Page ${n}`)
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
         const task = p.render({ canvasContext: ctx, viewport })
-        renderTask.current = task
+        rendered.current.set(n, task)
         await task.promise
-        if (dead) el.innerHTML = ''
+        if (dead) return
+        rendered.current.delete(n)
+        painted.set(n, canvas)
+        attach(n)
       } catch (e) {
         const msg = (e as Error).message || ''
+        rendered.current.delete(n)
         if (!dead && !/cancel/i.test(msg)) setErr(msg)
-      } finally {
-        if (!dead) setRendering(false)
-        renderTask.current = null
       }
     }
-    render()
+
+    const pump = () => {
+      while (!dead && active < 3 && pending.size) {
+        let next = 0
+        let best = Infinity
+        for (const n of pending) {
+          const dist = Math.abs(n - current) * 10 + (n < current ? 1 : 0)
+          if (dist < best) {
+            best = dist
+            next = n
+          }
+        }
+        if (!next) return
+        pending.delete(next)
+        active += 1
+        void paint(next).finally(() => {
+          active -= 1
+          pump()
+        })
+      }
+    }
+
+    const want = (n: number) => {
+      if (n < 1 || n > pages) return
+      const canvas = painted.get(n)
+      if (canvas?.dataset.fit === fitKey) {
+        attach(n)
+        return
+      }
+      pending.add(n)
+      pump()
+    }
+
+    const visiblePages = () => {
+      const box = root.getBoundingClientRect()
+      const found: number[] = []
+      for (let n = 1; n <= pages; n++) {
+        const slot = slotRefs.current[n]
+        if (!slot) continue
+        const rect = slot.getBoundingClientRect()
+        if (rect.bottom > box.top && rect.top < box.bottom) found.push(n)
+      }
+      return found
+    }
+
+    const ensureAround = (center: number) => {
+      current = center
+      const visible = visiblePages()
+      for (const n of visible) want(n)
+      for (let d = 0; d <= 16; d++) {
+        want(center + d)
+        if (d) want(center - d)
+      }
+      const keep = new Set<number>(visible)
+      for (let n = center - 18; n <= center + 18; n++) keep.add(n)
+      for (const n of [...painted.keys()]) {
+        if (!keep.has(n)) release(n)
+      }
+      for (const n of [...pending]) {
+        if (!keep.has(n)) pending.delete(n)
+      }
+    }
+
+    const readCurrent = () => {
+      const top = root.getBoundingClientRect().top + 48
+      let next = 1
+      for (let n = 1; n <= pages; n++) {
+        const slot = slotRefs.current[n]
+        if (!slot) continue
+        if (slot.getBoundingClientRect().top <= top) next = n
+      }
+      return next
+    }
+
+    const onScroll = () => {
+      const next = readCurrent()
+      setPage(next)
+      ensureAround(next)
+    }
+
+    ensureAround(1)
+    root.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+
     return () => {
       dead = true
-      if (renderTask.current) {
+      root.removeEventListener('scroll', onScroll)
+      for (const task of rendered.current.values()) {
         try {
-          renderTask.current.cancel()
+          task.cancel()
         } catch {
           /* ignore */
         }
       }
+      rendered.current.clear()
+      painted.clear()
     }
-  }, [page, pages, scale, src, loading])
+  }, [pages, sizes, scale, width, loading, src])
 
   if (!src) return <div className="pdfv empty muted">No document</div>
   if (err)
@@ -142,20 +325,9 @@ export function PdfViewer({ src, title, className }: Props) {
       <div className="pdfv-bar">
         <span className="pdfv-title muted small">{title ?? 'PDF'}</span>
         <span className="grow" />
-        <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} title="Previous page">
-          <Icon name="back" size={14} />
-        </button>
-        <span className="pdfv-page">
+        <span className="pdfv-page" aria-live="polite">
           {loading ? '…' : `${page} / ${pages || '…'}`}
         </span>
-        <button
-          type="button"
-          disabled={!pages || page >= pages || loading}
-          onClick={() => setPage((p) => p + 1)}
-          title="Next page"
-        >
-          <Icon name="chevron" size={14} />
-        </button>
         <button type="button" disabled={loading} onClick={() => setScale((s) => Math.max(0.6, s - 0.15))} title="Zoom out">
           −
         </button>
@@ -163,20 +335,41 @@ export function PdfViewer({ src, title, className }: Props) {
           +
         </button>
       </div>
-      {(loading || rendering) && (
-        <div className="pdfv-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loading ? loadPct : 100}>
-          <div className="pdfv-progress-fill" style={{ width: `${loading ? Math.max(8, loadPct) : 100}%` }} />
+      {(loading || (pages > 0 && !pageReady)) && (
+        <div className="pdfv-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loadPct}>
+          <div className="pdfv-progress-fill" style={{ width: `${Math.max(8, loadPct)}%` }} />
         </div>
       )}
-      <div className="pdfv-scroll">
-        {loading && (
+      <div className="pdfv-scroll" ref={scrollRef}>
+        {(loading || (pages > 0 && !pageReady)) && (
           <div className="pdfv-skeleton" aria-busy="true" aria-live="polite">
             <div className="pdfv-skeleton-bar" />
             <div className="pdfv-skeleton-page" />
-            <p className="muted small">{loadPct > 0 ? `Loading PDF… ${loadPct}%` : 'Loading PDF…'}</p>
+            <p className="muted small">{loading ? (loadPct > 0 ? `Loading PDF… ${loadPct}%` : 'Loading PDF…') : 'Rendering page…'}</p>
           </div>
         )}
-        <div ref={host} className="pdfv-host" hidden={loading} />
+        {!loading &&
+          sizes.map((size, i) => {
+            const n = i + 1
+            const fit = (width / size.width) * scale
+            return (
+              <div
+                key={n}
+                className="pdfv-page-slot"
+                data-page={n}
+                ref={(el) => {
+                  slotRefs.current[n] = el
+                }}
+                style={{
+                  width: Math.round(size.width * fit),
+                  height: Math.round(size.height * fit),
+                  maxWidth: '100%',
+                }}
+              >
+                <span className="pdfv-page-mark">{n}</span>
+              </div>
+            )
+          })}
       </div>
     </div>
   )

@@ -289,6 +289,265 @@
   }
 }
 
+/* Catalogue shelves — dense list so many papers are visible without opening one. */
+.papers-page .papers-hero {
+  margin-bottom: 10px;
+}
+.papers-page .papers-hero h1 {
+  font-size: 1.7rem;
+}
+.papers-page .paper-search {
+  padding: 10px 12px;
+  gap: 8px;
+}
+.papers-page.catalogue-desk {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding-top: 16px;
+  padding-bottom: 12px;
+}
+.catalogue-desk .papers-hero {
+  margin-bottom: 8px;
+  flex: none;
+}
+.catalogue-desk .papers-hero h1 {
+  font-size: 1.45rem;
+}
+.catalogue-desk .papers-hero p {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+}
+.catalogue-desk .seg,
+.catalogue-desk .tabs,
+.catalogue-desk .paper-search,
+.catalogue-desk .continue-strip {
+  flex: none;
+}
+.catalogue-desk .library-search {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1.1fr) 7.2rem minmax(10rem, 1.4fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.catalogue-desk .library-search .paper-meta,
+.catalogue-desk .library-search .filters {
+  display: contents;
+}
+.catalogue-desk .library-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.catalogue-desk .lib-source,
+.catalogue-desk .lib-kind,
+.catalogue-desk .listcount {
+  flex: none;
+  margin: 0;
+}
+.catalogue-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 220px;
+  max-height: none;
+  overflow: auto;
+  padding: 4px 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+.catalogue-group-h {
+  margin: 6px 12px 4px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding: 4px 0;
+}
+.catalogue-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.catalogue-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.catalogue-row:hover {
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--panel));
+}
+.catalogue-row-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+.catalogue-row-title {
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.catalogue-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.catalogue-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.catalogue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.papers-page .paper-title .tag {
+  margin-left: 6px;
+}
+@media (max-width: 900px) {
+  .catalogue-list {
+    grid-template-columns: 1fr;
+  }
+  .catalogue-desk .library-search {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 820px) {
+  .papers-page.catalogue-desk {
+    height: calc(100dvh - 64px);
+    max-height: calc(100dvh - 64px);
+    padding-top: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .catalogue-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Continuous PDF scroll — exam/solutions only. Writing pane stays overflow:hidden. */
+.pws .pws-pane:not(.writing) {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.pws .pdfv {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.pdfv-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.pdfv-page-slot {
+  position: relative;
+  flex: none;
+  background: #f7f4ec;
+  box-shadow: 0 8px 28px rgba(20, 20, 30, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.pdfv-page-slot:not([data-painted='1'])::after {
+  content: 'Rendering page…';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #6b7280;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.pdfv-scroll:has(.pdfv-skeleton) .pdfv-page-slot {
+  visibility: hidden;
+  height: 0 !important;
+  margin: 0;
+  overflow: hidden;
+}
+.pdfv-page-slot canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pdfv-page-mark {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.72rem;
+  color: #6b7280;
+  pointer-events: none;
+}
+.pws-slide-hint {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.pws.slide-next .pws-panes,
+.pws.slide-prev .pws-panes {
+  animation: pws-slide 0.22s ease-out;
+}
+@keyframes pws-slide {
+  from {
+    opacity: 0.35;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.pws.slide-prev .pws-panes {
+  animation-name: pws-slide-prev;
+}
+@keyframes pws-slide-prev {
+  from {
+    opacity: 0.35;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.pws-nav {
+  display: inline-flex;
+  gap: 6px;
+  flex: none;
+}
+.pws-nav button {
+  min-height: 34px;
+}
+.pws-source {
+  font-weight: 650;
+}
+
 /* Cycle 4 — motion, empties, scroll perf */
 .papers-panel,
 .for-you,

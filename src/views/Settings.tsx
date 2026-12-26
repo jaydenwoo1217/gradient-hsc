@@ -66,8 +66,11 @@ export function Settings() {
   }
 
   return (
-    <div className="page narrow">
-      <h1>Settings</h1>
+    <div className="page narrow settings-page">
+      <header className="pagehead">
+        <h1>Settings</h1>
+        <p className="muted">Course, handwriting, and what stays on this device. Nothing here is required to start practising.</p>
+      </header>
 
       <div className="settings-section">
         <h3>You</h3>
