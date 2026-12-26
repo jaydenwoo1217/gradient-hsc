@@ -129,27 +129,27 @@ export function Home() {
           ) : (
             <p className="muted">Answer a few questions and we’ll rank what to practise next.</p>
           )}
-          <p className="muted small home-quiet-link">
+          <div className="muted small home-quiet-link">
             {dueCards > 0 && (
               <>
                 <button type="button" className="linkish" onClick={() => go('recall')}>
                   {dueCards} recall card{dueCards === 1 ? '' : 's'} due
                 </button>
-                {' · '}
+                <span aria-hidden>·</span>
               </>
             )}
             <button type="button" className="linkish" onClick={() => go('papers')}>
               Papers
             </button>
-            {' · '}
+            <span aria-hidden>·</span>
             <button type="button" className="linkish" onClick={() => go('errors')}>
               Error log
             </button>
-            {' · '}
+            <span aria-hidden>·</span>
             <button type="button" className="linkish" onClick={() => go('summer')}>
               Summer plan
             </button>
-          </p>
+          </div>
         </section>
 
         <section className="home-focus">
