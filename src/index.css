@@ -1570,7 +1570,7 @@ label.check {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  margin-top: 14px;
+  margin: 14px 0 22px;
 }
 .home-quiet-link button.linkish {
   display: inline-flex;
