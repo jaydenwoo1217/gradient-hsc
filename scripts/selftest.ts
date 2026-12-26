@@ -11,6 +11,8 @@ import { R } from '../src/lib/rng'
 import { checkField, math, sameExpr } from '../src/lib/check'
 import { CARDS } from '../src/data/recall'
 import type { Difficulty, Field } from '../src/lib/types'
+import { ERROR_TYPES, filterErrorLog, summariseErrorLog, type ErrorLogEntry } from '../src/lib/errorLog'
+import { SUMMER_SEED, seedSummerPlan, summerProgress } from '../src/lib/summerPlan'
 
 const SEEDS = Number(process.env.SEEDS ?? 80)
 let failures = 0
@@ -127,5 +129,25 @@ for (const c of CARDS) {
 }
 cardFails = failures - before2
 console.log(`${cardFails ? '✗' : '✓'} recall cards       (${CARDS.length} cards, ${CARDS.filter((c) => c.kind !== 'self').length} auto-checked)`)
+
+const wantTypes = ['concept', 'setup-reading', 'calculation', 'incomplete', 'exam technique', 'time']
+if (ERROR_TYPES.join('|') !== wantTypes.join('|')) fail(`error types drifted: ${ERROR_TYPES.join(', ')}`)
+const sample: ErrorLogEntry[] = [
+  { id: '1', t: 1, course: 'ME1', topic: 'Vectors', errorType: 'concept', question: 'Q1', resolved: false },
+  { id: '2', t: 2, course: 'ME2', topic: 'Proofs', errorType: 'incomplete', question: 'Q2', resolved: true },
+  { id: '3', t: 3, course: 'ME1', topic: 'Vectors', errorType: 'calculation', question: 'Q3', resolved: false },
+]
+const sum = summariseErrorLog(sample)
+if (sum.open !== 2 || sum.resolved !== 1) fail(`error log summary counts ${JSON.stringify(sum)}`)
+if (sum.byTopic[0]?.key !== 'Vectors' || sum.byTopic[0]?.n !== 2) fail('error log topic counts')
+if (filterErrorLog(sample, { course: 'ME1', status: 'open' }).length !== 2) fail('error log course/status filter')
+const seeded = seedSummerPlan()
+if (seeded.length !== SUMMER_SEED.length || seeded.some((i) => i.done)) fail('summer plan seed')
+const titles = seeded.map((i) => i.title).join(' | ')
+for (const need of ['Vectors Ch 9', 'Induction', 'Combinatorics', '3U Error Questions clearance', 'Diff of Logs & Exponentials', '4U Complex Numbers & Proofs Pt 1', '4U Proofs Pt 2 Inequalities']) {
+  if (!titles.includes(need)) fail(`summer plan missing ${need}`)
+}
+if (summerProgress(seeded.map((i, n) => (n === 0 ? { ...i, done: true } : i))).done !== 1) fail('summer plan progress')
+console.log(`✓ error log & summer plan`)
 console.log(`\n${GENS.length} generators, ${checks} questions built, ${failures} failures`)
 process.exit(failures ? 1 : 0)

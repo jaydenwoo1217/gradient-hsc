@@ -3,6 +3,8 @@
 import { useSyncExternalStore } from 'react'
 import { get as idbGet, set as idbSet } from 'idb-keyval'
 import type { Attempt, CourseId, Question, SkillState } from './types'
+import type { ErrorLogEntry } from './errorLog'
+import { seedSummerPlan, type SummerItem } from './summerPlan'
 
 export type Settings = {
   apiKey: string
@@ -36,6 +38,10 @@ type State = {
   recall: Record<string, RecallCard>
   /** Syllabus mind-map checkpoints — skill ids the student has ticked as done */
   checkpoints: Record<string, boolean>
+  /** Manual error log (papers / trials / homework), stored on this device */
+  errorLog: ErrorLogEntry[]
+  /** Week 1–2 summer checklist. Missing on first load → seeded. Empty array is kept. */
+  summerPlan: SummerItem[]
 }
 
 const DEFAULTS: State = {
@@ -48,6 +54,8 @@ const DEFAULTS: State = {
   packs: [],
   recall: {},
   checkpoints: {},
+  errorLog: [],
+  summerPlan: seedSummerPlan(),
 }
 
 const KEY = 'gradient.v1'
@@ -61,6 +69,8 @@ function load(): State {
       ...s,
       settings: { ...DEFAULTS.settings, ...s.settings },
       profile: { ...DEFAULTS.profile, ...s.profile },
+      errorLog: Array.isArray(s.errorLog) ? s.errorLog : [],
+      summerPlan: Array.isArray(s.summerPlan) ? s.summerPlan : seedSummerPlan(),
     }
   } catch {
     return structuredClone(DEFAULTS)
@@ -126,12 +136,14 @@ export const store = {
       recall: d.recall ?? state.recall,
       packs: d.packs ?? state.packs,
       checkpoints: d.checkpoints ?? state.checkpoints,
+      errorLog: Array.isArray(d.errorLog) ? d.errorLog : state.errorLog,
+      summerPlan: Array.isArray(d.summerPlan) ? d.summerPlan : state.summerPlan,
     }
     emit()
   },
   reset() {
     const settings = state.settings
-    state = { ...structuredClone(DEFAULTS), settings, packs: state.packs }
+    state = { ...structuredClone(DEFAULTS), settings, packs: state.packs, summerPlan: seedSummerPlan() }
     emit()
   },
 }
